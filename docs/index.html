@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hazel — App 作品集</title>
+<meta name="description" content="Hazel，獨立 App 開發者。以 Flutter 打造 LoveBank 情侶專屬虛擬網銀、暖薪 Warmwage、ClearPath 輕帳與 FamilyBank 家庭虛擬銀行。">
+<meta property="og:title" content="Hazel — App 作品集">
+<meta property="og:description" content="獨立 App 開發者，以 Flutter 打造 LoveBank、暖薪 Warmwage、ClearPath 輕帳與 FamilyBank。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise, confident — an engineer's portfolio that lets the real apps speak.
+   IDEA: a night-time instrument panel: real app screens glowing on a deep-sea plate over a faint grid.
+   PICTURE: two real screenshots in CSS phone frames, floating in sky-blue and pink light.
+   COLOUR and TYPE: deep sea #111112, sky #e8e8ed, white, signal pink #d1d1d6; Hanken Grotesk + Noto Sans TC.
+   LAYOUT: hero, process, two deep case studies (gallery, features, engineering, challenges, debug story), compare, stack, contact. */
+:root{color-scheme:dark;--bg:#111112;--deep:#0a0a0b;--ink:#f5f5f7;--soft:#d2d2d7;--mute:#8e8e93;--sky:#e8e8ed;--pink:#d1d1d6;--line:rgba(235,235,240,.16);--card:rgba(255,255,255,.035)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hanken Grotesk","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+html[lang=en] .zh,html:not([lang=en]) .en{display:none}
+a{color:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}
+h1,h2,h3,h4{margin:0;font-weight:600;line-height:1.1;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:clamp(30px,4vw,44px)}
+h3{font-size:clamp(34px,4.4vw,48px)}
+h4{font-size:20px}
+p{margin:0}
+.lead{color:var(--mute);font-size:17px;max-width:64ch}
+.label{color:var(--sky);font-size:14px;font-weight:500;margin-bottom:14px;display:block}
+.sub{color:var(--sky);font-size:15px;font-weight:600;margin:clamp(40px,5vw,64px) 0 18px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--sky);outline-offset:3px;border-radius:8px}
+/* nav */
+nav{position:sticky;top:0;z-index:10;background:rgba(16,16,18,.75);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px)}
+.brand{font-weight:700;font-size:19px;text-decoration:none;display:flex;align-items:center;gap:10px;margin-right:auto}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--sky);box-shadow:0 0 14px var(--sky)}
+.links{display:flex;gap:22px;font-size:15px}
+.links a{text-decoration:none;color:var(--mute)}.links a:hover{color:var(--ink)}
+.lang{min-height:40px;min-width:64px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px/1 inherit;cursor:pointer}
+.lang:hover{border-color:var(--sky)}
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(60% 70% at 78% 45%,rgba(235,235,240,.22),transparent 65%),radial-gradient(40% 50% at 95% 90%,rgba(205,205,212,.18),transparent 70%),var(--bg)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(70% 80% at 70% 50%,#000 20%,transparent 80%);mask-image:radial-gradient(70% 80% at 70% 50%,#000 20%,transparent 80%);opacity:.55}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;min-height:min(88vh,800px)}
+.hero h1{font-size:clamp(38px,5.4vw,64px);line-height:1.05}
+.hero .lead{margin-top:22px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.btn.pri{background:var(--sky);color:var(--deep);box-shadow:0 8px 32px rgba(235,235,240,.35)}
+.btn.sec{border:1px solid var(--line);color:var(--ink)}.btn.sec:hover{border-color:var(--sky)}
+.case.lb .btn.pri{background:var(--pink);color:#111112;box-shadow:0 8px 32px rgba(205,205,212,.35)}
+.badge{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#fff;background:linear-gradient(90deg,rgba(205,205,212,.32),rgba(205,205,212,.12));border:1px solid rgba(205,205,212,.5);white-space:nowrap}
+.launch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:clamp(32px,4vw,44px)}
+.launch div{padding:20px 22px;border-radius:20px;border:1px solid rgba(205,205,212,.4);background:linear-gradient(160deg,rgba(205,205,212,.14),rgba(205,205,212,.03))}
+.launch b{display:block;font-size:clamp(30px,3.6vw,42px);font-weight:600;line-height:1.1;white-space:nowrap}
+.launch span{display:block;color:var(--soft);font-size:14px;line-height:1.45;margin-top:6px}
+@media(max-width:600px){.launch{grid-template-columns:minmax(0,1fr)}.badge{white-space:normal}}
+.btn.off{border:1px dashed var(--line);color:var(--mute);cursor:default}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:44px;padding-top:26px;border-top:1px solid var(--line)}
+.stats b{display:block;font-size:clamp(26px,3vw,34px);font-weight:600;white-space:nowrap}
+.stats span{color:var(--mute);font-size:14px;line-height:1.4;display:block;margin-top:4px}
+.stage{position:relative;height:clamp(440px,52vw,620px)}
+.phone{position:absolute;width:clamp(200px,20vw,262px);aspect-ratio:1206/2622;border-radius:40px;padding:8px;background:linear-gradient(150deg,#3a3a3c,#0f0f10 60%);box-shadow:0 40px 80px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.16)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:32px}
+.p1{left:4%;top:4%;transform:rotate(-6deg);z-index:2}
+.p2{right:4%;top:15%;transform:rotate(5deg)}
+.float{animation:fl 7s ease-in-out infinite}.p2.float{animation-delay:-3.5s}
+@keyframes fl{50%{translate:0 -14px}}
+@media(prefers-reduced-motion:reduce){.float{animation:none}}
+/* home */
+.home{position:relative;overflow:hidden;min-height:calc(100vh - 65px);display:flex;align-items:center;background:radial-gradient(55% 60% at 30% 70%,rgba(235,235,240,.18),transparent 65%),radial-gradient(45% 55% at 80% 75%,rgba(205,205,212,.16),transparent 70%),var(--bg)}
+.home::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(80% 70% at 50% 60%,#000 20%,transparent 80%);mask-image:radial-gradient(80% 70% at 50% 60%,#000 20%,transparent 80%);opacity:.5}
+.home .wrap{position:relative;width:100%}
+.home h1{font-size:clamp(40px,6vw,72px);line-height:1.04}
+.home .lead{margin-top:20px;font-size:18px}
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,28px);margin-top:clamp(36px,5vw,60px)}
+.app{--acc:var(--sky);position:relative;display:flex;flex-direction:column;gap:22px;padding:clamp(24px,3vw,36px);border-radius:32px;text-decoration:none;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s;overflow:hidden}
+.app.lbk{--acc:var(--pink)}
+.app::after{content:"";position:absolute;width:300px;height:300px;right:-90px;top:-110px;border-radius:50%;background:radial-gradient(circle,var(--acc),transparent 70%);opacity:.16;transition:opacity .35s}
+.app:hover{transform:translateY(-6px);border-color:var(--acc);box-shadow:0 30px 70px rgba(0,0,0,.35)}
+.app:hover::after{opacity:.3}
+.app .icon{width:clamp(96px,11vw,128px);aspect-ratio:1;border-radius:23%;box-shadow:0 18px 44px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12)}
+.app h2{font-size:clamp(26px,2.8vw,34px)}
+.app .t{color:var(--acc);font-weight:500;font-size:16px;margin-top:6px;display:block}
+.app p{color:var(--soft);font-size:16px;max-width:46ch}
+.app .go{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--ink);font-weight:600;font-size:15px;padding-top:18px;border-top:1px solid var(--line)}
+.app .go i{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--deep);transition:transform .35s}
+.app:hover .go i{transform:translateX(4px)}
+.app .plat{color:var(--mute);font-size:13px;font-weight:500}
+.links2{display:flex;gap:18px;flex-wrap:wrap;margin-top:34px;color:var(--mute);font-size:15px}
+.links2 a{text-decoration:none}.links2 a:hover{color:var(--ink)}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--mute);text-decoration:none;font-size:15px;margin-bottom:22px}.back:hover{color:var(--ink)}
+.title-row{display:flex;align-items:center;gap:20px}
+.title-row img{width:76px;height:76px;border-radius:23%;box-shadow:0 12px 30px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.12);flex:none}
+.next{display:flex;align-items:center;gap:18px;margin-top:clamp(48px,6vw,72px);padding:22px;border-radius:24px;border:1px solid var(--line);text-decoration:none;background:var(--card)}
+.next:hover{border-color:var(--sky)}
+.next img{width:64px;height:64px;border-radius:23%;flex:none}
+.next small{display:block;color:var(--mute);font-size:13px}
+.next b{font-size:20px}
+.next i{margin-left:auto;font-style:normal;font-size:22px;color:var(--sky)}
+[hidden]{display:none!important}
+.view-in{animation:vin .5s ease both}
+@keyframes vin{from{opacity:0;translate:0 12px}}
+@media(prefers-reduced-motion:reduce){.view-in{animation:none}.app,.app .go i{transition:none}}
+/* process */
+.process{background:var(--deep);border-block:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:40px}
+.step{position:relative;padding:22px 16px 0 0}
+.step::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--line)}
+.step::after{content:"";position:absolute;top:-5px;left:0;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--sky)}
+.step:last-child::after{background:var(--sky);box-shadow:0 0 14px var(--sky)}
+.step b{display:block;font-size:17px;font-weight:600}
+.step span{display:block;color:var(--mute);font-size:14px;margin-top:4px;line-height:1.45}
+/* case */
+.case{--acc:var(--sky)}
+.case.lb{--acc:var(--pink);background:linear-gradient(180deg,var(--bg),#161618 30%,var(--bg))}
+.case-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,5vw,64px);align-items:end}
+.case-head .tag{display:block;color:var(--acc);font-size:18px;font-weight:500;margin-top:12px}
+.case-head .lead{margin-top:18px}
+.pillars{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pillars li{padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:15px;color:var(--soft)}
+.case .cta{margin-top:26px}
+/* gallery */
+.gal-wrap{position:relative;margin-top:40px}
+.gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.gal figure{flex:0 0 clamp(190px,21vw,240px);margin:0;scroll-snap-align:start}
+.gal img{width:100%;aspect-ratio:1206/2622;object-fit:cover;object-position:top;border-radius:24px;border:1px solid var(--line);background:var(--deep);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.gal figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+.gal-ctl{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.gal-ctl button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
+.gal-ctl button:hover{border-color:var(--acc)}
+.demo{font-size:13px;color:var(--mute);margin-right:auto;align-self:center}
+/* features */
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.feat{padding:22px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.feat h4{font-size:18px;display:flex;align-items:center;gap:10px}
+.feat h4::before{content:"";flex:none;width:8px;height:8px;border-radius:2px;background:var(--acc);transform:rotate(45deg)}
+.feat p{margin-top:8px;color:var(--soft);font-size:15px;line-height:1.55}
+/* engineering */
+.eng{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.eng div{padding:18px 0;border-top:1px solid var(--line)}
+.eng b{display:block;font-size:17px}
+.eng p{color:var(--soft);font-size:15px;margin-top:6px;line-height:1.55}
+/* challenges */
+.chal{display:grid;gap:12px}
+.chal details{border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.chal summary{cursor:pointer;list-style:none;padding:18px 52px 18px 20px;font-weight:600;font-size:16px;position:relative;min-height:44px}
+.chal summary::-webkit-details-marker{display:none}
+.chal summary::after{content:"+";position:absolute;right:20px;top:50%;translate:0 -50%;font-size:22px;color:var(--acc);font-weight:400}
+.chal details[open] summary::after{content:"−"}
+.chal .body{padding:0 20px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.chal .body small{display:block;color:var(--acc);font-size:13px;font-weight:600;margin-bottom:4px}
+.chal .body p{color:var(--soft);font-size:15px;line-height:1.55}
+/* story */
+.story{margin-top:16px;padding:clamp(22px,3vw,34px);border-radius:24px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(235,235,240,.08),rgba(255,255,255,.02))}
+.lb .story{background:linear-gradient(135deg,rgba(205,205,212,.1),rgba(255,255,255,.02))}
+.story h4{font-size:clamp(20px,2.2vw,24px)}
+.story ol{margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.story li small{display:block;color:var(--acc);font-weight:600;font-size:13px;margin-bottom:4px}
+.story li p{color:var(--soft);font-size:15px;line-height:1.55}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;color:var(--sky);overflow-wrap:anywhere}
+/* testing numbers */
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.nums div{padding:20px;border-radius:18px;border:1px solid var(--line)}
+.nums b{display:block;font-size:clamp(26px,3vw,34px);font-weight:600;color:var(--acc);white-space:nowrap}
+.nums>div>span{display:block;color:var(--soft);font-size:14px;line-height:1.45;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+/* compare */
+.compare{background:var(--deep);border-block:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;margin-top:36px;font-size:16px}
+th,td{text-align:left;padding:18px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:15px;font-weight:600}
+thead th:nth-child(2){color:var(--sky)}thead th:nth-child(3){color:#ececf0}
+tbody th{color:var(--mute);font-weight:500;width:18%;white-space:nowrap}
+td{color:var(--soft)}
+/* stack */
+.stack-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:36px}
+.sg{padding:22px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.sg b{display:block;font-size:16px;margin-bottom:12px}
+/* contact */
+.contact{text-align:center;background:radial-gradient(50% 80% at 50% 100%,rgba(235,235,240,.2),transparent 70%),var(--bg)}
+.contact h2{font-size:clamp(32px,4.6vw,52px)}
+.contact .lead{margin:18px auto 0}
+.contact .cta{justify-content:center}
+footer{padding:28px max(5vw,16px);text-align:center;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:960px){
+ .hero .wrap,.case-head{grid-template-columns:minmax(0,1fr)}
+ .hero .wrap{min-height:0;padding-top:12px}
+ .steps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:28px}
+ .feats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .story ol,.nums,.stack-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){.apps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .links{display:none}
+ .title-row img{width:60px;height:60px}
+ .stage{height:460px}.phone{width:200px}.p1{left:0}.p2{right:0}
+ .stats{grid-template-columns:minmax(0,1fr);gap:18px}
+ .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .feats,.eng,.story ol,.chal .body,.stack-grid{grid-template-columns:minmax(0,1fr)}
+ .eng{gap:0}
+ .gal figure{flex-basis:62vw}
+ table{font-size:14px}thead{display:none}
+ tbody tr{display:grid;padding:14px 0;border-bottom:1px solid var(--line)}
+ tbody th,tbody td{border:0;padding:4px 0;width:auto;white-space:normal}
+ tbody th{color:var(--sky)}
+ td::before{content:attr(data-l)"：";color:var(--mute)}
+}
+
+/* ===== refined layer ===== */
+:root{--bg:#0c0c0d;--deep:#080809;--glass:rgba(255,255,255,.04);--hair:rgba(255,255,255,.09)}
+body{background:var(--bg);font-feature-settings:"ss01","cv11";letter-spacing:.003em}
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;background:
+ radial-gradient(38% 32% at 18% 22%,rgba(235,235,240,.16),transparent 70%),
+ radial-gradient(34% 30% at 85% 18%,rgba(255,255,255,.14),transparent 70%),
+ radial-gradient(40% 36% at 70% 85%,rgba(205,205,212,.11),transparent 70%);animation:aur 28s ease-in-out infinite alternate}
+@keyframes aur{to{transform:translate3d(3%,-2%,0) scale(1.06)}}
+body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.home,.hero,.process,.compare,.case.lb,.contact{background:transparent!important}
+.home::before,.hero::before{display:none}
+.process,.compare{border-color:var(--hair)}
+h1,h2,h3{font-weight:500;letter-spacing:-.028em}
+h4{font-weight:600;letter-spacing:-.01em}
+/* floating glass nav */
+nav{background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:14px max(3vw,12px) 0}
+nav .wrap{padding:8px 8px 8px 22px;border-radius:999px;background:rgba(22,22,24,.58);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);border:1px solid var(--hair);box-shadow:0 10px 40px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06)}
+.links a{padding:8px 4px}
+.lang{background:rgba(255,255,255,.05);border-color:var(--hair)}
+/* hairline gradient borders */
+.app,.feat,.pillars li,.nums div,.launch div,.story,.chal details,.sg,.next,.gal img{border-color:transparent!important}
+.app,.feat,.pillars li,.nums div,.launch div,.story,.chal details,.sg,.next{position:relative;background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.015))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.feat::before,.pillars li::before,.nums div::before,.launch div::before,.story::before,.chal details::before,.sg::before,.next::before,.app>.edge{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 35%,rgba(255,255,255,.02) 65%,var(--edge,rgba(235,235,240,.28)));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.case.lb,.app.lbk{--edge:rgba(205,205,212,.32)}
+.launch div{background:linear-gradient(165deg,rgba(205,205,212,.14),rgba(205,205,212,.02))!important}
+/* spotlight */
+.app,.feat{--mx:50%;--my:0%}
+.app .spot,.feat .spot{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(420px circle at var(--mx) var(--my),rgba(255,255,255,.07),transparent 60%)}
+.app:hover .spot,.feat:hover .spot{opacity:1}
+/* home */
+.home h1{font-size:clamp(44px,7vw,88px);line-height:1;letter-spacing:-.04em}
+.home .lead{font-size:clamp(17px,1.5vw,19px);line-height:1.7;max-width:58ch}
+.apps{gap:clamp(18px,2.5vw,32px)}
+.app{border-radius:36px;padding:clamp(28px,3.4vw,44px);gap:26px}
+.app::after{width:420px;height:420px;right:-160px;top:-200px;opacity:.12;filter:blur(10px)}
+.app:hover{transform:translateY(-4px);box-shadow:0 40px 90px -20px rgba(0,0,0,.6)}
+.app .icon{width:clamp(104px,11vw,132px);box-shadow:0 30px 60px -18px var(--acc),0 14px 30px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.14)}
+.app h2{font-size:clamp(28px,3vw,38px)}
+.app .go{border-top:1px solid var(--hair)}
+.app .go i{box-shadow:0 8px 24px -6px var(--acc)}
+.badge{backdrop-filter:blur(8px);font-weight:500;letter-spacing:.01em}
+.label{font-size:13px;letter-spacing:.02em;color:var(--sky);opacity:.9;display:inline-flex;align-items:center;gap:10px}
+.label::before{content:"";width:18px;height:1px;background:currentColor;opacity:.7}
+/* buttons */
+.btn{min-height:50px;padding:0 24px;transition:transform .25s,box-shadow .25s,background .25s}
+.btn.pri{background:linear-gradient(180deg,#ffffff,#e8e8ed);box-shadow:0 12px 34px -8px rgba(235,235,240,.6),inset 0 1px 0 rgba(255,255,255,.7)}
+.case.lb .btn.pri{background:linear-gradient(180deg,#ececf0,#d1d1d6);box-shadow:0 12px 34px -8px rgba(205,205,212,.6),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.pri:hover{transform:translateY(-2px)}
+.btn.sec{background:rgba(255,255,255,.045);border-color:var(--hair);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.btn.sec:hover{background:rgba(255,255,255,.08)}
+.btn.off{border:1px solid var(--hair);background:transparent;font-weight:500}
+.btn.off::before{content:"";width:7px;height:7px;border-radius:50%;background:#f5f5f7;box-shadow:0 0 10px #f5f5f7}
+/* case */
+.case-head .tag{font-size:19px}
+.title-row{gap:22px}
+.title-row img{width:84px;height:84px;box-shadow:0 22px 48px -14px var(--acc),0 0 0 1px rgba(255,255,255,.14)}
+.title-row h3{font-size:clamp(40px,5vw,60px);letter-spacing:-.035em}
+.back{padding:0 16px 0 12px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--hair)}
+.sub{display:flex;align-items:center;gap:16px;color:var(--ink);font-size:clamp(22px,2.4vw,28px);font-weight:500;letter-spacing:-.02em;margin:clamp(64px,8vw,104px) 0 24px}
+.sub::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--hair),transparent)}
+.feats{gap:18px}
+.feat{padding:26px;border-radius:24px;overflow:hidden}
+.feat h4::before{width:6px;height:6px;border-radius:50%;transform:none;box-shadow:0 0 10px var(--acc)}
+.pillars li{border-radius:16px;padding:15px 18px}
+.eng div{border-top:1px solid var(--hair);padding:22px 0}
+.chal details{border-radius:22px;transition:background .3s}
+.chal summary{padding:22px 56px 22px 24px}
+.chal .body{padding:0 24px 24px}
+.story{border-radius:30px;padding:clamp(26px,3.4vw,42px)}
+.nums b,.launch b,.stats b{font-weight:300;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.launch b{font-size:clamp(36px,4.4vw,54px);color:#fff}
+.nums b{font-size:clamp(30px,3.4vw,42px)}
+.nums div,.launch div{border-radius:22px;padding:24px}
+.gal{gap:22px;padding:6px 2px 18px}
+.gal figure{position:relative}
+.gal img{border-radius:28px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.1);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.gal figure:hover img{transform:translateY(-6px)}
+.gal-ctl button{background:rgba(255,255,255,.04);border-color:var(--hair)}
+table th,table td{border-color:var(--hair)}
+.sg{border-radius:24px}
+.chips span{border-color:var(--hair);background:rgba(255,255,255,.025)}
+.contact h2{font-size:clamp(38px,5.4vw,68px);letter-spacing:-.04em}
+footer{border-color:var(--hair)}
+/* reveal */
+.js-r .rv{opacity:0;transform:translateY(22px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.js-r .rv.in{opacity:1;transform:none}
+.js-r .app.rv.in:hover{transform:translateY(-4px)}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}.js-r .rv{opacity:1;transform:none;transition:none}.gal img,.btn{transition:none}}
+@media(max-width:600px){.badge{border-radius:14px;font-size:13px;line-height:1.45}nav .wrap{padding:6px 6px 6px 18px}.home h1{font-size:44px}.sub{margin-top:64px}.title-row h3{font-size:38px}}
+
+/* ===== tier 3: showcase ===== */
+.app .badge{white-space:normal;border-radius:14px;line-height:1.45;max-width:100%}
+/* device bezel */
+.dev{position:relative;border-radius:42px;padding:7px;background:linear-gradient(145deg,#9a9a9f,#2a2a2c 30%,#0f0f10 62%,#636366);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 0 0 2px rgba(0,0,0,.5),0 50px 90px -30px rgba(0,0,0,.85),0 20px 40px -20px rgba(0,0,0,.6)}
+.dev img{display:block;width:100%;aspect-ratio:1206/2622;object-fit:cover;object-position:top;border-radius:35px;border:0!important;box-shadow:none!important;background:#000}
+.dev::after{content:"";position:absolute;top:15px;left:50%;width:30%;height:5.2%;max-height:26px;translate:-50% 0;border-radius:99px;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.dev::before{content:"";position:absolute;inset:7px;border-radius:35px;z-index:1;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 32%,transparent 70%,rgba(255,255,255,.05))}
+.gal .dev{border-radius:34px;padding:6px}.gal .dev img{border-radius:28px}.gal .dev::before{inset:6px;border-radius:28px}.gal .dev::after{top:12px}
+.gal figure:hover .dev{transform:translateY(-6px)}
+.gal .dev{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.gal figure:hover img{transform:none}
+/* top beam */
+.home{flex-direction:column;justify-content:center;text-align:center}
+.beam{position:absolute;left:50%;top:-140px;width:min(1100px,140vw);height:760px;translate:-50% 0;pointer-events:none;background:conic-gradient(from 180deg at 50% 0%,transparent 160deg,rgba(235,235,240,.22) 175deg,rgba(255,255,255,.28) 180deg,rgba(205,205,212,.18) 186deg,transparent 200deg);-webkit-mask-image:radial-gradient(60% 70% at 50% 0%,#000 30%,transparent 75%);mask-image:radial-gradient(60% 70% at 50% 0%,#000 30%,transparent 75%);filter:blur(18px);opacity:.9}
+.home .label{justify-content:center}
+.home .lead{margin-left:auto;margin-right:auto}
+.links2{justify-content:center}
+h1,.title-row h3,.contact h2,.home .app h2{background:linear-gradient(180deg,#ffffff 25%,#86868b 115%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 span,.title-row h3 span,.contact h2 span{background:inherit;-webkit-background-clip:text;background-clip:text;color:transparent}
+/* showcase cards */
+.app{text-align:left;min-height:560px;padding-right:0}
+.app .ab{position:relative;z-index:2;display:flex;flex-direction:column;gap:22px;width:52%;height:100%}
+.app .ab h2{font-size:clamp(26px,2.5vw,34px)}
+.app .shot{position:absolute;z-index:1;width:34%;right:4%;top:60px;transform:rotate(6deg);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.app.lbk .shot{transform:rotate(-6deg)}
+.app:hover .shot{transform:rotate(3deg) translateY(-10px)}
+.app.lbk:hover .shot{transform:rotate(-3deg) translateY(-10px)}
+.app .go{padding-right:0}
+/* detail showcase */
+.showcase{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:0;margin:clamp(48px,6vw,80px) auto 0;height:clamp(420px,46vw,620px);perspective:1600px}
+.showcase::before{content:"";position:absolute;left:50%;bottom:-30px;width:80%;height:120px;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,var(--glowc,rgba(235,235,240,.35)),transparent);filter:blur(30px)}
+.lb .showcase{--glowc:rgba(205,205,212,.35)}
+.showcase .dev{width:clamp(170px,19vw,270px);flex:none}
+.s-c{z-index:3;margin:0 -3%}
+.s-l,.s-r{z-index:2;opacity:.85;filter:saturate(.9) brightness(.85)}
+.s-l{transform:rotateY(22deg) rotateZ(-4deg) scale(.86) translateY(4%);transform-origin:right bottom}
+.s-r{transform:rotateY(-22deg) rotateZ(4deg) scale(.86) translateY(4%);transform-origin:left bottom}
+/* nav active */
+.links a.on{color:var(--ink)}
+.links a{position:relative}
+.links a.on::after{content:"";position:absolute;left:4px;right:4px;bottom:2px;height:2px;border-radius:2px;background:var(--sky);box-shadow:0 0 10px var(--sky)}
+@media(max-width:960px){.apps{grid-template-columns:minmax(0,1fr)}.app{min-height:500px}.app .ab{width:56%}.app .shot{width:min(34%,250px);right:6%}}
+@media(max-width:700px){
+ .app{min-height:0;padding:28px 24px 0}
+ .app .ab{width:100%}
+ .app .shot{position:relative;width:62%;right:auto;top:auto;margin:6px auto -38%;order:2}
+ .app{display:flex;flex-direction:column}
+ .app .ab{order:1}
+ .showcase{height:auto;padding-top:10px}
+ .showcase .dev{width:42vw}
+ .s-l,.s-r{display:none}
+ .s-c{margin:0}
+}
+@media(max-width:600px){.app .go{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){.app .shot,.gal .dev{transition:none}}
+
+/* ===== monochrome black → grey ===== */
+html{background:#0b0b0c}
+body{background:linear-gradient(180deg,#2a2a2d 0,#18181a 420px,#0e0e0f 900px,#0b0b0c 1300px) no-repeat,#0b0b0c}
+footer{background:linear-gradient(180deg,transparent,#161618)}
+body::before{background:radial-gradient(45% 35% at 50% 0%,rgba(255,255,255,.10),transparent 70%),radial-gradient(35% 30% at 12% 40%,rgba(255,255,255,.04),transparent 70%),radial-gradient(35% 30% at 90% 70%,rgba(255,255,255,.035),transparent 70%)}
+.btn.pri,.case.lb .btn.pri{background:linear-gradient(180deg,#ffffff,#c7c7cc);color:#0b0b0c;box-shadow:0 12px 34px -10px rgba(255,255,255,.35),inset 0 1px 0 #fff}
+.app .go i{background:linear-gradient(180deg,#ffffff,#c7c7cc);color:#0b0b0c;box-shadow:0 8px 24px -8px rgba(255,255,255,.45)}
+.badge{background:linear-gradient(90deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border-color:rgba(255,255,255,.22)}
+.launch div{background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(255,255,255,.015))!important}
+.app .t,.case-head .tag{color:#c7c7cc}
+.dot{background:#f5f5f7;box-shadow:0 0 12px rgba(255,255,255,.7)}
+h1,.title-row h3,.contact h2,.home .app h2{background:linear-gradient(180deg,#ffffff 20%,#8e8e93 120%);-webkit-background-clip:text;background-clip:text}
+.app::after{opacity:.08}
+
+/* ===== ivory porcelain (light) ===== */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+:root{--bg:#f5f1ea;--deep:#ece6dc;--ink:#1c1b19;--soft:#3f3c37;--mute:#6f695f;--sky:#8a755a;--pink:#b3707e;--line:rgba(28,27,25,.1);--hair:rgba(28,27,25,.09);--card:rgba(255,255,255,.5)}
+::selection{background:#1c1b19;color:#f7f4ee}
+html{background:#efeae2}
+body{background:linear-gradient(180deg,#fdfbf8 0,#f7f4ee 520px,#f2ede5 1300px) no-repeat,#f2ede5;color:var(--ink)}
+body::before{background:radial-gradient(45% 35% at 50% 0%,rgba(255,255,255,.95),transparent 70%),radial-gradient(35% 30% at 10% 45%,rgba(222,206,184,.35),transparent 70%),radial-gradient(35% 30% at 92% 70%,rgba(214,190,196,.28),transparent 70%)}
+body::after{opacity:.045;mix-blend-mode:multiply}
+footer{background:linear-gradient(180deg,transparent,#e9e3d9);color:var(--mute)}
+nav .wrap{background:rgba(255,255,255,.66);border-color:rgba(28,27,25,.08);box-shadow:0 12px 34px -14px rgba(70,58,44,.22),inset 0 1px 0 #fff}
+.lang{background:rgba(255,255,255,.7);border-color:var(--hair);color:var(--ink)}
+.dot{background:var(--ink);box-shadow:none}
+.links a.on::after{background:var(--ink);box-shadow:none}
+h1,.title-row h3,.contact h2,.home .app h2{background:linear-gradient(180deg,#1c1b19 35%,#6a645a 125%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.beam{background:conic-gradient(from 180deg at 50% 0%,transparent 160deg,rgba(201,180,150,.22) 175deg,rgba(255,255,255,.9) 180deg,rgba(214,190,196,.2) 186deg,transparent 200deg);opacity:1}
+.app,.feat,.pillars li,.nums div,.launch div,.story,.chal details,.sg,.next{background:linear-gradient(165deg,rgba(255,255,255,.88),rgba(255,255,255,.5))!important;box-shadow:inset 0 1px 0 #fff,0 24px 50px -34px rgba(70,58,44,.35)}
+.feat::before,.pillars li::before,.nums div::before,.launch div::before,.story::before,.chal details::before,.sg::before,.next::before,.app>.edge{background:linear-gradient(150deg,rgba(28,27,25,.16),rgba(28,27,25,.05) 40%,rgba(28,27,25,.04) 70%,var(--edge,rgba(138,117,90,.35)))}
+.case.lb,.app.lbk{--edge:rgba(179,112,126,.38)}
+.app:hover{box-shadow:inset 0 1px 0 #fff,0 40px 80px -36px rgba(70,58,44,.5)}
+.app::after{opacity:.1}
+.app .spot,.feat .spot{background:radial-gradient(420px circle at var(--mx) var(--my),rgba(255,255,255,.9),transparent 60%)}
+.app .t,.case-head .tag{color:var(--acc)}
+.app .icon{box-shadow:0 26px 50px -20px rgba(70,58,44,.55),0 0 0 1px rgba(28,27,25,.06)}
+.title-row img,.next img{box-shadow:0 18px 40px -16px rgba(70,58,44,.5),0 0 0 1px rgba(28,27,25,.06)}
+.badge{background:rgba(179,112,126,.1);border-color:rgba(179,112,126,.3);color:#7a3e4b}
+.btn.pri,.case.lb .btn.pri{background:linear-gradient(180deg,#3a3732,#1c1b19);color:#f7f4ee;box-shadow:0 14px 30px -14px rgba(28,27,25,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+.app .go i{background:linear-gradient(180deg,#3a3732,#1c1b19);color:#f7f4ee;box-shadow:0 10px 22px -10px rgba(28,27,25,.6)}
+.btn.sec{background:rgba(255,255,255,.7);border-color:var(--hair);color:var(--ink);box-shadow:inset 0 1px 0 #fff}
+.btn.sec:hover{background:#fff}
+.btn.off{color:var(--mute)}
+.btn.off::before{background:#b98a3e;box-shadow:none}
+.back{background:rgba(255,255,255,.7);color:var(--mute)}
+.launch div{background:linear-gradient(165deg,rgba(255,255,255,.9),rgba(250,240,242,.6))!important}
+.launch b{color:var(--ink)}
+.nums b{color:var(--ink)}
+thead th:nth-child(3){color:var(--pink)}
+.chips span{background:rgba(255,255,255,.6);border-color:var(--hair);color:var(--mute)}
+.gal-ctl button{background:rgba(255,255,255,.7);color:var(--ink)}
+.step::after{background:var(--bg)}
+.step:last-child::after{background:var(--ink);border-color:var(--ink);box-shadow:none}
+.feat h4::before{box-shadow:none}
+.dev{background:linear-gradient(145deg,#e9e6e0,#b9b4ab 30%,#9c978e 62%,#d6d2ca);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 0 0 2px rgba(0,0,0,.18),0 50px 80px -34px rgba(70,58,44,.55),0 18px 30px -18px rgba(70,58,44,.35)}
+.s-l,.s-r{filter:saturate(.95) brightness(.97);opacity:.92}
+.showcase::before{background:radial-gradient(closest-side,rgba(160,138,108,.35),transparent)}
+.lb .showcase{--glowc:rgba(179,112,126,.3)}
+.lb .showcase::before{background:radial-gradient(closest-side,rgba(179,112,126,.3),transparent)}
+.label::before{opacity:.5}
+code{color:#7a5f3e}
+.contact{background:transparent!important}
+
+/* ===== editorial layout ===== */
+:root{--serif:"Instrument Serif","Noto Serif TC",Georgia,serif}
+h1,h2,.title-row h3,.contact h2,.sec-h h4,.launch b,.nums b{font-family:var(--serif);font-weight:500;letter-spacing:-.01em}
+.home h1{font-size:clamp(48px,7.4vw,96px);line-height:1.02;letter-spacing:-.02em}
+.home .app h2{font-size:clamp(26px,2.4vw,32px);letter-spacing:0;white-space:nowrap}
+h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
+.label{font-size:13px;letter-spacing:.06em}
+/* centered case hero */
+.case .wrap{max-width:1180px}
+.case-head{display:block;text-align:center;max-width:860px;margin:0 auto}
+.case-head .label{justify-content:center}
+.title-row{flex-direction:column;gap:22px;margin-top:6px}
+.title-row img{width:96px;height:96px}
+.title-row h3{font-size:clamp(48px,7vw,88px);line-height:1;letter-spacing:-.02em}
+.case-head .tag{font-size:clamp(18px,1.8vw,21px);margin-top:16px;font-family:var(--serif);letter-spacing:.04em}
+.case-head .lead{margin:24px auto 0;font-size:17px;line-height:1.85;max-width:66ch}
+.case-head .cta{justify-content:center;margin-top:32px}
+.case-head{display:flex;flex-direction:column;align-items:center}
+.case-head>div{display:contents}
+.pillars{display:flex;flex-wrap:wrap;justify-content:center;gap:0;margin-top:40px;padding-top:26px;border-top:1px solid var(--hair);width:100%}
+.pillars li{background:none!important;box-shadow:none!important;border-radius:0;padding:4px 22px;font-size:14px;color:var(--mute);border-left:1px solid var(--hair)!important}
+.pillars li:first-child{border-left:0!important}
+.pillars li::before{display:none}
+.back{margin-bottom:clamp(28px,4vw,48px)}
+/* stat strips */
+.launch,.nums{gap:0;margin-top:clamp(56px,7vw,96px);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.launch div,.nums div{background:none!important;box-shadow:none!important;border-radius:0;padding:28px 28px 30px;border-left:1px solid var(--hair)!important}
+.launch div:first-child,.nums div:first-child{border-left:0!important;padding-left:4px}
+.launch div::before,.nums div::before{display:none}
+.launch b{font-size:clamp(48px,6vw,80px);line-height:1;font-weight:400}
+.nums b{font-size:clamp(36px,3.6vw,52px);line-height:1.05;font-weight:400;color:var(--ink)}
+.launch span,.nums>div>span{color:var(--mute);margin-top:12px}
+.chap .nums{margin-top:0}
+.chap .nums div{padding:24px 20px}
+/* chapters */
+.chap{display:grid;grid-template-columns:minmax(0,.3fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);margin-top:clamp(80px,9vw,128px);padding-top:28px;border-top:1px solid var(--ink)}
+.sec-h{position:sticky;top:104px;align-self:start}
+.sec-h h4{font-size:clamp(28px,2.8vw,38px);line-height:1.15;margin:0;color:var(--ink);display:block}
+.sec-h h4::after{display:none}
+.sec-h .sub{margin:0}
+.sec-b{min-width:0}
+/* features as editorial list */
+.chap .feats{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}
+.chap .feat{background:none!important;box-shadow:none!important;border-radius:0;padding:22px 0 26px;border-top:1px solid var(--hair)!important;overflow:visible}
+.chap .feat:nth-child(-n+2){border-top:0!important;padding-top:4px}
+.chap .feat::before,.chap .feat .spot{display:none}
+.chap .feat h4{font-size:17px}
+.chap .feat h4::before{display:none}
+.chap .feat p{margin-top:8px;color:var(--soft);line-height:1.7}
+.chap .eng{gap:0 44px}
+.chap .eng div{padding:22px 0 26px}
+.chap .eng div:nth-child(-n+2){border-top:0;padding-top:4px}
+.chap .eng p{line-height:1.7}
+/* challenges as hairline rows */
+.chap .chal{gap:0;border-top:1px solid var(--hair)}
+.chap .chal details{background:none!important;box-shadow:none!important;border-radius:0;border-bottom:1px solid var(--hair)!important}
+.chap .chal details::before{display:none}
+.chap .chal summary{padding:22px 48px 22px 0;font-size:17px;font-weight:500}
+.chap .chal summary::after{right:4px}
+.chap .chal .body{padding:0 0 26px}
+.chap .chal .body p{line-height:1.7}
+.chap .story{margin-top:40px}
+.story h4{font-family:var(--serif);font-weight:500;font-size:clamp(24px,2.6vw,32px);line-height:1.25}
+.story ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px;margin-top:26px}
+.story li{border-top:1px solid var(--hair);padding-top:14px}
+.story li p{line-height:1.7}
+.gal-wrap{margin-top:clamp(56px,7vw,96px)}
+.next{margin-top:clamp(80px,9vw,128px)}
+/* other sections */
+.steps{margin-top:48px}
+.stack-grid{gap:0;border-top:1px solid var(--hair)}
+.sg{background:none!important;box-shadow:none!important;border-radius:0;padding:26px 24px 10px 0;border-left:0!important}
+.sg::before{display:none}
+.sg+.sg{padding-left:24px;border-left:1px solid var(--hair)!important}
+.contact h2{font-size:clamp(44px,6.4vw,84px);letter-spacing:-.02em}
+@media(max-width:960px){
+ .chap{grid-template-columns:minmax(0,1fr);gap:24px}
+ .sec-h{position:static}
+ .story ol{grid-template-columns:minmax(0,1fr)}
+ .sg+.sg{padding-left:0;border-left:0!important}
+ .sg:nth-child(even){padding-left:24px;border-left:1px solid var(--hair)!important}
+}
+@media(max-width:600px){
+ .chap .feats,.chap .eng{grid-template-columns:minmax(0,1fr)}
+ .chap .feat:nth-child(2),.chap .eng div:nth-child(2){border-top:1px solid var(--hair)!important;padding-top:22px}
+ .launch div,.nums div{border-left:0!important;border-top:1px solid var(--hair)!important;padding:22px 0}
+ .launch div:first-child,.nums div:first-child{border-top:0!important}
+ .nums{grid-template-columns:minmax(0,1fr)!important}
+ .pillars{flex-direction:column;align-items:center;gap:10px}
+ .pillars li{border-left:0!important;padding:0}
+ .sg,.sg:nth-child(even){padding-left:0;border-left:0!important}
+ .title-row h3{font-size:52px}
+ .case-head .lead{text-align:left}
+}
+
+/* ===== story layout ===== */
+.dev::after{display:none!important}
+.hero2{text-align:center;display:flex;flex-direction:column;align-items:center}
+.hero2 .label{justify-content:center}
+.hicon{width:clamp(84px,9vw,104px);height:auto;aspect-ratio:1;border-radius:23%;margin:18px 0 22px;box-shadow:0 26px 50px -20px rgba(70,58,44,.55),0 0 0 1px rgba(28,27,25,.06)}
+.ttl{font-family:var(--serif);font-weight:500;font-size:clamp(52px,8vw,104px);line-height:1;letter-spacing:-.02em;margin:0;background:linear-gradient(180deg,#1c1b19 35%,#6a645a 125%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero2 .tag{font-family:var(--serif);font-size:clamp(19px,2vw,24px);color:var(--acc);margin-top:16px;letter-spacing:.04em}
+.hero2 .pitch{color:var(--soft);font-size:clamp(16px,1.4vw,18px);line-height:1.8;max-width:34em;margin-top:14px}
+.hero2 .cta{justify-content:center;margin-top:30px}
+.scenes{display:grid;gap:clamp(72px,10vw,140px);margin-top:clamp(96px,12vw,160px)}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
+.scene:nth-child(even) .media{order:2}
+.media{position:relative;display:grid;place-items:center;padding:clamp(36px,5vw,64px) 0;border-radius:40px;background:radial-gradient(60% 55% at 50% 50%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(160deg,#ebe4d8,#f6f2ec)}
+.lb .media{background:radial-gradient(60% 55% at 50% 50%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(160deg,#efdfe2,#f7f1ef)}
+.media .dev{width:clamp(200px,22vw,290px)}
+.copy .label{margin-bottom:16px}
+.copy h4{font-family:var(--serif);font-weight:500;font-size:clamp(32px,4vw,52px);line-height:1.12;letter-spacing:-.01em;margin:0;color:var(--ink)}
+.copy p{margin-top:18px;font-size:clamp(16px,1.4vw,19px);line-height:1.8;color:var(--soft);max-width:22em}
+.js-r .scene .media.rv{transform:translateX(-40px)}
+.js-r .scene:nth-child(even) .media.rv{transform:translateX(40px)}
+.js-r .scene .media.rv.in{transform:none}
+.mq{overflow:hidden;margin-top:clamp(96px,12vw,160px);padding:20px 0 40px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq-track{display:flex;gap:28px;width:max-content;animation:mq 60s linear infinite}
+.mq:hover .mq-track{animation-play-state:paused}
+.mq .dev{width:200px;flex:none;border-radius:32px;padding:6px}.mq .dev img{border-radius:26px}.mq .dev::before{inset:6px;border-radius:26px}.mq .dev::after{top:11px}
+@keyframes mq{to{transform:translateX(calc(-50% - 14px))}}
+.kicker{font-family:var(--serif);font-weight:500;font-size:clamp(30px,3.6vw,46px);text-align:center;margin:clamp(72px,9vw,120px) 0 36px;color:var(--ink)}
+.tech{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.tech div{padding:30px 28px 32px;border-left:1px solid var(--hair)}
+.tech div:first-child{border-left:0}
+.tech b{display:block;font-family:var(--serif);font-weight:500;font-size:clamp(28px,3vw,40px);line-height:1.1;color:var(--ink)}
+.tech p{margin-top:12px;color:var(--soft);font-size:15px;line-height:1.7}
+.story2{margin-top:clamp(56px,7vw,88px);padding:clamp(28px,4vw,48px);border-radius:32px;background:linear-gradient(165deg,rgba(255,255,255,.92),rgba(255,255,255,.55));box-shadow:inset 0 1px 0 #fff,0 30px 60px -40px rgba(70,58,44,.4);text-align:center}
+.story2 .label{justify-content:center}
+.story2 h4{font-family:var(--serif);font-weight:500;font-size:clamp(26px,3vw,38px);line-height:1.2;margin:10px 0 0}
+.story2 ol{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;position:relative;text-align:left}
+.story2 ol::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:var(--hair)}
+.story2 li{position:relative;padding:26px 18px 0 0}
+.story2 li::before{content:"";position:absolute;top:1px;left:0;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--acc)}
+.story2 li:last-child::before{background:var(--acc)}
+.story2 small{display:block;color:var(--acc);font-weight:600;font-size:13px}
+.story2 p{margin-top:6px;font-size:15px;line-height:1.6;color:var(--soft)}
+.stackline{justify-content:center;margin-top:44px}
+.next{max-width:520px;margin:clamp(56px,7vw,88px) auto 0}
+.contact{padding-top:clamp(40px,5vw,72px)}
+@media(max-width:860px){
+ .scene,.scene:nth-child(even){grid-template-columns:minmax(0,1fr);gap:28px}
+ .scene:nth-child(even) .media{order:0}
+ .copy{text-align:center}.copy .label{justify-content:center}.copy p{margin-left:auto;margin-right:auto}
+ .tech{grid-template-columns:minmax(0,1fr)}
+ .tech div{border-left:0;border-top:1px solid var(--hair);padding:24px 4px}.tech div:first-child{border-top:0}
+ .story2 ol{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:26px}
+ .story2 ol::before{display:none}
+}
+@media(max-width:600px){
+ .mq .dev{width:150px}
+ .media .dev{width:56vw}
+ .story2 ol{grid-template-columns:minmax(0,1fr)}
+ .launch div{text-align:center;padding-left:0!important}
+ .hero2 .pitch{text-align:center}
+}
+@media(prefers-reduced-motion:reduce){.mq-track{animation:none}.mq{overflow-x:auto}}
+
+/* ===== ClearPath 輕帳 ===== */
+.case.cp,.app.cpk{--acc:#2e6f5e;--edge:rgba(46,111,94,.38)}
+.cp .media{background:radial-gradient(60% 55% at 50% 50%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(160deg,#dfe8e3,#f4f2ec)}
+.cp .showcase::before{background:radial-gradient(closest-side,rgba(46,111,94,.28),transparent)}
+.app.cpk .badge{background:rgba(46,111,94,.1);border-color:rgba(46,111,94,.3);color:#24594b}
+.app.wide{grid-column:1/-1;min-height:460px}
+.app.wide .ab{width:min(58%,560px)}
+.app.wide .shot{width:min(24%,250px);right:9%;top:52px}
+@media(max-width:960px){.app.wide{min-height:500px}.app.wide .ab{width:56%}.app.wide .shot{width:min(34%,250px);right:6%}}
+@media(max-width:700px){.app.wide{min-height:0}.app.wide .ab{width:100%}.app.wide .shot{width:62%;right:auto;top:auto}}
+/* ===== FamilyBank 家庭虛擬銀行 ===== */
+.case.fb,.app.fbk{--acc:#b8621b;--edge:rgba(184,98,27,.38)}
+.fb .media{background:radial-gradient(60% 55% at 50% 50%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(160deg,#f3e2cf,#f6f1ea)}
+.fb .showcase::before{background:radial-gradient(closest-side,rgba(184,98,27,.28),transparent)}
+.app.fbk .badge{background:rgba(184,98,27,.1);border-color:rgba(184,98,27,.3);color:#8a4610}
+</style>
+</head>
+<body>
+
+<nav>
+ <div class="wrap">
+  <a class="brand" href="#home"><span class="dot"></span>Hazel</a>
+  <div class="links">
+   <a href="#lovebank" data-nav="lovebank">LoveBank</a>
+   <a href="#warmwage" data-nav="warmwage"><span class="zh">暖薪</span><span class="en">Warmwage</span></a>
+   <a href="#clearpath" data-nav="clearpath">ClearPath</a>
+   <a href="#familybank" data-nav="familybank">FamilyBank</a>
+  </div>
+  <button class="lang" id="lang" type="button" aria-label="切換語言 / Switch language"><span class="zh">EN</span><span class="en">中文</span></button>
+ </div>
+</nav>
+
+<header class="home band" data-show="home">
+ <div class="beam" aria-hidden="true"></div>
+ <div class="wrap">
+  <span class="label"><span class="zh">獨立 App 開發者 · Flutter</span><span class="en">Independent app developer · Flutter</span></span>
+  <h1><span class="zh">嗨，我是 Hazel。</span><span class="en">Hi, I'm Hazel.</span></h1>
+  <p class="lead"><span class="zh">資管背景的獨立開發者，用 Flutter 打造貼近生活的 App。從需求訪談、法規查證、設計、開發、測試到上架監控，每一步都自己完成。</span><span class="en">An independent developer with an information management background, building everyday apps with Flutter. From user interviews and rule research to design, development, testing and post-launch monitoring, I do every step myself.</span></p>
+  <div class="apps">
+   <a class="app lbk" href="#lovebank"><span class="edge"></span><span class="spot"></span>
+    <div class="dev shot"><img src="img/lb-44_cozy_home.jpg" alt=""></div>
+    <div class="ab">
+    <img class="icon" src="img/icon-lovebank.png" alt="LoveBank App 圖示">
+    <span class="badge"><span class="zh">首日生活風格 #1 · 一週 7,000+ 註冊</span><span class="en">Day-one #1 Lifestyle · 7,000+ sign-ups</span></span>
+    <div><h2>LoveBank</h2><span class="t"><span class="zh">情侶專屬虛擬網銀</span><span class="en">A private bank for two</span></span></div>
+    <p><span class="zh">做家務賺寵愛幣、刷情侶信用卡兌換願望。兩人的手機即時同步，支援中英雙語。</span><span class="en">Earn Love Coins for chores and swipe a couple's card for wishes. Both phones sync in real time, in Chinese or English.</span></p>
+    <div class="go"><span><span class="zh">查看作品</span><span class="en">View project</span><br><span class="plat">iOS · Android</span></span><i>→</i></div>
+    </div>
+   </a>
+   <a class="app" href="#warmwage"><span class="edge"></span><span class="spot"></span>
+    <div class="dev shot"><img src="img/ww-01_dashboard.jpg" alt=""></div>
+    <div class="ab">
+    <img class="icon" src="img/icon-warmwage.png" alt="暖薪 App 圖示">
+    <div><h2>暖薪 Warmwage</h2><span class="t"><span class="zh">你的薪水，真的算對了嗎？</span><span class="en">Is your paycheck actually right?</span></span></div>
+    <p><span class="zh">依台灣《勞動基準法》試算實領薪資、加班費與請假扣款。資料只加密存在手機，不上傳伺服器。</span><span class="en">Works out take-home pay, overtime and leave deductions under Taiwan's Labor Standards Act. Data stays encrypted on the phone.</span></p>
+    <div class="go"><span><span class="zh">查看作品</span><span class="en">View project</span><br><span class="plat">iOS · Android · Web</span></span><i>→</i></div>
+    </div>
+   </a>
+   <a class="app cpk" href="#clearpath"><span class="edge"></span><span class="spot"></span>
+    <div class="dev shot"><img src="img/cp-01_payoff_date.jpg" alt=""></div>
+    <div class="ab">
+    <img class="icon" src="img/icon-clearpath.png" alt="ClearPath 輕帳 App 圖示">
+    <span class="badge"><span class="zh">App Store 審核中</span><span class="en">In App Store review</span></span>
+    <div><h2>ClearPath 輕帳</h2><span class="t"><span class="zh">看清歸零的那一天</span><span class="en">See the day your debt hits zero</span></span></div>
+    <p><span class="zh">把信用卡、信貸、分期和朋友間的借款放在一起，算出無債日期與總利息。不綁銀行，資料只存在手機。</span><span class="en">Cards, loans, instalments and money between friends in one place, with your debt-free date and total interest. No bank link; data stays on the phone.</span></p>
+    <div class="go"><span><span class="zh">查看作品</span><span class="en">View project</span><br><span class="plat">iOS · iPadOS</span></span><i>→</i></div>
+    </div>
+   </a>
+   <a class="app fbk" href="#familybank"><span class="edge"></span><span class="spot"></span>
+    <div class="dev shot"><img src="img/fb-child_home.jpg" alt=""></div>
+    <div class="ab">
+    <img class="icon" src="img/icon-familybank.png" alt="FamilyBank App 圖示">
+    <span class="badge"><span class="zh">最新作品 · App Store 審核中</span><span class="en">Newest · In App Store review</span></span>
+    <div><h2>FamilyBank</h2><span class="t"><span class="zh">家庭虛擬銀行</span><span class="en">A family bank for chores</span></span></div>
+    <p><span class="zh">小孩做家務賺點數，爸媽審核入帳，存起來換獎勵。小孩不用帳號，輸入綁定碼就能開始。</span><span class="en">Kids earn points for chores, parents approve them, and points are saved for rewards. Kids need no account, just a link code.</span></p>
+    <div class="go"><span><span class="zh">查看作品</span><span class="en">View project</span><br><span class="plat">iOS · Android</span></span><i>→</i></div>
+    </div>
+   </a>
+  </div>
+  <div class="links2">
+   <a href="https://github.com/zhi410/app-portfolio" target="_blank" rel="noopener">GitHub ↗</a>
+   <a href="https://www.instagram.com/warmwage.app/" target="_blank" rel="noopener">Instagram ↗</a>
+   <a href="https://www.threads.com/@warmwage.app" target="_blank" rel="noopener">Threads ↗</a>
+  </div>
+ </div>
+</header>
+
+<section class="band case lb" data-show="lovebank">
+ <div class="wrap">
+  <a class="back" href="#home">← <span class="zh">所有作品</span><span class="en">All projects</span></a>
+  <header class="hero2">
+   <span class="label"><span class="zh">作品 1 · 情侶即時同步</span><span class="en">Project 1 · Real-time for two</span></span>
+   <img class="hicon" src="img/icon-lovebank.png" alt="">
+   <h3 class="ttl">LoveBank</h3>
+   <p class="tag"><span class="zh">情侶專屬虛擬網銀</span><span class="en">A private bank for two</span></p>
+   <p class="pitch"><span class="zh">做家務賺寵愛幣，刷情侶卡兌換願望。兩支手機，即時同步。</span><span class="en">Earn Love Coins for chores, swipe for wishes. Two phones, always in sync.</span></p>
+   <div class="cta"><a class="btn pri" href="https://apps.apple.com/tw/app/id6835877857" target="_blank" rel="noopener">App Store ↗</a><span class="btn off">Google Play · <span class="zh">封閉測試中</span><span class="en">closed testing</span></span><a class="btn sec" href="https://github.com/zhi410/app-portfolio/blob/main/lovebank/README.md" target="_blank" rel="noopener"><span class="zh">完整技術文件</span><span class="en">Full write-up</span> ↗</a></div>
+  </header>
+  <div class="showcase" aria-hidden="true">
+   <div class="dev s-l"><img src="img/lb-35_date_signature.jpg" alt=""></div>
+   <div class="dev s-c"><img src="img/lb-12_love_court.jpg" alt=""></div>
+   <div class="dev s-r"><img src="img/lb-58_doodle.jpg" alt=""></div>
+  </div>
+  <div class="launch"><div><b>#1</b><span><span class="zh">上架首日，生活風格排行榜</span><span class="en">Lifestyle chart on launch day</span></span></div><div><b>3,000+</b><span><span class="zh">次下載，上架當天</span><span class="en">downloads on day one</span></span></div><div><b>7,000+</b><span><span class="zh">位註冊使用者，不到一週</span><span class="en">sign-ups in under a week</span></span></div></div>
+  <div class="scenes">
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/lb-44_cozy_home.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">溫馨小家</span><span class="en">Cozy home</span></span><h4><span class="zh">兩個人的家，即時同步</span><span class="en">A shared home, live on both phones</span></h4><p><span class="zh">對方一餵寵物，你的畫面也會開心跳起來。</span><span class="en">When your partner feeds the pet, it jumps for joy on your screen too.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/lb-33_date_envelope.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">約會申請書</span><span class="en">Date requests</span></span><h4><span class="zh">約會邀請，要蠟封才算數</span><span class="en">A date isn’t real until it’s sealed</span></h4><p><span class="zh">拆信、勾選、手寫簽名，再蓋上「核准」章。</span><span class="en">Open the letter, tick the boxes, sign by hand and stamp it approved.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/lb-13_verdict.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">愛情小法庭</span><span class="en">Love court</span></span><h4><span class="zh">吵架了？交給法官</span><span class="en">Had a fight? Let the court decide</span></h4><p><span class="zh">由伺服器公平宣判，還附上一份幽默判決書。</span><span class="en">The server rules fairly and issues a tongue-in-cheek verdict.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/lb-14_date_bingo.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">約會賓果</span><span class="en">Date bingo</span></span><h4><span class="zh">一起踩點，連成一線</span><span class="en">Visit places together, complete the line</span></h4><p><span class="zh">解鎖約會地點拿獎勵，回憶也一格格收集起來。</span><span class="en">Unlock date spots for rewards and collect memories square by square.</span></p></div></article>
+  </div>
+ </div>
+ <div class="mq" aria-hidden="true"><div class="mq-track"><div class="dev"><img src="img/lb-61_milestones.jpg" alt=""></div><div class="dev"><img src="img/lb-24_expense_project.jpg" alt=""></div><div class="dev"><img src="img/lb-35_date_signature.jpg" alt=""></div><div class="dev"><img src="img/lb-58_doodle.jpg" alt=""></div><div class="dev"><img src="img/lb-12_love_court.jpg" alt=""></div><div class="dev"><img src="img/lb-44_cozy_home.jpg" alt=""></div><div class="dev"><img src="img/lb-61_milestones.jpg" alt=""></div><div class="dev"><img src="img/lb-24_expense_project.jpg" alt=""></div><div class="dev"><img src="img/lb-35_date_signature.jpg" alt=""></div><div class="dev"><img src="img/lb-58_doodle.jpg" alt=""></div><div class="dev"><img src="img/lb-12_love_court.jpg" alt=""></div><div class="dev"><img src="img/lb-44_cozy_home.jpg" alt=""></div></div></div>
+ <div class="wrap">
+  <h4 class="kicker"><span class="zh">幕後工程</span><span class="en">Under the hood</span></h4>
+  <div class="tech"><div><b><span class="zh">防作弊設計</span><span class="en">Cheat-proof</span></b><p><span class="zh">所有寫入都走伺服器，App 改不了任何餘額。</span><span class="en">Every write goes through the server; the app can’t touch a balance.</span></p></div><div><b>2,234</b><p><span class="zh">台裝置：群發推播重構後全數送達。</span><span class="en">devices reached after rebuilding broadcast push.</span></p></div><div><b>174</b><p><span class="zh">個地區：上架腳本依匯率自動定價。</span><span class="en">regions priced automatically by exchange rate.</span></p></div></div>
+  <div class="story2"><span class="label"><span class="zh">除錯實錄</span><span class="en">Debugging story</span></span><h4><span class="zh">Apple 已扣款，畫面卻說失敗</span><span class="en">Apple charged, but the app said it failed</span></h4><ol><li><small><span class="zh">線索</span><span class="en">Clue</span></small><p><span class="zh">後台已入帳，畫面卻報錯</span><span class="en">The backend had the payment; the app showed an error</span></p></li><li><small><span class="zh">原因</span><span class="en">Cause</span></small><p><span class="zh">一拋錯就判失敗，沒回頭確認</span><span class="en">Any error meant "failed", with no re-check</span></p></li><li><small><span class="zh">修法</span><span class="en">Fix</span></small><p><span class="zh">先同步交易，再重新查詢權益</span><span class="en">Sync transactions, then re-check entitlements</span></p></li><li><small><span class="zh">防範</span><span class="en">Prevent</span></small><p><span class="zh">每 2 分鐘監控已付款未開通</span><span class="en">A 2-minute monitor for paid-but-locked users</span></p></li></ol></div>
+  <div class="chips stackline"><span>Flutter</span><span>Riverpod</span><span>Supabase</span><span>Edge Functions</span><span>APNs / FCM</span><span>RevenueCat</span></div>
+  <a class="next" href="#warmwage"><img src="img/icon-warmwage.png" alt=""><span><small><span class="zh">看下一個作品</span><span class="en">Next project</span></small><b>暖薪 Warmwage</b></span><i>→</i></a>
+ </div>
+</section>
+
+<section class="band case ww" data-show="warmwage">
+ <div class="wrap">
+  <a class="back" href="#home">← <span class="zh">所有作品</span><span class="en">All projects</span></a>
+  <header class="hero2">
+   <span class="label"><span class="zh">作品 2 · 薪資試算</span><span class="en">Project 2 · Pay calculator</span></span>
+   <img class="hicon" src="img/icon-warmwage.png" alt="">
+   <h3 class="ttl">暖薪 Warmwage</h3>
+   <p class="tag"><span class="zh">你的薪水，真的算對了嗎？</span><span class="en">Is your paycheck actually right?</span></p>
+   <p class="pitch"><span class="zh">依台灣勞基法，把薪資單逐項算清楚。不用註冊，資料只存在你的手機。</span><span class="en">Every line of your payslip, worked out under Taiwan labor law. No sign-up; data never leaves your phone.</span></p>
+   <div class="cta"><a class="btn pri" href="https://apps.apple.com/tw/app/id6833072790" target="_blank" rel="noopener">App Store ↗</a><a class="btn sec" href="https://zhi410.github.io/my_app_web/" target="_blank" rel="noopener"><span class="zh">網頁版</span><span class="en">Web app</span> ↗</a><a class="btn sec" href="https://github.com/zhi410/app-portfolio/blob/main/warmwage/README.md" target="_blank" rel="noopener"><span class="zh">完整技術文件</span><span class="en">Full write-up</span> ↗</a></div>
+  </header>
+  <div class="showcase" aria-hidden="true">
+   <div class="dev s-l"><img src="img/ww-02_leave_calendar.jpg" alt=""></div>
+   <div class="dev s-c"><img src="img/ww-24_space_theme.jpg" alt=""></div>
+   <div class="dev s-r"><img src="img/ww-27_lucky_cat_light.jpg" alt=""></div>
+  </div>
+  <div class="launch"><div><b>1,330+</b><span><span class="zh">項自動化測試</span><span class="en">automated tests</span></span></div><div><b>93%</b><span><span class="zh">測試覆蓋率</span><span class="en">test coverage</span></span></div><div><b>0</b><span><span class="zh">台伺服器，資料只在你手機</span><span class="en">servers — data stays on your phone</span></span></div></div>
+  <div class="scenes">
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/ww-01_dashboard.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">薪資大盤</span><span class="en">Pay dashboard</span></span><h4><span class="zh">薪水，一眼看懂</span><span class="en">Your pay, at a glance</span></h4><p><span class="zh">底薪、加班、勞健保、所得稅逐項拆開，每個月自己就能對帳。</span><span class="en">Base pay, overtime, insurance and tax broken out line by line, so you can check every month.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/ww-04_violation.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">勞基法照妖鏡</span><span class="en">Labor-law alerts</span></span><h4><span class="zh">老闆違法，它會提醒你</span><span class="en">It flags when the law is broken</span></h4><p><span class="zh">連續出勤、超時加班即時警示，並附上法條和罰則。</span><span class="en">Instant warnings for too many workdays or overtime, with the law and the penalty attached.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/ww-22_assistant_answer.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">太空人助理</span><span class="en">Space assistant</span></span><h4><span class="zh">不連網，也能問</span><span class="en">Ask anything, fully offline</span></h4><p><span class="zh">問題不上傳、不收費，每個回答都附上官方出處。</span><span class="en">Nothing is uploaded or billed, and every answer cites an official source.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/ww-32_live_earnings.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">即時薪水</span><span class="en">Live earnings</span></span><h4><span class="zh">今天賺了多少，一滑就知道</span><span class="en">See today’s earnings in a swipe</span></h4><p><span class="zh">上班時每分鐘更新，鎖定畫面小工具也看得到。</span><span class="en">Updated every minute on shift, right on your lock screen.</span></p></div></article>
+  </div>
+ </div>
+ <div class="mq" aria-hidden="true"><div class="mq-track"><div class="dev"><img src="img/ww-07_cross_day.jpg" alt=""></div><div class="dev"><img src="img/ww-13_piece_rate.jpg" alt=""></div><div class="dev"><img src="img/ww-17_civil_servant.jpg" alt=""></div><div class="dev"><img src="img/ww-02_leave_calendar.jpg" alt=""></div><div class="dev"><img src="img/ww-27_lucky_cat_light.jpg" alt=""></div><div class="dev"><img src="img/ww-24_space_theme.jpg" alt=""></div><div class="dev"><img src="img/ww-07_cross_day.jpg" alt=""></div><div class="dev"><img src="img/ww-13_piece_rate.jpg" alt=""></div><div class="dev"><img src="img/ww-17_civil_servant.jpg" alt=""></div><div class="dev"><img src="img/ww-02_leave_calendar.jpg" alt=""></div><div class="dev"><img src="img/ww-27_lucky_cat_light.jpg" alt=""></div><div class="dev"><img src="img/ww-24_space_theme.jpg" alt=""></div></div></div>
+ <div class="wrap">
+  <h4 class="kicker"><span class="zh">幕後工程</span><span class="en">Under the hood</span></h4>
+  <div class="tech"><div><b><span class="zh">純 Dart 核心</span><span class="en">Pure Dart core</span></b><p><span class="zh">法規計算和畫面完全分開，每條規則都有測試。</span><span class="en">Legal logic is fully separate from the UI, and every rule is tested.</span></p></div><div><b>AES-256</b><p><span class="zh">備份加密，金鑰經 31 萬次運算導出。</span><span class="en">Encrypted backups with keys derived over 310,000 rounds.</span></p></div><div><b><span class="zh">零資料遺失</span><span class="en">Zero data loss</span></b><p><span class="zh">存檔有版本，讀不出來的資料絕不覆寫。</span><span class="en">Versioned saves; unreadable data is never overwritten.</span></p></div></div>
+  <div class="story2"><span class="label"><span class="zh">除錯實錄</span><span class="en">Debugging story</span></span><h4><span class="zh">月曆捲一捲，跳到了 2100 年</span><span class="en">Scroll the calendar, land in the year 2100</span></h4><ol><li><small><span class="zh">重現</span><span class="en">Reproduce</span></small><p><span class="zh">在乾淨副本上穩定重現</span><span class="en">Reproduced reliably in a clean copy</span></p></li><li><small><span class="zh">原因</span><span class="en">Cause</span></small><p><span class="zh">套件與外層清單共用捲動紀錄</span><span class="en">The package shared scroll state with the outer list</span></p></li><li><small><span class="zh">修法</span><span class="en">Fix</span></small><p><span class="zh">每次重建都給全新的紀錄</span><span class="en">Give it fresh state on every rebuild</span></p></li><li><small><span class="zh">驗證</span><span class="en">Verify</span></small><p><span class="zh">3 個失敗測試全數轉綠</span><span class="en">All 3 failing tests now pass</span></p></li></ol></div>
+  <div class="chips stackline"><span>Flutter</span><span>Dart</span><span>AES-256-GCM</span><span>RevenueCat</span><span>WidgetKit</span><span>GitHub Actions</span></div>
+  <a class="next" href="#clearpath"><img src="img/icon-clearpath.png" alt=""><span><small><span class="zh">看下一個作品</span><span class="en">Next project</span></small><b>ClearPath 輕帳</b></span><i>→</i></a>
+ </div>
+</section>
+
+<section class="band case cp" data-show="clearpath">
+ <div class="wrap">
+  <a class="back" href="#home">← <span class="zh">所有作品</span><span class="en">All projects</span></a>
+  <header class="hero2">
+   <span class="label"><span class="zh">作品 3 · 債務管理</span><span class="en">Project 3 · Debt payoff</span></span>
+   <img class="hicon" src="img/icon-clearpath.png" alt="">
+   <h3 class="ttl">ClearPath 輕帳</h3>
+   <p class="tag"><span class="zh">看清歸零的那一天</span><span class="en">See the day your debt hits zero</span></p>
+   <p class="pitch"><span class="zh">每月多還一點，能早幾個月上岸？拖一下滑桿就知道。不用註冊、不綁銀行，資料只存在你的手機。</span><span class="en">How much sooner are you debt-free if you pay a little more? Drag a slider to find out. No sign-up, no bank link, and your data stays on your phone.</span></p>
+   <div class="cta"><span class="btn off">App Store · <span class="zh">審核中</span><span class="en">in review</span></span><a class="btn sec" href="https://zhi410.github.io/clearpath-legal/" target="_blank" rel="noopener"><span class="zh">隱私權與條款</span><span class="en">Privacy &amp; terms</span> ↗</a></div>
+  </header>
+  <div class="showcase" aria-hidden="true">
+   <div class="dev s-l"><img src="img/cp-03_slider.jpg" alt=""></div>
+   <div class="dev s-c"><img src="img/cp-01_payoff_date.jpg" alt=""></div>
+   <div class="dev s-r"><img src="img/cp-05_certificate.jpg" alt=""></div>
+  </div>
+  <div class="launch"><div><b>65</b><span><span class="zh">項自動化測試，全數通過</span><span class="en">automated tests, all passing</span></span></div><div><b>3</b><span><span class="zh">種還款策略：雪崩、雪球、自訂</span><span class="en">payoff strategies: avalanche, snowball, custom</span></span></div><div><b>0</b><span><span class="zh">台伺服器存放你的債務資料</span><span class="en">servers holding your debt data</span></span></div></div>
+  <div class="scenes">
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/cp-01_payoff_date.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">債務總覽</span><span class="en">All debts</span></span><h4><span class="zh">欠人的、別人欠的，分開記</span><span class="en">What you owe and what you’re owed, kept apart</span></h4><p><span class="zh">新台幣、美元、日圓各自加總，不同幣別絕不混在一起。</span><span class="en">Each currency is totalled on its own and never mixed with another.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/cp-02_step_chart.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">還款計畫</span><span class="en">Payoff plan</span></span><h4><span class="zh">餘額只在還款那天往下跳</span><span class="en">The balance drops only when you pay</span></h4><p><span class="zh">用階梯圖畫出真實的還款節奏，不用平滑曲線美化進度。</span><span class="en">A step chart shows the real rhythm of repayment instead of a smoothed-over curve.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/cp-03_slider.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">多還試算</span><span class="en">Extra payments</span></span><h4><span class="zh">每月多還一點，早點上岸</span><span class="en">Pay a little more, finish sooner</span></h4><p><span class="zh">拖動滑桿，立刻看到提早幾個月還清、省下多少利息，也能比較雪崩法和雪球法。</span><span class="en">Drag the slider to see how many months and how much interest you save, and compare avalanche with snowball.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/cp-04_quick_entry.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">一句話記帳</span><span class="en">One-line entry</span></span><h4><span class="zh">打一句話，三秒記完</span><span class="en">Type one line, done in three seconds</span></h4><p><span class="zh">輸入「iPhone 36000 分12期」，離線解析出金額、分類和分期。</span><span class="en">Type “iPhone 36000 分12期” and it works out the amount, category and instalments offline.</span></p></div></article>
+  </div>
+ </div>
+ <div class="mq" aria-hidden="true"><div class="mq-track"><div class="dev"><img src="img/cp-05_certificate.jpg" alt=""></div><div class="dev"><img src="img/cp-review_paywall.jpg" alt=""></div><div class="dev"><img src="img/cp-04_quick_entry.jpg" alt=""></div><div class="dev"><img src="img/cp-02_step_chart.jpg" alt=""></div><div class="dev"><img src="img/cp-03_slider.jpg" alt=""></div><div class="dev"><img src="img/cp-01_payoff_date.jpg" alt=""></div><div class="dev"><img src="img/cp-05_certificate.jpg" alt=""></div><div class="dev"><img src="img/cp-review_paywall.jpg" alt=""></div><div class="dev"><img src="img/cp-04_quick_entry.jpg" alt=""></div><div class="dev"><img src="img/cp-02_step_chart.jpg" alt=""></div><div class="dev"><img src="img/cp-03_slider.jpg" alt=""></div><div class="dev"><img src="img/cp-01_payoff_date.jpg" alt=""></div></div></div>
+ <div class="wrap">
+  <h4 class="kicker"><span class="zh">幕後工程</span><span class="en">Under the hood</span></h4>
+  <div class="tech"><div><b><span class="zh">整數記帳</span><span class="en">Integer money</span></b><p><span class="zh">金額一律以「分」存成整數，利率以基點計算，不會有浮點誤差。</span><span class="en">Amounts are stored as whole cents and rates in basis points, so there are no floating-point errors.</span></p></div><div><b><span class="zh">純 Dart 引擎</span><span class="en">Pure Dart engine</span></b><p><span class="zh">還款試算、記帳解析、分期拆分和 CSV 都與畫面分開，各有單元測試。</span><span class="en">Payoff maths, entry parsing, instalment splitting and CSV are separate from the UI, each with unit tests.</span></p></div><div><b><span class="zh">訂閱監控</span><span class="en">Subscription alerts</span></b><p><span class="zh">訂閱事件經 Edge Function 即時通知 Discord，每晚再自動寄出營運日報。</span><span class="en">Subscription events reach Discord in real time through an Edge Function, with a daily report every night.</span></p></div></div>
+  <div class="story2"><span class="label"><span class="zh">上架實錄</span><span class="en">Shipping story</span></span><h4><span class="zh">訂閱怎麼送都送不進審核</span><span class="en">The subscriptions wouldn’t go into review</span></h4><ol><li><small><span class="zh">線索</span><span class="en">Clue</span></small><p><span class="zh">API 回傳首個訂閱必須隨版本送審</span><span class="en">The API said the first subscription must ship with a version</span></p></li><li><small><span class="zh">原因</span><span class="en">Cause</span></small><p><span class="zh">首次送審時，訂閱不能單獨提交</span><span class="en">On a first release, subscriptions can’t be submitted alone</span></p></li><li><small><span class="zh">修法</span><span class="en">Fix</span></small><p><span class="zh">版本、兩個方案和群組放進同一份提交</span><span class="en">Put the version, both plans and the group in one submission</span></p></li><li><small><span class="zh">防範</span><span class="en">Prevent</span></small><p><span class="zh">寫進上架筆記，下一個 App 照著做</span><span class="en">Written into the release notes for the next app</span></p></li></ol></div>
+  <div class="chips stackline"><span>Flutter</span><span>Riverpod</span><span>Drift (SQLite)</span><span>fl_chart</span><span>RevenueCat</span><span>Supabase Edge Functions</span></div>
+  <a class="next" href="#familybank"><img src="img/icon-familybank.png" alt=""><span><small><span class="zh">看下一個作品</span><span class="en">Next project</span></small><b>FamilyBank</b></span><i>→</i></a>
+ </div>
+</section>
+
+<section class="band case fb" data-show="familybank">
+ <div class="wrap">
+  <a class="back" href="#home">← <span class="zh">所有作品</span><span class="en">All projects</span></a>
+  <header class="hero2">
+   <span class="label"><span class="zh">作品 4 · 親子理財教育</span><span class="en">Project 4 · Money habits for kids</span></span>
+   <img class="hicon" src="img/icon-familybank.png" alt="">
+   <h3 class="ttl">FamilyBank</h3>
+   <p class="tag"><span class="zh">家庭虛擬銀行</span><span class="en">A family bank for chores</span></p>
+   <p class="pitch"><span class="zh">做家務賺點數、存起來換獎勵。爸媽審核入帳，小孩從小練習努力、等待和存錢。</span><span class="en">Do chores, earn points, save up for rewards. Parents approve every deposit while kids learn effort, patience and saving.</span></p>
+   <div class="cta"><span class="btn off">App Store · <span class="zh">審核中</span><span class="en">in review</span></span></div>
+  </header>
+  <div class="showcase" aria-hidden="true">
+   <div class="dev s-l"><img src="img/fb-parent_review.jpg" alt=""></div>
+   <div class="dev s-c"><img src="img/fb-child_home.jpg" alt=""></div>
+   <div class="dev s-r"><img src="img/fb-badge_wall.jpg" alt=""></div>
+  </div>
+  <div class="launch"><div><b>72</b><span><span class="zh">項 App 自動化測試，全數通過</span><span class="en">app tests, all passing</span></span></div><div><b>18</b><span><span class="zh">個成就徽章，讓好習慣看得見</span><span class="en">badges that make good habits visible</span></span></div><div><b>0</b><span><span class="zh">個小孩需要註冊帳號</span><span class="en">kids who need to sign up</span></span></div></div>
+  <div class="scenes">
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/fb-child_home.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">小孩首頁</span><span class="en">Kid’s home</span></span><h4><span class="zh">今天能做什麼，一眼就懂</span><span class="en">Today’s chores at a glance</span></h4><p><span class="zh">做完按一下就送出，點數和存錢目標的進度一起長大。</span><span class="en">Tap Done when finished and watch points and savings goals grow.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/fb-parent_review.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">家長審核</span><span class="en">Parent review</span></span><h4><span class="zh">爸媽一鍵核准</span><span class="en">Approve with one tap</span></h4><p><span class="zh">小孩一送出就推播通知，可以核准、退回並附上原因，也能一次全部核准。</span><span class="en">A push arrives the moment a chore is sent. Approve, decline with a note, or approve everything at once.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/fb-child_rewards.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">獎勵商店</span><span class="en">Reward shop</span></span><h4><span class="zh">存夠了，就去換</span><span class="en">Save up, then redeem</span></h4><p><span class="zh">設定存錢目標，看進度條一格格變滿。送出兌換時先保留點數，被退回就自動退還。</span><span class="en">Set a savings goal and watch the bar fill. Points are held when a reward is requested and returned if it’s declined.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/fb-child_savings.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">存錢筒定存</span><span class="en">Savings jar</span></span><h4><span class="zh">放久一點，會長利息</span><span class="en">Leave it longer, earn interest</span></h4><p><span class="zh">把點數定存起來，到期領回本金加利息，學會延遲享樂。</span><span class="en">Lock points away and collect them back with interest, a first lesson in waiting.</span></p></div></article>
+  </div>
+ </div>
+ <div class="mq" aria-hidden="true"><div class="mq-track"><div class="dev"><img src="img/fb-badge_wall.jpg" alt=""></div><div class="dev"><img src="img/fb-parent_home.jpg" alt=""></div><div class="dev"><img src="img/fb-child_rewards.jpg" alt=""></div><div class="dev"><img src="img/fb-parent_review.jpg" alt=""></div><div class="dev"><img src="img/fb-child_savings.jpg" alt=""></div><div class="dev"><img src="img/fb-child_home.jpg" alt=""></div><div class="dev"><img src="img/fb-badge_wall.jpg" alt=""></div><div class="dev"><img src="img/fb-parent_home.jpg" alt=""></div><div class="dev"><img src="img/fb-child_rewards.jpg" alt=""></div><div class="dev"><img src="img/fb-parent_review.jpg" alt=""></div><div class="dev"><img src="img/fb-child_savings.jpg" alt=""></div><div class="dev"><img src="img/fb-child_home.jpg" alt=""></div></div></div>
+ <div class="wrap">
+  <h4 class="kicker"><span class="zh">幕後工程</span><span class="en">Under the hood</span></h4>
+  <div class="tech"><div><b><span class="zh">防作弊設計</span><span class="en">Cheat-proof</span></b><p><span class="zh">所有寫入都走伺服器函式，小孩的裝置改不了任何點數。</span><span class="en">Every write goes through server functions; a kid’s device can’t change a single point.</span></p></div><div><b><span class="zh">6 位數綁定碼</span><span class="en">6-digit link code</span></b><p><span class="zh">一次性、15 分鐘失效，每小時最多試 10 次。</span><span class="en">Single-use, expires in 15 minutes, with at most 10 tries an hour.</span></p></div><div><b>23:00–07:00</b><p><span class="zh">推播依收件人當地時間自動靜音，各自收到自己的語言。</span><span class="en">Pushes go quiet in each recipient’s local night, in their own language.</span></p></div></div>
+  <div class="story2"><span class="label"><span class="zh">除錯實錄</span><span class="en">Debugging story</span></span><h4><span class="zh">替小孩記錄家務，選單卻是空的</span><span class="en">The chore picker came up empty</span></h4><ol><li><small><span class="zh">線索</span><span class="en">Clue</span></small><p><span class="zh">資料庫有家務，選單卻一項都沒有</span><span class="en">The chores existed, but the menu showed none</span></p></li><li><small><span class="zh">原因</span><span class="en">Cause</span></small><p><span class="zh">Riverpod 3 會暫停沒人監看的資料來源</span><span class="en">Riverpod 3 pauses providers nobody is watching</span></p></li><li><small><span class="zh">修法</span><span class="en">Fix</span></small><p><span class="zh">畫面先監看清單，再讀取內容</span><span class="en">Watch the list on screen before reading it</span></p></li><li><small><span class="zh">防範</span><span class="en">Prevent</span></small><p><span class="zh">寫進開發規範，每個清單都照做</span><span class="en">Written into the project rules for every list</span></p></li></ol></div>
+  <div class="chips stackline"><span>Flutter</span><span>Riverpod</span><span>Supabase</span><span>PostgreSQL RLS</span><span>APNs / FCM</span><span>RevenueCat</span></div>
+  <a class="next" href="#lovebank"><img src="img/icon-lovebank.png" alt=""><span><small><span class="zh">看下一個作品</span><span class="en">Next project</span></small><b>LoveBank</b></span><i>→</i></a>
+ </div>
+</section>
+
+<section class="band contact" id="contact" data-show="warmwage lovebank clearpath familybank">
+ <div class="wrap">
+  <h2><span class="zh">一起聊聊？</span><span class="en">Let's talk.</span></h2>
+  <p class="lead"><span class="zh">歡迎合作、工作機會，或單純想交流 Flutter 與獨立開發。</span><span class="en">Open to collaborations, roles, or just a chat about Flutter and indie development.</span></p>
+  <div class="cta">
+   <a class="btn pri" href="https://www.instagram.com/warmwage.app/" target="_blank" rel="noopener">Instagram @warmwage.app</a>
+   <a class="btn sec" href="https://www.threads.com/@warmwage.app" target="_blank" rel="noopener">Threads @warmwage.app</a>
+   <a class="btn sec" href="https://github.com/zhi410" target="_blank" rel="noopener">GitHub zhi410</a>
+  </div>
+ </div>
+</section>
+
+<footer>© 2026 Hazel · <span class="zh">以 Flutter 打造的獨立作品</span><span class="en">Independent apps built with Flutter</span></footer>
+
+<script>
+{
+ const root=document.documentElement,btn=document.getElementById('lang');
+ const set=l=>{root.lang=l;document.title=l==='en'?'Hazel — App Portfolio':'Hazel — App 作品集';try{localStorage.setItem('lang',l)}catch(e){}};
+ let saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
+ set(saved==='en'?'en':'zh-Hant');
+ btn.addEventListener('click',()=>set(root.lang==='en'?'zh-Hant':'en'));
+
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ for(const el of document.querySelectorAll('.app,.feat')){el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px')})}
+ if('IntersectionObserver' in window&&!reduce){
+  root.classList.add('js-r');
+  const groups=['.tech','.apps','.feats','.eng','.chal','.nums','.launch','.stack-grid','.steps'];
+  for(const g of groups)for(const c of document.querySelectorAll(g))[...c.children].forEach((k,i)=>{k.classList.add('rv');k.style.setProperty('--d',(i%6)*0.07+'s')});
+  for(const el of document.querySelectorAll('.hero2,.scene .media,.scene .copy,.kicker,.story2,.stackline,.mq,.showcase,.case-head,.gal-wrap,.chap,.story,.next,.compare table,.contact .wrap,.home h1,.home .lead,.home .label,.links2'))el.classList.add('rv');
+  const count=el=>{for(const b of el.querySelectorAll('b')){if(b.children.length||b.dataset.done)continue;const m=b.textContent.match(/^([^\d]*)([\d,]+)(.*)$/);if(!m)continue;const n=+m[2].replace(/,/g,'');if(n<10||m[2].length>6&&m[2].indexOf(',')<0)continue;b.dataset.done=1;const t0=performance.now(),D=1400;const tick=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);b.textContent=m[1]+Math.round(n*e).toLocaleString('en-US')+m[3];if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}};
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');count(e.target);io.unobserve(e.target)}},{rootMargin:'0px 0px -8% 0px',threshold:.08});
+  for(const el of document.querySelectorAll('.rv'))io.observe(el);
+ }
+ const views=['home','warmwage','lovebank','clearpath','familybank'];
+ const route=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:'home';for(const a of document.querySelectorAll('[data-nav]'))a.classList.toggle('on',a.dataset.nav===v);for(const el of document.querySelectorAll('[data-show]')){const on=el.dataset.show.split(' ').includes(v);el.hidden=!on;if(on){el.classList.remove('view-in');void el.offsetWidth;el.classList.add('view-in')}}window.scrollTo({top:0,left:0,behavior:'instant'})};
+ try{history.scrollRestoration='manual'}catch(e){}
+ window.addEventListener('hashchange',route);route();
+ for(const b of document.querySelectorAll('.gal-ctl button')){
+  b.addEventListener('click',()=>{const g=document.getElementById(b.dataset.g);const f=g.querySelector('figure');const step=(f?f.offsetWidth:240)+18;g.scrollBy({left:step*Number(b.dataset.d),behavior:'smooth'})});
+ }
+ for(const g of document.querySelectorAll('.gal')){
+  g.tabIndex=0;
+  g.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const f=g.querySelector('figure');g.scrollBy({left:((f?f.offsetWidth:240)+18)*(e.key==='ArrowRight'?1:-1),behavior:'smooth'})}});
+ }
+}
+</script>
+</body>
+</html>
