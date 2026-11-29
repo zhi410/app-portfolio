@@ -36,14 +36,24 @@
 
 ---
 
-## 三個作品的對照
+## FamilyBank 家庭虛擬銀行
 
-| | 暖薪 | LoveBank | ClearPath 輕帳 |
-|---|---|---|---|
-| 資料存放 | 只在使用者手機（後端只接收匿名訂閱事件做營運監控） | Supabase 雲端，兩人即時同步 | 只在使用者手機（Drift／SQLite；後端只接收匿名訂閱事件） |
-| 最大挑戰 | 法規正確性、絕不遺失或覆蓋使用者資料 | 雙人權限與防作弊、點數經濟、時區與即時推播 | 金額精度（整數計算）、還款模擬的邊界情況、中文記帳語意 |
-| 內購 | RevenueCat（匿名、免註冊） | RevenueCat（一人訂閱、兩人共享，伺服器驗證） | RevenueCat（匿名、免註冊，只有自動續期訂閱） |
-| 測試重心 | 計算特性測試、golden test | 資料庫交易回滾測試、權限測試 | 還款引擎不變量、記帳解析案例 |
+> 做家務、存點數、換獎勵——小孩完成家務賺點數，爸媽一鍵審核，點數再換成全家約好的獎勵。
+
+| | |
+|---|---|
+| ![FamilyBank](familybank/screenshots/01_store_chores.jpg) | **類型**：多家長＋多小孩即時同步的親子家務 App（iOS＋Android，中英雙語）・**App Store 審核中**<br><br>**重點**：小孩不用註冊（匿名登入＋6 位數一次性綁定碼，一位小孩可綁多台裝置）、家務審核中心與一鍵全部核准、兌換先保留點數（退回自動退還與補庫存）、限量獎勵與存錢目標、存錢筒定存生利息、18 個伺服器判定的成就徽章、每週目標自動發獎勵、一人訂閱全家共享<br><br>**技術**：Flutter · Riverpod 3 · Supabase（RLS、SECURITY DEFINER RPC、deferred trigger、Realtime、pg_cron、pg_net、Edge Functions）· APNs／FCM · RevenueCat · App Store Connect API · Playwright<br><br>**測試**：72 項 Flutter 測試、3 組資料庫回滾測試（PGlite 本機＋雲端，皆經突變測試驗證）、雲端端到端冒煙測試、自動示範錄製 App 預覽影片<br><br>👉 [看完整介紹](familybank/README.md) |
+
+---
+
+## 四個作品的對照
+
+| | 暖薪 | LoveBank | ClearPath 輕帳 | FamilyBank |
+|---|---|---|---|---|
+| 資料存放 | 只在使用者手機（後端只接收匿名訂閱事件做營運監控） | Supabase 雲端，兩人即時同步 | 只在使用者手機（Drift／SQLite；後端只接收匿名訂閱事件） | Supabase 雲端，全家多裝置即時同步 |
+| 最大挑戰 | 法規正確性、絕不遺失或覆蓋使用者資料 | 雙人權限與防作弊、點數經濟、時區與即時推播 | 金額精度（整數計算）、還款模擬的邊界情況、中文記帳語意 | 家長／小孩角色權限、沒有帳號的小孩裝置、伺服器判定徽章 |
+| 內購 | RevenueCat（匿名、免註冊） | RevenueCat（一人訂閱、兩人共享，伺服器驗證） | RevenueCat（匿名、免註冊，只有自動續期訂閱） | RevenueCat（一位家長訂閱、全家共享，小孩看不到付費） |
+| 測試重心 | 計算特性測試、golden test | 資料庫交易回滾測試、權限測試 | 還款引擎不變量、記帳解析案例 | PGlite 本機回滾測試＋突變測試、雲端冒煙測試 |
 
 ---
 
