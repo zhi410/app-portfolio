@@ -32,7 +32,7 @@
 
 | | |
 |---|---|
-| ![ClearPath 輕帳](clearpath/screenshots/01_payoff_date.jpg) | **類型**：債務與還款管理工具（iPhone／iPad）・**App Store 審核中**<br><br>**重點**：雪崩法、雪球法與自訂排序的還款計畫；「每月多還」滑桿即時試算提早幾個月上岸；誠實階梯式還款圖；一句話離線記帳（借入、借出、分期、多幣別）；結清紀念卡；資料只存在使用者手機<br><br>**技術**：Flutter · Riverpod · Drift（SQLite）· 整數「分」與基點計算 · fl_chart · RevenueCat · Supabase 營運監控與每日日報 · App Store Connect API 上架腳本<br><br>**測試**：65 項單元與畫面測試，涵蓋還款引擎不變量、記帳語意解析、分期零頭與 CSV 公式注入<br><br>👉 [看完整介紹](clearpath/README.md) |
+| ![ClearPath 輕帳](clearpath/screenshots/01_payoff_date.jpg) | **類型**：債務與還款管理工具（iPhone／iPad）・**已上架 App Store**<br><br>**重點**：雪崩法、雪球法與自訂排序的還款計畫；「每月多還」滑桿即時試算提早幾個月上岸；誠實階梯式還款圖；一句話離線記帳（借入、借出、分期、多幣別）；結清紀念卡；資料只存在使用者手機<br><br>**技術**：Flutter · Riverpod · Drift（SQLite）· 整數「分」與基點計算 · fl_chart · RevenueCat · Supabase 營運監控與每日日報 · App Store Connect API 上架腳本<br><br>**測試**：65 項單元與畫面測試，涵蓋還款引擎不變量、記帳語意解析、分期零頭與 CSV 公式注入<br><br>📲 [App Store 下載](https://apps.apple.com/tw/app/id6839629868)　👉 [看完整介紹](clearpath/README.md) |
 
 ---
 

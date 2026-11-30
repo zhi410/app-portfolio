@@ -8,7 +8,7 @@
 
 | 項目 | 狀態／連結 |
 |---|---|
-| App Store | 1.0 審核中（iPhone、iPad） |
+| App Store | [https://apps.apple.com/tw/app/id6839629868](https://apps.apple.com/tw/app/id6839629868)（iPhone、iPad） |
 | 隱私權政策與使用條款 | https://zhi410.github.io/clearpath-legal/ |
 
 ---
