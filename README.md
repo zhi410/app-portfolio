@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| ![LoveBank](lovebank/screenshots/69_home_dashboard.jpg) | **類型**：雙人即時同步的情侶互動 App（iOS＋Android，中英雙語）・**已上架 App Store**<br><br>**重點**：上線後因 Threads 分享兩天新增 6,000 多位使用者；情侶雙卡與信用評分、💬 每日情侶一問＋連續火花、🎁 年度回顧故事卡、🐷 小豬撲滿、🏆 成就獎盃牆（VIP 黑金傳說級）、🎄 節日限定任務（點數雙倍、全破解鎖小家節日家具）、雙人共享行事曆、和寵物一起佈置的溫馨小家、約會申請書（蠟封拆信＋手寫簽名蓋章）、每週任務表、伴侶發券、愛情足跡、塗鴉便利貼小工具、結束配對（回憶保留 30 天、可復合、匯出回憶）、開發者回信信箱與回饋管理台、愛情小法庭（可自訂處罰、可上訴二審）、約會賓果（九宮格照片分享）、定存生利息、心情天氣 2x 照顧加倍、時光膠囊、異地時差、多國幣別、旅行記帳專案與部分還款、桌面小工具<br><br>**技術**：Flutter · Riverpod · Supabase（RLS、Realtime、pg_cron、Edge Functions）· APNs／FCM · RevenueCat · WidgetKit<br><br>**測試**：資料庫回滾測試（不留痕跡地驗證權限與金流）、模擬器中英文截圖檢查、上線後 Discord 營運監控（訂閱通知、每日日報、負載告警、使用者回饋）<br><br>👉 [看完整介紹](lovebank/README.md)　📱 [App Store](https://apps.apple.com/tw/app/id6835877857) |
+| ![LoveBank](lovebank/screenshots/69_home_dashboard.jpg) | **類型**：雙人即時同步的情侶互動 App（iOS＋Android，中英雙語）・**已上架 App Store**<br><br>**重點**：上線後因 Threads 分享兩天新增 6,000 多位使用者；情侶雙卡與信用評分、💌 心情日記（準備好再給對方看）、💬 每日情侶一問（400 題）、🎁 年度回顧故事卡、🐷 小豬撲滿、👒 寵物換裝與陪玩、🏆 成就獎盃牆、💎 留客優惠與退款即時鎖定（VIP 黑金傳說級）、🎄 節日限定任務（點數雙倍、全破解鎖小家節日家具）、雙人共享行事曆、和寵物一起佈置的溫馨小家、約會申請書（蠟封拆信＋手寫簽名蓋章）、每週任務表、伴侶發券、愛情足跡、塗鴉便利貼小工具、結束配對（回憶保留 30 天、可復合、匯出回憶）、開發者回信信箱與回饋管理台、愛情小法庭（可自訂處罰、可上訴二審）、約會賓果（九宮格照片分享）、定存生利息、心情天氣 2x 照顧加倍、時光膠囊、異地時差、多國幣別、旅行記帳專案與部分還款、桌面小工具<br><br>**技術**：Flutter · Riverpod · Supabase（RLS、Realtime、pg_cron、Edge Functions）· APNs／FCM · RevenueCat · WidgetKit<br><br>**測試**：資料庫回滾測試（不留痕跡地驗證權限與金流）、模擬器中英文截圖檢查、上線後 Discord 營運監控（訂閱通知、每日日報、負載告警、使用者回饋）<br><br>👉 [看完整介紹](lovebank/README.md)　📱 [App Store](https://apps.apple.com/tw/app/id6835877857) |
 
 ---
 
