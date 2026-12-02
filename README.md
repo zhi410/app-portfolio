@@ -32,7 +32,7 @@
 
 | | |
 |---|---|
-| ![ClearPath 輕帳](clearpath/screenshots/01_payoff_date.jpg) | **類型**：債務與還款管理工具（iPhone／iPad）・**已上架 App Store**<br><br>**重點**：雪崩法、雪球法與自訂排序的還款計畫；「每月多還」滑桿即時試算提早幾個月上岸；誠實階梯式還款圖；一句話離線記帳（借入、借出、分期、多幣別）；結清紀念卡；資料只存在使用者手機<br><br>**技術**：Flutter · Riverpod · Drift（SQLite）· 整數「分」與基點計算 · fl_chart · RevenueCat · Supabase 營運監控與每日日報 · App Store Connect API 上架腳本<br><br>**測試**：65 項單元與畫面測試，涵蓋還款引擎不變量、記帳語意解析、分期零頭與 CSV 公式注入<br><br>📲 [App Store 下載](https://apps.apple.com/tw/app/id6839629868)　👉 [看完整介紹](clearpath/README.md) |
+| ![ClearPath 輕帳](clearpath/screenshots/01_payoff_date.jpg) | **類型**：債務與還款管理工具（iPhone／iPad）・**已上架 App Store**<br><br>**重點**：雪崩法、雪球法與自訂排序的還款計畫；「每月多還」滑桿即時試算提早幾個月上岸；誠實階梯式還款圖；一句話離線記帳（借入、借出、分期、多幣別）；表單記帳、每月收支摘要與預算，Pro 版有收支統計、分類預算、固定收支與「結餘拿去還債」試算；結清紀念卡；資料只存在使用者手機<br><br>**技術**：Flutter · Riverpod · Drift（SQLite）· 整數「分」與基點計算 · fl_chart · RevenueCat · Supabase 營運監控與每日日報 · App Store Connect API 上架腳本<br><br>**測試**：102 項單元與畫面測試，涵蓋還款引擎不變量、記帳語意解析、帳本統計、固定收支排程、資料庫升級遷移與 CSV 公式注入<br><br>📲 [App Store 下載](https://apps.apple.com/tw/app/id6839629868)　👉 [看完整介紹](clearpath/README.md) |
 
 ---
 
@@ -51,9 +51,9 @@
 | | 暖薪 | LoveBank | ClearPath 輕帳 | FamilyBank |
 |---|---|---|---|---|
 | 資料存放 | 只在使用者手機（後端只接收匿名訂閱事件做營運監控） | Supabase 雲端，兩人即時同步 | 只在使用者手機（Drift／SQLite；後端只接收匿名訂閱事件） | Supabase 雲端，全家多裝置即時同步 |
-| 最大挑戰 | 法規正確性、絕不遺失或覆蓋使用者資料 | 雙人權限與防作弊、點數經濟、時區與即時推播 | 金額精度（整數計算）、還款模擬的邊界情況、中文記帳語意 | 家長／小孩角色權限、沒有帳號的小孩裝置、伺服器判定徽章 |
+| 最大挑戰 | 法規正確性、絕不遺失或覆蓋使用者資料 | 雙人權限與防作弊、點數經濟、時區與即時推播 | 金額精度（整數計算）、還款模擬的邊界情況、記帳與還債不重複計算 | 家長／小孩角色權限、沒有帳號的小孩裝置、伺服器判定徽章 |
 | 內購 | RevenueCat（匿名、免註冊） | RevenueCat（一人訂閱、兩人共享，伺服器驗證） | RevenueCat（匿名、免註冊，只有自動續期訂閱） | RevenueCat（一位家長訂閱、全家共享，小孩看不到付費） |
-| 測試重心 | 計算特性測試、golden test | 資料庫交易回滾測試、權限測試 | 還款引擎不變量、記帳解析案例 | PGlite 本機回滾測試＋突變測試、雲端冒煙測試 |
+| 測試重心 | 計算特性測試、golden test | 資料庫交易回滾測試、權限測試 | 還款引擎不變量、帳本統計、資料庫升級遷移 | PGlite 本機回滾測試＋突變測試、雲端冒煙測試 |
 
 ---
 
