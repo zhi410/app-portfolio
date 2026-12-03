@@ -78,13 +78,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--rose); outline-
 .btn.pri { background: linear-gradient(180deg, #3A3732, #1C1B19); color: #F7F4EE; box-shadow: 0 14px 30px -14px rgba(28, 27, 25, .6), inset 0 1px 0 rgba(255, 255, 255, .18); }
 .btn.sec { background: rgba(255, 255, 255, .75); border: 1px solid var(--hair); color: var(--ink); }
 .btn.sec:hover { background: #FFFFFF; }
-.stage { position: relative; height: clamp(420px, 44vw, 560px); overflow-x: clip; overflow-y: visible; }
+.stage { position: relative; height: clamp(440px, 46vw, 580px); }
 .stage::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: 0; height: 90px; border-radius: 50%; background: radial-gradient(closest-side, rgba(179, 112, 126, .32), transparent); filter: blur(24px); }
 .dev { position: absolute; width: clamp(160px, 16vw, 220px); border-radius: 34px; padding: 6px; background: linear-gradient(145deg, #E9E6E0, #B9B4AB 30%, #9C978E 62%, #D6D2CA); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 44px 70px -30px rgba(70, 58, 44, .55); }
-.dev img { width: 100%; aspect-ratio: 560 / 1218; object-fit: cover; object-position: top; border-radius: 28px; background: #FFFFFF; }
+.dev img { width: 100%; aspect-ratio: 600 / 1304; object-fit: cover; object-position: top; border-radius: 28px; background: #FFFFFF; }
 .dev.c { left: 50%; top: 0; translate: -50% 0; z-index: 3; }
-.dev.l { left: 2%; top: 13%; rotate: -7deg; z-index: 2; }
-.dev.r { right: 2%; top: 13%; rotate: 7deg; z-index: 2; }
+.dev.l { left: 6%; top: 11%; rotate: -6deg; z-index: 2; }
+.dev.r { right: 6%; top: 11%; rotate: 6deg; z-index: 2; }
 .dev.l, .dev.r { filter: saturate(.95) brightness(.98); }
 
 /* 數據帶 */
@@ -110,6 +110,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--rose); outline-
 .chap-h h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 3.2vw, 44px); line-height: 1.1; margin: 10px 0 0; letter-spacing: -.01em; text-wrap: balance; }
 .chap-h .en { font-size: 12px; letter-spacing: .14em; color: var(--mute); margin-top: 12px; }
 .chap-b { min-width: 0; }
+main { overflow-x: clip; }
 .chap-b > * + * { margin-top: 18px; }
 .chap-b h3 { font-size: 19px; font-weight: 600; margin: 52px 0 0; letter-spacing: -.005em; text-wrap: balance; }
 .chap-b h3:first-child { margin-top: 0; }
@@ -250,7 +251,8 @@ footer a { text-decoration: none; color: var(--ink); }
   .brand small { display: none; }
   .stage { height: 400px; }
   .dev { width: 150px; }
-  .dev.l { left: 0; } .dev.r { right: 0; }
+  .dev.l, .dev.r { width: 132px; top: 14%; }
+  .dev.l { left: 6%; } .dev.r { right: 6%; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .facts div:nth-child(4n+1) { border-left: 1px solid var(--hair); padding-left: 20px; }
   .facts div:nth-child(2n+1) { border-left: 0; padding-left: 4px; }
@@ -304,9 +306,9 @@ footer a { text-decoration: none; color: var(--ink); }
         </div>
       </div>
       <div class="stage" aria-label="LoveBank App 畫面">
-        <div class="dev l"><img src="img/lb-12_love_court.jpg" alt="愛情小法庭畫面"></div>
-        <div class="dev c"><img src="img/lb-01_home.jpg" alt="LoveBank 首頁：寵愛帳戶與情侶雙卡"></div>
-        <div class="dev r"><img src="img/lb-24_expense_project.jpg" alt="共同記帳專案畫面"></div>
+        <div class="dev l"><img src="img/lb-screen-pay.jpg" alt="Love Pay 付款畫面"></div>
+        <div class="dev c"><img src="img/lb-screen-home.jpg" alt="LoveBank 首頁：寵愛帳戶與情侶雙卡"></div>
+        <div class="dev r"><img src="img/lb-screen-expenses.jpg" alt="共同記帳畫面"></div>
       </div>
     </div>
 
