@@ -2,7 +2,7 @@
 
 一個人從需求訪談、法規或規則查證、設計、開發、測試，一路做到上架、營運監控與回應使用者回饋的四個 Flutter App。三個已上架 App Store，一個審核中。
 
-本 repo 是作品集展示用，**不包含原始碼**。本頁依五個面向橫向比較四個作品：**一、專案背景與系統架構　二、資料庫設計　三、API 設計與安全機制　四、測試、部署與維運　五、開發難點與效能優化**。
+本 repo 是作品集展示用，**不包含原始碼**。本頁依五個面向橫向比較四個作品，每個作品的技術說明也依同樣的五章撰寫（完整功能與截圖另放在各作品的 FEATURES.md）：**一、專案背景與系統架構　二、資料庫設計　三、API 設計與安全機制　四、測試、部署與維運　五、開發難點與效能優化**。
 
 **目錄**：[30 秒摘要](#30-秒摘要) ・ [一、專案背景與系統架構](#一專案背景與系統架構) ・ [二、資料庫設計](#二資料庫設計) ・ [三、API 設計與安全機制](#三api-設計與安全機制) ・ [四、測試、部署與維運](#四測試部署與維運) ・ [五、開發難點與效能優化](#五開發難點與效能優化) ・ [作品一覽](#作品一覽) ・ [技術能力](#技術能力)
 
@@ -127,7 +127,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![暖薪](warmwage/screenshots/01_dashboard.jpg) | **類型**：薪資試算工具（iOS／Android／網頁）・**已上架 App Store**<br><br>**代表功能**：月薪、時薪、按件計酬與公務人員四種計薪制度；跨日班引擎；勞健保、二代健保、所得稅依官方費率；鎖定畫面即時薪資小工具<br><br>**技術**：Flutter · 純 Dart 計算核心 · WidgetKit · AES-256-GCM 加密備份 · RevenueCat · Supabase 營運監控 · GitHub Actions<br><br>📲 [App Store](https://apps.apple.com/tw/app/id6833072790)　👉 [技術說明](warmwage/README.md) |
+| ![暖薪](warmwage/screenshots/01_dashboard.jpg) | **類型**：薪資試算工具（iOS／Android／網頁）・**已上架 App Store**<br><br>**代表功能**：月薪、時薪、按件計酬與公務人員四種計薪制度；跨日班引擎；勞健保、二代健保、所得稅依官方費率；鎖定畫面即時薪資小工具<br><br>**技術**：Flutter · 純 Dart 計算核心 · WidgetKit · AES-256-GCM 加密備份 · RevenueCat · Supabase 營運監控 · GitHub Actions<br><br>📲 [App Store](https://apps.apple.com/tw/app/id6833072790)　👉 [技術說明](warmwage/README.md)　🖼️ [完整功能與截圖](warmwage/FEATURES.md) |
 
 ### ClearPath 輕帳
 
@@ -135,7 +135,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![ClearPath 輕帳](clearpath/screenshots/01_payoff_date.jpg) | **類型**：債務與還款管理工具（iPhone／iPad）・**已上架 App Store**<br><br>**代表功能**：雪崩法、雪球法與自訂排序；「每月多還」即時試算；一句話離線記帳；收支統計、分類預算與固定收支<br><br>**技術**：Flutter · Riverpod · Drift（SQLite）· 整數「分」與基點計算 · RevenueCat · App Store Connect API<br><br>📲 [App Store](https://apps.apple.com/tw/app/id6839629868)　👉 [技術說明](clearpath/README.md) |
+| ![ClearPath 輕帳](clearpath/screenshots/01_payoff_date.jpg) | **類型**：債務與還款管理工具（iPhone／iPad）・**已上架 App Store**<br><br>**代表功能**：雪崩法、雪球法與自訂排序；「每月多還」即時試算；一句話離線記帳；收支統計、分類預算與固定收支<br><br>**技術**：Flutter · Riverpod · Drift（SQLite）· 整數「分」與基點計算 · RevenueCat · App Store Connect API<br><br>📲 [App Store](https://apps.apple.com/tw/app/id6839629868)　👉 [技術說明](clearpath/README.md)　🖼️ [完整功能與截圖](clearpath/FEATURES.md) |
 
 ### FamilyBank 家庭虛擬銀行
 
@@ -143,7 +143,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![FamilyBank](familybank/screenshots/01_store_chores.jpg) | **類型**：多家長＋多小孩即時同步的親子家務 App（iOS＋Android，中英雙語）・**App Store 審核中**<br><br>**代表功能**：小孩免註冊綁定、家務審核中心、兌換保留點數、存錢筒定存、伺服器判定的成就徽章、一人訂閱全家共享<br><br>**技術**：Flutter · Riverpod 3 · Supabase（RLS、RPC、deferred trigger、Realtime、pg_cron、pg_net、Edge Functions）· PGlite · Playwright<br><br>👉 [技術說明](familybank/README.md) |
+| ![FamilyBank](familybank/screenshots/01_store_chores.jpg) | **類型**：多家長＋多小孩即時同步的親子家務 App（iOS＋Android，中英雙語）・**App Store 審核中**<br><br>**代表功能**：小孩免註冊綁定、家務審核中心、兌換保留點數、存錢筒定存、伺服器判定的成就徽章、一人訂閱全家共享<br><br>**技術**：Flutter · Riverpod 3 · Supabase（RLS、RPC、deferred trigger、Realtime、pg_cron、pg_net、Edge Functions）· PGlite · Playwright<br><br>👉 [技術說明](familybank/README.md)　🖼️ [完整功能與截圖](familybank/FEATURES.md) |
 
 ---
 
