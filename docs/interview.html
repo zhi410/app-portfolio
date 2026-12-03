@@ -6,167 +6,311 @@
 <meta name="description" content="Hazel 的 LoveBank 技術解析：系統架構、資料庫設計、API 與安全機制、測試部署，以及實際處理過的效能問題。">
 <meta property="og:title" content="LoveBank 技術解析">
 <meta property="og:description" content="系統架構、資料庫設計、API 與安全、測試部署與效能優化。">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="icon" href="img/icon-lovebank.png">
 <title>LoveBank 技術解析</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600&display=swap">
 <style>
-/* 版面：左側固定目錄＋右側技術文件欄，像一份工程設計文件；一個玫瑰色重點色標示「寫入路徑」與關鍵數字 */
+/* 版面：與作品集首頁同一套「象牙瓷」視覺。頂部玻璃導覽列 → 首屏（標題＋三支實機）→ 數據帶 → 五個章節，
+   每章左側固定章名、右側內容，像一份工程案例研究。單一淺色主題，與作品集一致，所有顏色明確指定。 */
 :root {
-  --bg: #F6F7F9;
-  --surface: #FFFFFF;
-  --ink: #18202B;
-  --muted: #5A6472;
-  --line: #DDE1E7;
-  --accent: #B4234F;
-  --accent-soft: #FBE9EF;
-  --code-bg: #EEF1F5;
-  --ok: #2F7A57;
-  --warn: #9A6A12;
-  --font-text: "IBM Plex Sans", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
-  --font-head: "Noto Sans TC", "IBM Plex Sans", "PingFang TC", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #12161C; --surface: #1A2029; --ink: #E6E9EE; --muted: #9AA4B2; --line: #2C3440;
-    --accent: #F0729A; --accent-soft: #3A1F2A; --code-bg: #212833; --ok: #6CC79B; --warn: #E0B45A;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #12161C; --surface: #1A2029; --ink: #E6E9EE; --muted: #9AA4B2; --line: #2C3440;
-  --accent: #F0729A; --accent-soft: #3A1F2A; --code-bg: #212833; --ok: #6CC79B; --warn: #E0B45A;
-  color-scheme: dark;
+  color-scheme: light;
+  --bg: #F5F1EA;
+  --paper: #FFFDF9;
+  --ink: #1C1B19;
+  --soft: #3F3C37;
+  --mute: #6F695F;
+  --hair: rgba(28, 27, 25, .10);
+  --hair-strong: rgba(28, 27, 25, .22);
+  --rose: #B3707E;
+  --rose-ink: #8E4A59;
+  --rose-wash: #F4E6E8;
+  --sage: #3F7A63;
+  --amber: #A8741E;
+  --code: #F0EBE2;
+  --serif: "Instrument Serif", "Noto Serif TC", Georgia, serif;
+  --sans: "Hanken Grotesk", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
 }
 * { box-sizing: border-box; }
+html { background: var(--bg); scroll-padding-top: 96px; }
 body {
-  background: var(--bg); color: var(--ink);
-  font-family: var(--font-text); font-size: 15.5px; line-height: 1.75;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  margin: 0; color: var(--ink); font: 16px/1.75 var(--sans);
+  background: radial-gradient(60% 40% at 50% 0%, #FFFFFF, transparent 70%), linear-gradient(180deg, #FDFBF8 0, var(--bg) 640px) no-repeat, var(--bg);
+  -webkit-font-smoothing: antialiased;
 }
-.wrap { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; padding-block: 48px 80px; }
-nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 32px); align-self: start; font-size: 13.5px; }
-nav.toc p { margin: 0 0 10px; font-size: 11.5px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
-nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-nav.toc a { color: var(--muted); text-decoration: none; display: grid; grid-template-columns: 22px 1fr; padding: 4px 0; }
-nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); }
-nav.toc a span:first-child { font-family: var(--font-mono); }
-main { min-width: 0; }
-h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; line-height: 1.35; }
-h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin: 8px 0 12px; font-weight: 700; letter-spacing: -.01em; }
-h2 { font-size: 1.55rem; margin: 0 0 6px; font-weight: 700; display: flex; gap: 12px; align-items: baseline; }
-h2 .no { font-family: var(--font-mono); font-size: .95rem; color: var(--accent); font-weight: 500; }
-h2 + .en { margin: 0 0 24px; color: var(--muted); font-size: 13px; letter-spacing: .06em; }
-h3 { font-size: 1.1rem; margin: 36px 0 10px; font-weight: 700; }
-p { margin: 0 0 14px; max-width: 68ch; }
-a { color: var(--accent); }
-.eyebrow { font-size: 12px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; margin: 0; }
-.lede { font-size: 1.08rem; color: var(--muted); max-width: 62ch; }
-.links { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
-.links a { font-size: 13.5px; text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 6px 12px; border-radius: 6px; }
-.links a:hover, .links a:focus-visible { border-color: var(--accent); color: var(--accent); }
-.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 32px 0 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
-.facts div { padding: 14px 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.facts div:nth-child(4n) { border-right: 0; }
-.facts div:nth-last-child(-n+4) { border-bottom: 0; }
-.facts b { display: block; font-family: var(--font-mono); font-size: 1.35rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-.facts span { font-size: 12.5px; color: var(--muted); }
-section { padding-top: 64px; scroll-margin-top: 24px; }
-section + section { border-top: 1px solid var(--line); margin-top: 64px; }
-ul.plain { margin: 0 0 14px; padding-left: 1.2em; max-width: 68ch; }
-ul.plain li { margin-bottom: 6px; }
-.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin: 8px 0 0; padding: 0; list-style: none; }
-.features li { padding: 12px 0; border-top: 1px solid var(--line); min-width: 0; }
-.features b { display: block; font-weight: 600; }
-.features span { color: var(--muted); font-size: 14px; }
-figure { margin: 24px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+p { margin: 0; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1160px; margin: 0 auto; }
+
+/* 導覽列 */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; padding-block: 14px 0; }
+.nav .bar { max-width: 1160px; margin: 0 auto; display: flex; align-items: center; gap: 18px; padding: 8px 8px 8px 20px; border-radius: 999px; background: rgba(255, 253, 249, .78); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--hair); box-shadow: 0 12px 34px -18px rgba(70, 58, 44, .35); }
+.brand { font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 10px; margin-right: auto; white-space: nowrap; }
+.brand i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.brand small { color: var(--mute); font-weight: 500; font-size: 14px; }
+.nav .links { display: flex; gap: 2px; font-size: 14px; }
+.nav .links a { text-decoration: none; color: var(--mute); padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+.nav .links a:hover { color: var(--ink); background: rgba(28, 27, 25, .05); }
+.nav .links a b { font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--rose); margin-right: 6px; }
+.pill-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--ink); color: #F7F4EE; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.pill-btn:hover { background: #3A3732; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; border-radius: 8px; }
+
+/* 首屏 */
+.hero { padding-block: clamp(40px, 6vw, 80px) 0; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+.eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .08em; color: var(--rose-ink); font-weight: 500; }
+.eyebrow::before { content: ""; width: 22px; height: 1px; background: currentColor; }
+.hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(56px, 8.4vw, 112px); line-height: .95; letter-spacing: -.02em; margin: 18px 0 0; }
+.hero h1 em { font-style: italic; color: var(--rose); }
+.hero .tag { font-family: var(--serif); font-size: clamp(20px, 2.2vw, 26px); color: var(--soft); margin-top: 14px; letter-spacing: .02em; }
+.hero .pitch { color: var(--soft); font-size: 17px; line-height: 1.85; max-width: 34em; margin-top: 20px; }
+.role { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.role span { font-size: 13px; padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .7); border: 1px solid var(--hair); color: var(--soft); white-space: nowrap; }
+.role span.hl { background: var(--rose-wash); border-color: rgba(179, 112, 126, .35); color: var(--rose-ink); font-weight: 500; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.btn.pri { background: linear-gradient(180deg, #3A3732, #1C1B19); color: #F7F4EE; box-shadow: 0 14px 30px -14px rgba(28, 27, 25, .6), inset 0 1px 0 rgba(255, 255, 255, .18); }
+.btn.sec { background: rgba(255, 255, 255, .75); border: 1px solid var(--hair); color: var(--ink); }
+.btn.sec:hover { background: #FFFFFF; }
+.stage { position: relative; height: clamp(420px, 44vw, 560px); overflow-x: clip; overflow-y: visible; }
+.stage::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: 0; height: 90px; border-radius: 50%; background: radial-gradient(closest-side, rgba(179, 112, 126, .32), transparent); filter: blur(24px); }
+.dev { position: absolute; width: clamp(160px, 16vw, 220px); border-radius: 34px; padding: 6px; background: linear-gradient(145deg, #E9E6E0, #B9B4AB 30%, #9C978E 62%, #D6D2CA); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 44px 70px -30px rgba(70, 58, 44, .55); }
+.dev img { width: 100%; aspect-ratio: 560 / 1218; object-fit: cover; object-position: top; border-radius: 28px; background: #FFFFFF; }
+.dev.c { left: 50%; top: 0; translate: -50% 0; z-index: 3; }
+.dev.l { left: 2%; top: 13%; rotate: -7deg; z-index: 2; }
+.dev.r { right: 2%; top: 13%; rotate: 7deg; z-index: 2; }
+.dev.l, .dev.r { filter: saturate(.95) brightness(.98); }
+
+/* 數據帶 */
+.facts { margin-top: clamp(48px, 6vw, 80px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--hair-strong); border-bottom: 1px solid var(--hair); }
+.facts div { padding: 22px 20px 24px; border-left: 1px solid var(--hair); }
+.facts div:nth-child(4n+1) { border-left: 0; padding-left: 4px; }
+.facts div:nth-child(n+5) { border-top: 1px solid var(--hair); }
+.facts b { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 4vw, 52px); line-height: 1; font-variant-numeric: tabular-nums; }
+.facts span { display: block; color: var(--mute); font-size: 14px; margin-top: 8px; }
+
+/* 三個重點 */
+.keys { margin-top: clamp(56px, 7vw, 96px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.key { padding: 26px 26px 28px; border-radius: 24px; background: linear-gradient(165deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .6)); border: 1px solid var(--hair); box-shadow: 0 24px 50px -38px rgba(70, 58, 44, .5); min-width: 0; }
+.key small { display: block; font-family: var(--mono); font-size: 12px; color: var(--rose); letter-spacing: .04em; }
+.key h3 { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.2; margin: 10px 0 0; }
+.key p { color: var(--soft); font-size: 15px; line-height: 1.7; margin-top: 10px; }
+.key a { font-size: 14px; color: var(--rose-ink); text-decoration: none; display: inline-block; margin-top: 12px; font-weight: 500; }
+
+/* 章節 */
+.chap { display: grid; grid-template-columns: minmax(0, .3fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); margin-top: clamp(88px, 10vw, 136px); padding-top: 28px; border-top: 1px solid var(--ink); scroll-margin-top: 96px; }
+.chap-h { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 100px); align-self: start; }
+.chap-h .no { font-family: var(--mono); font-size: 13px; color: var(--rose); }
+.chap-h h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 3.2vw, 44px); line-height: 1.1; margin: 10px 0 0; letter-spacing: -.01em; text-wrap: balance; }
+.chap-h .en { font-size: 12px; letter-spacing: .14em; color: var(--mute); margin-top: 12px; }
+.chap-b { min-width: 0; }
+.chap-b > * + * { margin-top: 18px; }
+.chap-b h3 { font-size: 19px; font-weight: 600; margin: 52px 0 0; letter-spacing: -.005em; text-wrap: balance; }
+.chap-b h3:first-child { margin-top: 0; }
+.chap-b p { color: var(--soft); max-width: 68ch; }
+.chap-b strong { color: var(--ink); font-weight: 600; }
+code { font-family: var(--mono); font-size: .86em; color: #7A5F3E; background: var(--code); padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+
+.feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+.feat { padding: 18px 0 20px; border-top: 1px solid var(--hair); min-width: 0; }
+.feat b { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.feat b::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--rose); flex: none; }
+.feat p { font-size: 15px; margin-top: 6px; line-height: 1.7; }
+
+.panel { background: var(--paper); border: 1px solid var(--hair); border-radius: 24px; padding: clamp(18px, 2.4vw, 28px); box-shadow: 0 30px 60px -48px rgba(70, 58, 44, .55); }
+figure { margin: 0; }
 figure .scroll { overflow-x: auto; }
-figure svg { display: block; width: 100%; min-width: 720px; height: auto; color: var(--ink); }
-figcaption { font-size: 13.5px; color: var(--muted); margin-top: 12px; max-width: 72ch; }
-.tbl { overflow-x: auto; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
-th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-tr:last-child td { border-bottom: 0; }
-th { font-size: 12px; letter-spacing: .06em; color: var(--muted); font-weight: 500; background: var(--code-bg); white-space: nowrap; }
-td:first-child { white-space: nowrap; font-weight: 600; }
-code, pre { font-family: var(--font-mono); font-size: 13px; }
-:not(pre) > code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
-pre { background: var(--code-bg); border-radius: 8px; padding: 16px 18px; overflow-x: auto; line-height: 1.6; margin: 12px 0 18px; }
-pre .c { color: var(--muted); }
-pre .k { color: var(--accent); }
-.status { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
-.status.yes { color: var(--ok); }
-.status.alt { color: var(--warn); }
-.status.no { color: var(--muted); }
-.case { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px 24px; margin: 20px 0; }
-.case h3 { margin-top: 0; }
-.steps { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 8px 16px; margin: 0; }
-.steps dt { font-size: 12.5px; color: var(--muted); letter-spacing: .06em; padding-top: 2px; }
-.steps dd { margin: 0; min-width: 0; }
-.metric { display: flex; flex-wrap: wrap; gap: 24px; margin: 16px 0 4px; padding-top: 14px; border-top: 1px dashed var(--line); }
-.metric div { min-width: 0; }
-.metric b { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; display: block; line-height: 1.3; }
-.metric span { font-size: 12.5px; color: var(--muted); }
-.cov { display: grid; gap: 10px; margin: 8px 0; }
-.cov-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) 120px; gap: 12px; align-items: center; font-size: 13.5px; }
-.cov-row .bar { height: 10px; background: var(--code-bg); border-radius: 99px; overflow: hidden; }
-.cov-row .bar i { display: block; height: 100%; background: var(--ink); opacity: .75; border-radius: 99px; }
-.cov-row.total .bar i { background: var(--accent); opacity: 1; }
-.cov-row .n { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; color: var(--muted); }
-.cov-row.total { font-weight: 600; }
-.cov-row.total .n { color: var(--ink); }
-.term { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-bottom: 14px; }
-.note { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; color: var(--muted); font-size: 14px; max-width: 68ch; }
-pre.mermaid { background: var(--surface); text-align: center; }
-footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
-@media (max-width: 860px) {
-  .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 28px 56px; }
-  nav.toc { position: static; margin-bottom: 8px; }
-  nav.toc ol { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+figure svg { display: block; width: 100%; height: auto; min-width: 760px; }
+figcaption { color: var(--mute); font-size: 14px; line-height: 1.7; margin-top: 16px; max-width: 72ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--mute); margin-top: 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--rose); }
+.legend i.d { border-top: 1.5px dashed var(--soft); }
+.legend i.s { border-top: 1.5px solid var(--soft); }
+
+/* SVG 樣式 */
+.sv-node { fill: #FFFFFF; stroke: var(--hair-strong); stroke-width: 1; }
+.sv-cloud { fill: rgba(179, 112, 126, .05); stroke: rgba(179, 112, 126, .4); stroke-dasharray: 6 5; }
+.sv-db { fill: #FBF6EE; stroke: var(--ink); stroke-width: 1.2; }
+.sv-hot { fill: var(--rose-wash); stroke: var(--rose); stroke-width: 1.5; }
+.sv-ext { fill: #F7F3EC; stroke: var(--hair-strong); stroke-dasharray: 4 3; }
+.sv-t { fill: var(--ink); font-family: var(--sans); font-size: 13px; font-weight: 600; }
+.sv-s { fill: var(--mute); font-family: var(--sans); font-size: 12px; }
+.sv-l { fill: var(--soft); font-family: var(--sans); font-size: 11px; }
+.sv-lh { fill: var(--rose-ink); font-family: var(--sans); font-size: 11px; font-weight: 600; }
+.sv-cap { fill: var(--rose-ink); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; }
+.sv-e { stroke: var(--soft); stroke-width: 1.2; fill: none; }
+.sv-ed { stroke: var(--soft); stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+.sv-eh { stroke: var(--rose); stroke-width: 2.2; fill: none; }
+.sv-ah { fill: var(--soft); }
+.sv-ahh { fill: var(--rose); }
+.er-box { fill: #FFFFFF; stroke: var(--hair-strong); }
+.er-head { fill: var(--ink); }
+.er-head-hub { fill: var(--rose-ink); }
+.er-ht { fill: #F7F4EE; font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: .02em; }
+.er-row { stroke: var(--hair); }
+.er-c { fill: var(--ink); font-family: var(--mono); font-size: 11.5px; }
+.er-ty { fill: var(--mute); font-family: var(--mono); font-size: 11px; }
+.er-pk { fill: var(--rose-ink); font-family: var(--mono); font-size: 10.5px; font-weight: 500; }
+.er-fk { fill: var(--amber); font-family: var(--mono); font-size: 10.5px; font-weight: 500; }
+.er-ln { stroke: var(--soft); stroke-width: 1.2; fill: none; }
+.er-card { fill: var(--rose-ink); font-family: var(--mono); font-size: 11px; font-weight: 500; }
+
+/* 表格 */
+.tbl { overflow-x: auto; border-top: 1px solid var(--hair-strong); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--hair); }
+th { font-size: 12px; letter-spacing: .08em; color: var(--mute); font-weight: 500; white-space: nowrap; }
+td { color: var(--soft); line-height: 1.65; }
+td.k { color: var(--ink); font-weight: 600; white-space: nowrap; }
+td.k code { font-weight: 400; }
+.st { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 999px; white-space: nowrap; font-weight: 500; }
+.st.host { background: rgba(63, 122, 99, .12); color: var(--sage); }
+.st.alt { background: rgba(168, 116, 30, .12); color: var(--amber); }
+.st.no { background: rgba(28, 27, 25, .06); color: var(--mute); }
+.verb { font-family: var(--mono); font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 5px; background: var(--ink); color: #F7F4EE; margin-right: 8px; }
+.verb.p { background: var(--rose-ink); }
+
+.why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.why div { padding: 20px 22px; border-radius: 18px; background: rgba(255, 255, 255, .72); border: 1px solid var(--hair); min-width: 0; }
+.why b { display: block; font-weight: 600; }
+.why b small { font-family: var(--mono); font-weight: 400; font-size: 12px; color: var(--mute); margin-left: 6px; }
+.why p { font-size: 14.5px; line-height: 1.7; margin-top: 6px; }
+
+.list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
+.list li { padding: 16px 0; border-bottom: 1px solid var(--hair); color: var(--soft); line-height: 1.75; display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 20px; }
+.list li > b { color: var(--ink); font-weight: 600; }
+.list li > span { min-width: 0; }
+
+pre { margin: 0; background: #1F1D1A; color: #E9E4DA; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font: 13px/1.75 var(--mono); }
+pre .c { color: #9C958A; }
+pre .k { color: #E7A4B1; }
+pre .s { color: #D9C59A; }
+.codecap { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--mute); margin-bottom: 10px; flex-wrap: wrap; }
+.codecap b { font-family: var(--mono); font-weight: 500; color: var(--ink); }
+
+/* 覆蓋率 */
+.cov { display: grid; gap: 12px; }
+.cov-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 64px; gap: 14px; align-items: center; font-size: 14px; }
+.cov-row > span:first-child { font-family: var(--mono); color: var(--soft); }
+.meter { height: 8px; border-radius: 99px; background: rgba(28, 27, 25, .07); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 99px; background: var(--soft); }
+.cov-row.total .meter { height: 12px; }
+.cov-row.total .meter i { background: var(--rose); }
+.cov-row.total > span:first-child { color: var(--ink); font-weight: 600; font-family: var(--sans); }
+.cov-row .n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--mute); }
+.cov-row.total .n { color: var(--ink); font-weight: 500; }
+.covhead { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.covhead b { font-family: var(--serif); font-weight: 400; font-size: 44px; line-height: 1; }
+.covhead span { font-size: 13px; color: var(--mute); }
+.ok { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sage); font-weight: 500; }
+.ok::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--sage); }
+
+/* 案例 */
+.case { border-radius: 28px; background: var(--paper); border: 1px solid var(--hair); box-shadow: 0 30px 60px -46px rgba(70, 58, 44, .55); overflow: hidden; }
+.case + .case { margin-top: 22px; }
+.case-top { padding: clamp(22px, 3vw, 34px); border-bottom: 1px solid var(--hair); }
+.case-top small { font-family: var(--mono); font-size: 12px; color: var(--rose); letter-spacing: .04em; }
+.case-top h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.8vw, 34px); line-height: 1.2; margin: 8px 0 0; text-wrap: balance; }
+.case-m { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--hair); background: #FBF7F1; }
+.case-m div { padding: 20px clamp(18px, 3vw, 34px); border-left: 1px solid var(--hair); min-width: 0; }
+.case-m div:first-child { border-left: 0; }
+.case-m b { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 3.6vw, 46px); line-height: 1; color: var(--rose-ink); font-variant-numeric: tabular-nums; }
+.case-m span { display: block; font-size: 13px; color: var(--mute); margin-top: 8px; line-height: 1.5; }
+.tl { list-style: none; margin: 0; padding: clamp(22px, 3vw, 34px); display: grid; gap: 0; }
+.tl li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 18px; position: relative; padding-bottom: 20px; }
+.tl li:last-child { padding-bottom: 0; }
+.tl li::before { content: ""; position: absolute; left: 96px; top: 10px; bottom: -4px; width: 1px; background: var(--hair-strong); }
+.tl li:last-child::before { display: none; }
+.tl li > small { font-size: 13px; color: var(--mute); font-weight: 500; padding-top: 2px; letter-spacing: .04em; }
+.tl li > p { padding-left: 22px; position: relative; color: var(--soft); line-height: 1.75; }
+.tl li > p::before { content: ""; position: absolute; left: -7px; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--paper); border: 2px solid var(--rose); }
+.tl li.fix > p::before { background: var(--rose); }
+.note { font-size: 14px; color: var(--mute); border-left: 2px solid var(--hair-strong); padding-left: 14px; max-width: 68ch; }
+
+footer { margin-top: clamp(96px, 10vw, 140px); padding-block: 32px 40px; border-top: 1px solid var(--hair); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; color: var(--mute); font-size: 14px; }
+footer a { text-decoration: none; color: var(--ink); }
+
+@media (max-width: 980px) {
+  .nav .links { display: none; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .stage { height: 460px; }
+  .keys { grid-template-columns: minmax(0, 1fr); }
+  .chap { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .chap-h { position: static; }
+}
+@media (max-width: 640px) {
+  .brand small { display: none; }
+  .stage { height: 400px; }
+  .dev { width: 150px; }
+  .dev.l { left: 0; } .dev.r { right: 0; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .facts div:nth-child(4n) { border-right: 1px solid var(--line); }
-  .facts div:nth-child(2n) { border-right: 0; }
-  .facts div:nth-last-child(-n+4) { border-bottom: 1px solid var(--line); }
-  .facts div:nth-last-child(-n+2) { border-bottom: 0; }
-  .features { grid-template-columns: minmax(0, 1fr); }
-  .steps { grid-template-columns: minmax(0, 1fr); }
-  .steps dt { padding-top: 8px; }
-  .cov-row { grid-template-columns: 80px minmax(0, 1fr) 100px; }
-  section {
-    padding-top: 44px;
-  }
-  section + section { margin-top: 44px; }
+  .facts div:nth-child(4n+1) { border-left: 1px solid var(--hair); padding-left: 20px; }
+  .facts div:nth-child(2n+1) { border-left: 0; padding-left: 4px; }
+  .facts div:nth-child(n+3) { border-top: 1px solid var(--hair); }
+  .feats, .why { grid-template-columns: minmax(0, 1fr); }
+  .list li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .case-m { grid-template-columns: minmax(0, 1fr); }
+  .case-m div { border-left: 0; border-top: 1px solid var(--hair); }
+  .case-m div:first-child { border-top: 0; }
+  .tl li { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-left: 22px; }
+  .tl li::before { left: 4px; top: 12px; }
+  .tl li > p { padding-left: 0; }
+  .tl li > p::before { left: -22px; top: -18px; }
+  .tl li > small { padding-top: 0; }
+  .cov-row { grid-template-columns: 72px minmax(0, 1fr) 56px; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
-
 </head>
 <body>
-<div class="wrap">
-  <nav class="toc" aria-label="目錄">
-    <p>目錄</p>
-    <ol>
-      <li><a href="#architecture"><span>1</span><span>專案背景與架構</span></a></li>
-      <li><a href="#database"><span>2</span><span>資料庫設計</span></a></li>
-      <li><a href="#api"><span>3</span><span>API 與安全機制</span></a></li>
-      <li><a href="#devops"><span>4</span><span>測試、部署與維運</span></a></li>
-      <li><a href="#troubleshooting"><span>5</span><span>難點與效能優化</span></a></li>
-    </ol>
-  </nav>
 
-  <main>
-    <header>
-      <p class="eyebrow">技術文件 · 給面試官</p>
-      <h1>LoveBank 情侶專屬虛擬網銀</h1>
-      <p class="lede">雙人即時同步的情侶互動 App。前端 Flutter（iOS、Android），後端 Supabase（PostgreSQL＋Edge Functions）。從需求、資料庫、後端、App 到雙平台上架都由我獨立完成，上架首日登上 App Store 生活風格排行榜第一名。</p>
-      <div class="links">
-        <a href="https://apps.apple.com/tw/app/id6835877857" target="_blank" rel="noopener">App Store 下載</a>
-        <a href="https://github.com/zhi410/app-portfolio/tree/main/lovebank" target="_blank" rel="noopener">GitHub 專案說明</a>
-        <a href="./">完整作品集</a>
+
+<div class="nav gutter">
+  <div class="bar">
+    <a class="brand" href="https://zhi410.github.io/app-portfolio/" target="_blank" rel="noopener"><i></i>Hazel <small>／ 技術解析</small></a>
+    <nav class="links" aria-label="章節">
+      <a href="#architecture"><b>01</b>架構</a>
+      <a href="#database"><b>02</b>資料庫</a>
+      <a href="#api"><b>03</b>API 與安全</a>
+      <a href="#devops"><b>04</b>測試部署</a>
+      <a href="#troubleshooting"><b>05</b>效能優化</a>
+    </nav>
+    <a class="pill-btn" href="https://zhi410.github.io/app-portfolio/" target="_blank" rel="noopener">作品集 ↗</a>
+  </div>
+</div>
+
+<main class="gutter">
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">技術案例研究 · 給面試官</span>
+        <h1>Love<em>Bank</em></h1>
+        <p class="tag">情侶專屬虛擬網銀</p>
+        <p class="pitch">雙人即時同步的情侶互動 App。前端 Flutter（iOS、Android），後端 Supabase（PostgreSQL＋Edge Functions）。上架首日登上 App Store 生活風格排行榜第一名。</p>
+        <div class="role">
+          <span class="hl">獨立開發</span><span>需求研究</span><span>資料庫設計</span><span>後端</span><span>iOS／Android</span><span>上架營運</span>
+        </div>
+        <div class="cta">
+          <a class="btn pri" href="https://apps.apple.com/tw/app/id6835877857" target="_blank" rel="noopener">App Store 下載 ↗</a>
+          <a class="btn sec" href="https://github.com/zhi410/app-portfolio/tree/main/lovebank" target="_blank" rel="noopener">GitHub 說明 ↗</a>
+        </div>
       </div>
+      <div class="stage" aria-label="LoveBank App 畫面">
+        <div class="dev l"><img src="img/lb-12_love_court.jpg" alt="愛情小法庭畫面"></div>
+        <div class="dev c"><img src="img/lb-01_home.jpg" alt="LoveBank 首頁：寵愛帳戶與情侶雙卡"></div>
+        <div class="dev r"><img src="img/lb-24_expense_project.jpg" alt="共同記帳專案畫面"></div>
+      </div>
+    </div>
+
+    <div class="wrap">
       <div class="facts" aria-label="專案規模">
         <div><b>64</b><span>資料表</span></div>
         <div><b>255</b><span>資料庫函式（RPC）</span></div>
@@ -174,452 +318,538 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line);
         <div><b>63</b><span>版 migration</span></div>
         <div><b>9</b><span>Edge Functions</span></div>
         <div><b>14</b><span>pg_cron 排程</span></div>
-        <div><b>254</b><span>項自動化測試</span></div>
-        <div><b>2</b><span>平台 × 2 語言</span></div>
+        <div><b>254</b><span>項自動化測試，全數通過</span></div>
+        <div><b>No.1</b><span>App Store 生活風格（上架首日）</span></div>
       </div>
-    </header>
 
-    <!-- ===================================================== 一 -->
-    <section id="architecture">
-      <h2><span class="no">01</span>專案背景與系統架構</h2>
-      <p class="en">SYSTEM ARCHITECTURE</p>
+      <div class="keys">
+        <article class="key">
+          <small>設計原則</small>
+          <h3>伺服器是唯一可信來源</h3>
+          <p>App 只能讀，寫入一律呼叫資料庫函式；VIP 狀態由伺服器向 RevenueCat 查證後才寫入。</p>
+          <a href="#architecture">看架構 →</a>
+        </article>
+        <article class="key">
+          <small>資料一致性</small>
+          <h3>兩人同時操作不會算錯</h3>
+          <p>列鎖加狀態檢查防止重複核准，固定鎖定順序避免死結，CHECK 約束擋住負餘額。</p>
+          <a href="#consistency">看實作 →</a>
+        </article>
+        <article class="key">
+          <small>效能診斷</small>
+          <h3>用數據找到真正的瓶頸</h3>
+          <p>pg_stat_statements 查出約 90% 的資料庫時間耗在 Realtime 解碼，調整後寫入量減少 75%。</p>
+          <a href="#troubleshooting">看案例 →</a>
+        </article>
+      </div>
+    </div>
+  </header>
 
-      <h3>要解決的問題</h3>
-      <p>情侶之間的家務分工、小約定和「答應你的事」大多靠口頭，容易忘記，也容易吵起來。LoveBank 把這些變成一間只有兩個人的虛擬銀行：做家務賺點數，另一半核准後入帳；想要的東西寫進願望清單，用點數或伴侶核發的信用額度兌換。點數全部是虛擬的，不經手任何真實金流，所以不用處理支付法規，但帳務邏輯要和真的銀行一樣嚴謹：餘額不能變負數、同一筆不能核准兩次、兩人同時操作不能算錯。</p>
+  <div class="wrap">
+    <!-- ===================================================== 01 -->
+    <section class="chap" id="architecture">
+      <div class="chap-h">
+        <div class="no">01</div>
+        <h2>專案背景與系統架構</h2>
+        <div class="en">SYSTEM ARCHITECTURE</div>
+      </div>
+      <div class="chap-b">
+        <h3>要解決的問題</h3>
+        <p>情侶之間的家務分工、小約定和「答應你的事」大多靠口頭，容易忘記，也容易吵起來。LoveBank 把這些變成一間只有兩個人的虛擬銀行：做家務賺點數，另一半核准後入帳；想要的東西寫進願望清單，用點數或伴侶核發的信用額度兌換。</p>
+        <p>點數全部是虛擬的，不經手真實金流，所以不用處理支付法規。但帳務邏輯要和真的銀行一樣嚴謹：<strong>餘額不能變負數、同一筆不能核准兩次、兩人同時操作不能算錯。</strong></p>
 
-      <h3>核心功能</h3>
-      <ul class="features">
-        <li><b>雙人即時同步</b><span>一方送出、另一方畫面立即更新，用 PostgreSQL 的變更串流推送，不靠輪詢。</span></li>
-        <li><b>審核制帳務</b><span>家務加點一律要伴侶核准，不能自己幫自己加；核准與入帳在同一個交易內完成。</span></li>
-        <li><b>會員權限（VIP 雙人共享）</b><span>任一方訂閱，兩人一起解鎖。訂閱狀態只由伺服器寫入，App 無法偽造。</span></li>
-        <li><b>金流串接</b><span>App Store 與 Google Play 訂閱經 RevenueCat 統一，伺服器用 Webhook 接收狀態變更。</span></li>
-        <li><b>即時推播</b><span>iOS 直連 APNs、Android 走 FCM，依收件人時區在 23:00–07:00 改為靜音。</span></li>
-        <li><b>伺服器排程</b><span>14 個 pg_cron 工作：每日帳單、定存到期、時光膠囊解鎖、訂閱日報等。</span></li>
-      </ul>
-
-      <h3>系統架構圖</h3>
-      <figure>
-        <div class="scroll">
-          <svg viewBox="0 0 980 590" role="img" aria-label="LoveBank 系統架構：Flutter App 經 Supabase API Gateway 進入 Auth、RPC、Realtime 與 Edge Functions；寫入一律走 RPC 進 PostgreSQL，讀取由 Realtime 推送；Edge Functions 串接 RevenueCat、APNs、FCM 與 Discord。">
-            <defs>
-              <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
-              <marker id="ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
-            </defs>
-            <g font-family="IBM Plex Sans, Noto Sans TC, sans-serif" font-size="12.5" fill="currentColor">
-              <!-- 外框：Supabase 雲端 -->
-              <rect x="215" y="14" width="630" height="426" rx="10" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="5 5"/>
-              <text x="231" y="34" font-size="11.5" fill-opacity=".65">Supabase 雲端（新加坡區）</text>
-
-              <!-- Client -->
-              <rect x="20" y="200" width="150" height="110" rx="8" fill="var(--surface)" stroke="currentColor"/>
-              <text x="95" y="234" text-anchor="middle" font-weight="600" font-size="14">Flutter App</text>
-              <text x="95" y="256" text-anchor="middle" fill-opacity=".7">iOS · Android</text>
-              <text x="95" y="276" text-anchor="middle" fill-opacity=".7">Riverpod</text>
-              <text x="95" y="296" text-anchor="middle" fill-opacity=".7">＋ 桌面小工具</text>
-
-              <!-- Gateway -->
-              <rect x="235" y="50" width="110" height="375" rx="8" fill="var(--surface)" stroke="currentColor"/>
-              <text x="290" y="226" text-anchor="middle" font-weight="600">API Gateway</text>
-              <text x="290" y="246" text-anchor="middle" fill-opacity=".7">平台託管</text>
-              <text x="290" y="266" text-anchor="middle" fill-opacity=".7">TLS · JWT</text>
-
-              <!-- Services -->
-              <rect x="410" y="50" width="180" height="60" rx="8" fill="var(--surface)" stroke="currentColor"/>
-              <text x="500" y="76" text-anchor="middle" font-weight="600">Auth</text>
-              <text x="500" y="96" text-anchor="middle" fill-opacity=".7">Email · Apple 登入</text>
-
-              <rect x="410" y="140" width="180" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-              <text x="500" y="166" text-anchor="middle" font-weight="600">PostgREST（RPC）</text>
-              <text x="500" y="186" text-anchor="middle" fill-opacity=".7">唯一的寫入入口</text>
-
-              <rect x="410" y="230" width="180" height="60" rx="8" fill="var(--surface)" stroke="currentColor"/>
-              <text x="500" y="256" text-anchor="middle" font-weight="600">Realtime</text>
-              <text x="500" y="276" text-anchor="middle" fill-opacity=".7">WebSocket 推送變更</text>
-
-              <rect x="410" y="330" width="180" height="95" rx="8" fill="var(--surface)" stroke="currentColor"/>
-              <text x="500" y="356" text-anchor="middle" font-weight="600">Edge Functions</text>
-              <text x="500" y="376" text-anchor="middle" fill-opacity=".7">Deno · 9 支</text>
-              <text x="500" y="396" text-anchor="middle" fill-opacity=".7">推播、Webhook、</text>
-              <text x="500" y="414" text-anchor="middle" fill-opacity=".7">訂閱驗證、日報</text>
-
-              <!-- Postgres -->
-              <rect x="660" y="110" width="170" height="210" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/>
-              <text x="745" y="140" text-anchor="middle" font-weight="600" font-size="14">PostgreSQL</text>
-              <line x1="676" y1="152" x2="814" y2="152" stroke="currentColor" stroke-opacity=".25"/>
-              <text x="745" y="176" text-anchor="middle" fill-opacity=".75">RLS 權限</text>
-              <text x="745" y="198" text-anchor="middle" fill-opacity=".75">SECURITY DEFINER</text>
-              <text x="745" y="220" text-anchor="middle" fill-opacity=".75">交易 · 列鎖</text>
-              <text x="745" y="242" text-anchor="middle" fill-opacity=".75">pg_cron 排程</text>
-              <text x="745" y="264" text-anchor="middle" fill-opacity=".75">pg_net 觸發器</text>
-              <text x="745" y="286" text-anchor="middle" fill-opacity=".75">CHECK 約束</text>
-
-              <!-- Third parties -->
-              <rect x="20" y="500" width="150" height="56" rx="8" fill="var(--surface)" stroke="currentColor" stroke-dasharray="4 3"/>
-              <text x="95" y="523" text-anchor="middle" font-weight="600">RevenueCat</text>
-              <text x="95" y="542" text-anchor="middle" fill-opacity=".7">App Store · Play</text>
-              <rect x="410" y="500" width="85" height="56" rx="8" fill="var(--surface)" stroke="currentColor" stroke-dasharray="4 3"/>
-              <text x="452" y="533" text-anchor="middle" font-weight="600">APNs</text>
-              <rect x="505" y="500" width="85" height="56" rx="8" fill="var(--surface)" stroke="currentColor" stroke-dasharray="4 3"/>
-              <text x="547" y="533" text-anchor="middle" font-weight="600">FCM</text>
-              <rect x="660" y="500" width="170" height="56" rx="8" fill="var(--surface)" stroke="currentColor" stroke-dasharray="4 3"/>
-              <text x="745" y="523" text-anchor="middle" font-weight="600">Discord</text>
-              <text x="745" y="542" text-anchor="middle" fill-opacity=".7">訂閱通知 · 日報</text>
-
-              <!-- Client ↔ Gateway -->
-              <line x1="170" y1="236" x2="233" y2="236" stroke="currentColor" marker-end="url(#ah)"/>
-              <text x="201" y="228" text-anchor="middle" font-size="11">HTTPS</text>
-              <line x1="170" y1="280" x2="233" y2="280" stroke="currentColor" marker-start="url(#ah)" marker-end="url(#ah)"/>
-              <text x="201" y="272" text-anchor="middle" font-size="11">WSS</text>
-
-              <!-- Gateway → services -->
-              <line x1="345" y1="80" x2="408" y2="80" stroke="currentColor" marker-end="url(#ah)"/>
-              <text x="377" y="72" text-anchor="middle" font-size="11">登入</text>
-              <line x1="345" y1="170" x2="408" y2="170" stroke="var(--accent)" stroke-width="2" marker-end="url(#ahA)"/>
-              <text x="377" y="162" text-anchor="middle" font-size="11" fill="var(--accent)">寫入</text>
-              <line x1="345" y1="260" x2="408" y2="260" stroke="currentColor" marker-start="url(#ah)"/>
-              <text x="377" y="252" text-anchor="middle" font-size="11">推送</text>
-              <line x1="345" y1="378" x2="408" y2="378" stroke="currentColor" marker-end="url(#ah)"/>
-              <text x="377" y="370" text-anchor="middle" font-size="11">驗證訂閱</text>
-
-              <!-- Services ↔ Postgres -->
-              <line x1="590" y1="170" x2="658" y2="170" stroke="var(--accent)" stroke-width="2" marker-end="url(#ahA)"/>
-              <text x="624" y="162" text-anchor="middle" font-size="11" fill="var(--accent)">RPC</text>
-              <line x1="660" y1="260" x2="592" y2="260" stroke="currentColor" marker-end="url(#ah)"/>
-              <text x="625" y="252" text-anchor="middle" font-size="11">WAL 變更</text>
-              <polyline points="590,350 715,350 715,322" fill="none" stroke="currentColor" marker-end="url(#ah)"/>
-              <text x="652" y="342" text-anchor="middle" font-size="11">service_role</text>
-              <polyline points="775,320 775,385 592,385" fill="none" stroke="currentColor" stroke-dasharray="5 3" marker-end="url(#ah)"/>
-              <text x="690" y="377" text-anchor="middle" font-size="11">pg_net 觸發</text>
-              <polyline points="590,415 745,415 745,498" fill="none" stroke="currentColor" marker-end="url(#ah)"/>
-
-              <!-- Edge → push -->
-              <line x1="452" y1="425" x2="452" y2="498" stroke="currentColor" marker-end="url(#ah)"/>
-              <text x="458" y="468" font-size="11">ES256 JWT</text>
-              <line x1="547" y1="425" x2="547" y2="498" stroke="currentColor" marker-end="url(#ah)"/>
-              <text x="553" y="468" font-size="11">OAuth2</text>
-
-              <!-- Client → RevenueCat, RevenueCat ↔ Edge -->
-              <line x1="95" y1="310" x2="95" y2="498" stroke="currentColor" marker-end="url(#ah)"/>
-              <text x="103" y="410" font-size="11">購買 SDK</text>
-              <polyline points="170,528 395,528 395,400 408,400" fill="none" stroke="currentColor" marker-start="url(#ah)" marker-end="url(#ah)"/>
-              <text x="282" y="520" text-anchor="middle" font-size="11">Webhook ⇄ 查詢訂閱</text>
-            </g>
-          </svg>
+        <h3>核心功能</h3>
+        <div class="feats">
+          <div class="feat"><b>雙人即時同步</b><p>一方送出，另一方畫面立即更新。用 PostgreSQL 的變更串流推送，不靠輪詢。</p></div>
+          <div class="feat"><b>審核制帳務</b><p>家務加點一律要伴侶核准，不能自己幫自己加；核准與入帳在同一個交易內完成。</p></div>
+          <div class="feat"><b>會員權限（VIP 雙人共享）</b><p>任一方訂閱，兩人一起解鎖。訂閱狀態只由伺服器寫入，App 無法偽造。</p></div>
+          <div class="feat"><b>金流串接</b><p>App Store 與 Google Play 訂閱經 RevenueCat 統一，伺服器用 Webhook 接收狀態變更。</p></div>
+          <div class="feat"><b>即時推播</b><p>iOS 直連 APNs、Android 走 FCM，依收件人時區在 23:00–07:00 改為靜音。</p></div>
+          <div class="feat"><b>伺服器排程</b><p>14 個 pg_cron 工作：每日帳單、定存到期、時光膠囊解鎖、訂閱日報等。</p></div>
         </div>
-        <figcaption>紅線是唯一的寫入路徑：App 只能呼叫資料庫函式（RPC），不能直接改資料表。讀取由 Realtime 從 PostgreSQL 的 WAL 推送給兩支手機。推播由資料表觸發器經 <code>pg_net</code> 呼叫 Edge Function；訂閱狀態只由 Webhook 或伺服器向 RevenueCat 查詢後寫入。</figcaption>
-      </figure>
 
-      <h3>技術選型理由</h3>
-      <div class="tbl">
-        <table>
-          <thead><tr><th>選擇</th><th>為什麼</th></tr></thead>
-          <tbody>
-            <tr><td>PostgreSQL（關聯式）</td><td>點數是帳務資料，需要交易、外鍵與 CHECK 約束保證一致性：餘額不能為負、刪除情侶時連帶清掉帳戶與明細。NoSQL 要在應用層自己維護這些規則，個人開發風險太高。</td></tr>
-            <tr><td>Row Level Security</td><td>權限寫在資料庫層。就算有人拆了 App、拿 API 直接打，也只讀得到自己情侶的資料。</td></tr>
-            <tr><td>SECURITY DEFINER RPC</td><td>所有商業規則集中在伺服器的一個函式裡，一次呼叫就是一個交易；iOS 和 Android 不用各寫一份驗證邏輯，舊版 App 也不會繞過新規則。</td></tr>
-            <tr><td>Supabase Realtime</td><td>兩人共用一個帳本，必須即時看到對方的操作。直接用資料庫變更串流，不用自己架 WebSocket 伺服器，也不用輪詢浪費流量。</td></tr>
-            <tr><td>Edge Functions（Deno）</td><td>推播簽章金鑰、Webhook 密鑰這類 secret 不能放在 App 裡，需要一個伺服器端的執行環境。</td></tr>
-            <tr><td>pg_cron＋pg_net</td><td>排程與觸發都在資料庫內完成，不必另外維護一台 cron 伺服器。</td></tr>
-            <tr><td>Flutter＋Riverpod</td><td>一個人維護 iOS 與 Android。Riverpod 的 StreamProvider 直接對應 Realtime 串流，資料變了畫面自動重建。</td></tr>
-            <tr><td>RevenueCat</td><td>統一兩家商店的收據驗證與訂閱狀態，並提供 Webhook，讓伺服器成為 VIP 狀態的唯一來源。</td></tr>
-          </tbody>
-        </table>
-      </div>
+        <h3>系統架構圖</h3>
+        <figure class="panel">
+          <div class="scroll">
+            <svg viewBox="0 0 980 600" role="img" aria-label="LoveBank 系統架構：Flutter App 經 API Gateway 進入 Auth、RPC、Realtime 與 Edge Functions；寫入一律走 RPC 進 PostgreSQL，讀取由 Realtime 推送；Edge Functions 串接 RevenueCat、APNs、FCM 與 Discord。">
+              <defs>
+                <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="sv-ah" d="M0,0 L10,5 L0,10 z"/></marker>
+                <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="sv-ahh" d="M0,0 L10,5 L0,10 z"/></marker>
+              </defs>
+              <rect class="sv-cloud" x="215" y="14" width="635" height="430" rx="18"/>
+              <text class="sv-cap" x="235" y="38">SUPABASE 雲端 · 新加坡區</text>
 
-      <h3>沒有採用的元件</h3>
-      <p>下面這些元件常見於後端專案，我評估過這個專案的規模與需求後決定不用，並採取對應的替代做法：</p>
-      <div class="tbl">
-        <table>
-          <thead><tr><th>元件</th><th>狀態</th><th>原因與替代做法</th></tr></thead>
-          <tbody>
-            <tr><td>Load Balancer</td><td><span class="status alt">平台託管</span></td><td>流量入口由 Supabase 的 API Gateway 處理，不自行架設。</td></tr>
-            <tr><td>Redis 快取</td><td><span class="status no">未使用</span></td><td>讀取模式是「訂閱後由伺服器推送」，不是反覆查詢同一份熱門資料，快取效益低；查詢效能靠索引解決。唯一需要跨執行個體共用的資料（APNs JWT）存在 PostgreSQL 設定表，見第五節案例二。</td></tr>
-            <tr><td>Docker</td><td><span class="status no">未使用</span></td><td>後端全部託管，資料庫變更以 migration 檔案用 Supabase CLI 推送，環境可由 63 個 migration 依序重建。</td></tr>
-            <tr><td>Swagger</td><td><span class="status alt">改用本頁表格</span></td><td>API 是資料庫函式，不是自寫的 REST 路由。主要介面與錯誤碼整理在第三節。</td></tr>
-            <tr><td>CI/CD</td><td><span class="status no">尚未建立</span></td><td>測試與部署目前在本機執行，部署前固定跑完整測試；導入 GitHub Actions 是下一步。</td></tr>
-          </tbody>
-        </table>
+              <rect class="sv-node" x="20" y="196" width="150" height="118" rx="14"/>
+              <text class="sv-t" x="95" y="232" text-anchor="middle" font-size="15">Flutter App</text>
+              <text class="sv-s" x="95" y="255" text-anchor="middle">iOS · Android</text>
+              <text class="sv-s" x="95" y="275" text-anchor="middle">Riverpod</text>
+              <text class="sv-s" x="95" y="295" text-anchor="middle">＋ 桌面小工具</text>
+
+              <rect class="sv-node" x="235" y="56" width="110" height="372" rx="14"/>
+              <text class="sv-t" x="290" y="226" text-anchor="middle">API Gateway</text>
+              <text class="sv-s" x="290" y="246" text-anchor="middle">平台託管</text>
+              <text class="sv-s" x="290" y="266" text-anchor="middle">TLS · JWT</text>
+
+              <rect class="sv-node" x="410" y="56" width="180" height="60" rx="12"/>
+              <text class="sv-t" x="500" y="81" text-anchor="middle">Auth</text>
+              <text class="sv-s" x="500" y="101" text-anchor="middle">Email · Apple 登入</text>
+
+              <rect class="sv-hot" x="410" y="142" width="180" height="60" rx="12"/>
+              <text class="sv-t" x="500" y="167" text-anchor="middle">PostgREST · RPC</text>
+              <text class="sv-lh" x="500" y="187" text-anchor="middle">唯一的寫入入口</text>
+
+              <rect class="sv-node" x="410" y="230" width="180" height="60" rx="12"/>
+              <text class="sv-t" x="500" y="255" text-anchor="middle">Realtime</text>
+              <text class="sv-s" x="500" y="275" text-anchor="middle">WebSocket 推送變更</text>
+
+              <rect class="sv-node" x="410" y="330" width="180" height="98" rx="12"/>
+              <text class="sv-t" x="500" y="356" text-anchor="middle">Edge Functions</text>
+              <text class="sv-s" x="500" y="376" text-anchor="middle">Deno · 9 支</text>
+              <text class="sv-s" x="500" y="396" text-anchor="middle">推播、Webhook、</text>
+              <text class="sv-s" x="500" y="414" text-anchor="middle">訂閱驗證、日報</text>
+
+              <rect class="sv-db" x="660" y="110" width="170" height="212" rx="14"/>
+              <text class="sv-t" x="745" y="140" text-anchor="middle" font-size="15">PostgreSQL</text>
+              <line x1="680" y1="152" x2="810" y2="152" stroke="rgba(28,27,25,.15)"/>
+              <text class="sv-s" x="745" y="176" text-anchor="middle">RLS 權限</text>
+              <text class="sv-s" x="745" y="198" text-anchor="middle">SECURITY DEFINER</text>
+              <text class="sv-s" x="745" y="220" text-anchor="middle">交易 · 列鎖</text>
+              <text class="sv-s" x="745" y="242" text-anchor="middle">CHECK 約束</text>
+              <text class="sv-s" x="745" y="264" text-anchor="middle">pg_cron 排程</text>
+              <text class="sv-s" x="745" y="286" text-anchor="middle">pg_net 觸發器</text>
+
+              <text class="sv-cap" x="20" y="488">第三方服務</text>
+              <rect class="sv-ext" x="20" y="500" width="150" height="60" rx="12"/>
+              <text class="sv-t" x="95" y="525" text-anchor="middle">RevenueCat</text>
+              <text class="sv-s" x="95" y="545" text-anchor="middle">App Store · Play</text>
+              <rect class="sv-ext" x="410" y="500" width="85" height="60" rx="12"/>
+              <text class="sv-t" x="452" y="535" text-anchor="middle">APNs</text>
+              <rect class="sv-ext" x="505" y="500" width="85" height="60" rx="12"/>
+              <text class="sv-t" x="547" y="535" text-anchor="middle">FCM</text>
+              <rect class="sv-ext" x="660" y="500" width="170" height="60" rx="12"/>
+              <text class="sv-t" x="745" y="525" text-anchor="middle">Discord</text>
+              <text class="sv-s" x="745" y="545" text-anchor="middle">訂閱通知 · 告警 · 日報</text>
+
+              <line class="sv-e" x1="170" y1="236" x2="233" y2="236" marker-end="url(#a)"/>
+              <text class="sv-l" x="201" y="228" text-anchor="middle">HTTPS</text>
+              <line class="sv-e" x1="170" y1="280" x2="233" y2="280" marker-start="url(#a)" marker-end="url(#a)"/>
+              <text class="sv-l" x="201" y="272" text-anchor="middle">WSS</text>
+
+              <line class="sv-e" x1="345" y1="86" x2="408" y2="86" marker-end="url(#a)"/>
+              <text class="sv-l" x="377" y="78" text-anchor="middle">登入</text>
+              <line class="sv-eh" x1="345" y1="172" x2="408" y2="172" marker-end="url(#ah)"/>
+              <text class="sv-lh" x="377" y="164" text-anchor="middle">寫入</text>
+              <line class="sv-e" x1="345" y1="260" x2="408" y2="260" marker-start="url(#a)"/>
+              <text class="sv-l" x="377" y="252" text-anchor="middle">推送</text>
+              <line class="sv-e" x1="345" y1="378" x2="408" y2="378" marker-end="url(#a)"/>
+              <text class="sv-l" x="377" y="370" text-anchor="middle">驗證訂閱</text>
+
+              <line class="sv-eh" x1="590" y1="172" x2="658" y2="172" marker-end="url(#ah)"/>
+              <text class="sv-lh" x="624" y="164" text-anchor="middle">RPC</text>
+              <line class="sv-e" x1="660" y1="260" x2="592" y2="260" marker-end="url(#a)"/>
+              <text class="sv-l" x="625" y="252" text-anchor="middle">WAL 變更</text>
+              <polyline class="sv-e" points="590,350 715,350 715,324" marker-end="url(#a)"/>
+              <text class="sv-l" x="652" y="342" text-anchor="middle">service_role</text>
+              <polyline class="sv-ed" points="775,322 775,385 592,385" marker-end="url(#a)"/>
+              <text class="sv-l" x="690" y="377" text-anchor="middle">pg_net 觸發</text>
+              <polyline class="sv-e" points="590,415 745,415 745,498" marker-end="url(#a)"/>
+
+              <line class="sv-e" x1="452" y1="428" x2="452" y2="498" marker-end="url(#a)"/>
+              <text class="sv-l" x="458" y="470">ES256 JWT</text>
+              <line class="sv-e" x1="547" y1="428" x2="547" y2="498" marker-end="url(#a)"/>
+              <text class="sv-l" x="553" y="470">OAuth2</text>
+
+              <line class="sv-e" x1="95" y1="314" x2="95" y2="498" marker-end="url(#a)"/>
+              <text class="sv-l" x="103" y="410">購買 SDK</text>
+              <polyline class="sv-e" points="170,530 395,530 395,400 408,400" marker-start="url(#a)" marker-end="url(#a)"/>
+              <text class="sv-l" x="282" y="522" text-anchor="middle">Webhook ⇄ 查詢訂閱</text>
+            </svg>
+          </div>
+          <div class="legend"><span><i></i>寫入路徑</span><span><i class="s"></i>請求與資料流</span><span><i class="d"></i>資料庫觸發</span></div>
+          <figcaption>App 只能呼叫資料庫函式寫入，不能直接改資料表。讀取由 Realtime 從 WAL 推送給兩支手機。推播由資料表觸發器經 <code>pg_net</code> 呼叫 Edge Function；訂閱狀態只由 Webhook，或伺服器向 RevenueCat 查詢後寫入。</figcaption>
+        </figure>
+
+        <h3>技術選型理由</h3>
+        <div class="why">
+          <div><b>PostgreSQL <small>關聯式</small></b><p>點數是帳務資料，需要交易、外鍵與 CHECK 約束保證一致性。NoSQL 要在應用層自己維護這些規則，個人開發風險太高。</p></div>
+          <div><b>Row Level Security</b><p>權限寫在資料庫層。就算有人拆了 App、直接打 API，也只讀得到自己情侶的資料。</p></div>
+          <div><b>SECURITY DEFINER RPC</b><p>商業規則集中在伺服器函式，一次呼叫就是一個交易；兩個平台不用各寫一份驗證，舊版 App 也繞不過新規則。</p></div>
+          <div><b>Supabase Realtime</b><p>兩人共用帳本，必須即時看到對方的操作。直接用資料庫變更串流，不必自架 WebSocket，也不用輪詢。</p></div>
+          <div><b>Edge Functions <small>Deno</small></b><p>推播簽章金鑰、Webhook 密鑰不能放在 App 裡，需要伺服器端的執行環境。</p></div>
+          <div><b>pg_cron＋pg_net</b><p>排程與觸發都在資料庫內完成，不必另外維護一台 cron 伺服器。</p></div>
+          <div><b>Flutter＋Riverpod</b><p>一個人維護 iOS 與 Android。StreamProvider 直接對應 Realtime 串流，資料變了畫面自動重建。</p></div>
+          <div><b>RevenueCat</b><p>統一兩家商店的收據驗證與訂閱狀態，並提供 Webhook，讓伺服器成為 VIP 狀態的唯一來源。</p></div>
+        </div>
+
+        <h3>評估後沒有採用的元件</h3>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>元件</th><th>狀態</th><th>原因與替代做法</th></tr></thead>
+            <tbody>
+              <tr><td class="k">Load Balancer</td><td><span class="st host">平台託管</span></td><td>流量入口由 Supabase 的 API Gateway 處理，不自行架設。</td></tr>
+              <tr><td class="k">Redis 快取</td><td><span class="st no">未使用</span></td><td>讀取是「訂閱後由伺服器推送」，不是反覆查詢同一份熱門資料，快取效益低；查詢效能靠索引解決。唯一需要跨執行個體共用的 APNs JWT 存在 PostgreSQL 設定表（見案例二）。</td></tr>
+              <tr><td class="k">Docker</td><td><span class="st no">未使用</span></td><td>後端全部託管，資料庫變更以 migration 檔用 Supabase CLI 推送，環境可由 63 個 migration 依序重建。</td></tr>
+              <tr><td class="k">Swagger</td><td><span class="st alt">本頁表格</span></td><td>API 是資料庫函式，不是自寫的 REST 路由。主要介面與錯誤碼整理在第 03 章。</td></tr>
+              <tr><td class="k">CI/CD</td><td><span class="st no">尚未建立</span></td><td>測試與部署目前在本機執行，部署前固定跑完整測試；導入 GitHub Actions 是下一步。</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <!-- ===================================================== 二 -->
-    <section id="database">
-      <h2><span class="no">02</span>資料庫設計</h2>
-      <p class="en">DATABASE DESIGN</p>
-
-      <h3>實體關聯圖（核心帳務表）</h3>
-      <p>全部 64 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</p>
-      <figure>
-<pre class="mermaid">
-erDiagram
-  AUTH_USERS ||--|| PROFILES : "1 對 1"
-  COUPLES ||--o{ PROFILES : "成員"
-  COUPLES ||--o{ ACCOUNTS : "擁有"
-  AUTH_USERS ||--o{ ACCOUNTS : "持有"
-  COUPLES ||--o{ MENU_ITEMS : "價目表"
-  COUPLES ||--o{ TRANSACTIONS : "明細"
-  MENU_ITEMS |o--o{ TRANSACTIONS : "來源"
-  AUTH_USERS ||--o{ TRANSACTIONS : "執行／審核"
-  COUPLES ||--o{ LIMIT_REQUESTS : "調額申請"
-  AUTH_USERS ||--o| SUBSCRIPTIONS : "訂閱"
-  AUTH_USERS ||--o{ DEVICE_PUSH_TOKENS : "裝置"
-
-  AUTH_USERS {
-    uuid id PK
-  }
-  PROFILES {
-    uuid id PK "FK → auth.users"
-    uuid couple_id FK
-    text display_name "1–30 字"
-  }
-  COUPLES {
-    uuid id PK
-    text invite_code UK "6 位數字"
-    uuid created_by FK
-    boolean is_pro "伺服器寫入"
-  }
-  ACCOUNTS {
-    uuid id PK
-    uuid couple_id FK
-    uuid user_id FK
-    int debit_balance "≥ 0"
-    int credit_limit "≥ 0"
-    int credit_used "≥ 0"
-  }
-  MENU_ITEMS {
-    uuid id PK
-    uuid couple_id FK
-    text category "chore / wish"
-    int points "1–1,000,000"
-  }
-  TRANSACTIONS {
-    uuid id PK
-    uuid couple_id FK
-    uuid actor_id FK
-    uuid owner_id FK
-    uuid menu_item_id FK
-    text status "pending / approved / rejected"
-    int points
-    timestamptz created_at
-  }
-  LIMIT_REQUESTS {
-    uuid id PK
-    uuid couple_id FK
-    uuid requester_id FK
-    int requested_limit
-  }
-  SUBSCRIPTIONS {
-    uuid user_id PK "FK → auth.users"
-    boolean is_active
-    timestamptz expires_at
-  }
-  DEVICE_PUSH_TOKENS {
-    text token PK
-    uuid user_id FK
-    text platform "ios / android"
-  }
-</pre>
-        <figcaption><code>accounts</code> 是 <code>auth.users</code> 與 <code>couples</code> 之間的關聯表，以 <code>unique(couple_id, user_id)</code> 把多對多拆成兩個一對多；<code>transactions</code> 同時以 <code>actor_id</code>（執行者）、<code>owner_id</code>（受影響帳戶）、<code>decided_by</code>（審核者）三個外鍵指向使用者。</figcaption>
-      </figure>
-
-      <h3>欄位型別的選擇</h3>
-      <ul class="plain">
-        <li><b>主鍵用 UUID（<code>gen_random_uuid()</code>）</b>：主鍵會出現在 App 端，用流水號會被猜出其他情侶的資料筆數，UUID 無法列舉。</li>
-        <li><b>點數用 <code>integer</code> 並加 <code>CHECK (≥ 0)</code></b>：點數沒有小數，不用浮點數；就算函式有 bug，資料庫也會拒絕把餘額寫成負數。</li>
-        <li><b>狀態用 <code>text</code>＋<code>CHECK (status in (...))</code></b>，不用 enum 型別：新增狀態時改 constraint 就好，migration 比修改 enum 簡單。</li>
-        <li><b>時間一律 <code>timestamptz</code></b>：兩人可能在不同時區（遠距離戀愛功能），推播靜音時段也要依收件人時區計算。</li>
-        <li><b>JSONB 欄位限制大小</b>：例如錯誤紀錄的 <code>details jsonb check (pg_column_size(details) &lt;= 8192)</code>，避免被塞入超大資料。</li>
-      </ul>
-
-      <h3>索引設計</h3>
-      <p>全專案共 85 個索引，集中在 <code>performance_indexes</code> 這份 migration 整理。設計原則是「依實際查詢建立」：</p>
-      <div class="tbl">
-        <table>
-          <thead><tr><th>索引</th><th>對應的查詢</th></tr></thead>
-          <tbody>
-            <tr><td><code>transactions (couple_id, created_at desc, id desc)</code></td><td>交易明細「最新 20 筆」與往下捲的 keyset 分頁。同一時間有多筆時用 <code>id</code> 排第二順位，翻頁不會漏也不會重複。</td></tr>
-            <tr><td><code>transactions (couple_id) where status = 'pending'</code></td><td>部分索引：審核中心只查待審項目，這類資料遠少於全部明細，索引很小。</td></tr>
-            <tr><td><code>bingo_cells (couple_id, completed_at) where is_completed</code></td><td>「今天已經打卡幾格」的防刷點檢查，每次打卡都會查一次。</td></tr>
-            <tr><td>各外鍵欄位（<code>actor_id</code>、<code>owner_id</code>、<code>decided_by</code>…）</td><td>刪除帳號時 cascade 需要依外鍵找出子資料，沒有索引會變成全表掃描。可為空的欄位用 <code>where … is not null</code> 縮小索引。</td></tr>
-          </tbody>
-        </table>
+    <!-- ===================================================== 02 -->
+    <section class="chap" id="database">
+      <div class="chap-h">
+        <div class="no">02</div>
+        <h2>資料庫設計</h2>
+        <div class="en">DATABASE DESIGN</div>
       </div>
-      <p>同一份 migration 也把 RLS 條件從 <code>couple_id = my_couple_id()</code> 改成 <code>couple_id = (select my_couple_id())</code>。PostgreSQL 會把子查詢當成 InitPlan，每次查詢只算一次，然後直接走 <code>couple_id</code> 索引；原本的寫法在資料量大時可能每一列都呼叫一次函式。</p>
+      <div class="chap-b">
+        <h3>實體關聯圖（核心帳務表）</h3>
+        <p>全部 64 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</p>
+        <figure class="panel">
+          <div class="scroll">
+            <svg viewBox="0 0 1040 640" role="img" aria-label="核心帳務表的實體關聯圖：auth.users 與 couples 為兩個中心，profiles、accounts、transactions 同時參照兩者；accounts 是使用者與情侶間的關聯表；menu_items、limit_requests 屬於 couples；subscriptions、device_push_tokens 屬於使用者。">
+              <!-- 關聯線（先畫，壓在表格下） -->
+              <polyline class="er-ln" points="270,270 330,270 330,62 405,62"/>
+              <line class="er-ln" x1="270" y1="290" x2="405" y2="290"/>
+              <polyline class="er-ln" points="270,310 360,310 360,510 405,510"/>
+              <line class="er-ln" x1="155" y1="250" x2="155" y2="142"/>
+              <line class="er-ln" x1="155" y1="328" x2="155" y2="440"/>
+              <polyline class="er-ln" points="770,262 720,262 720,86 635,86"/>
+              <polyline class="er-ln" points="770,300 690,300 690,266 635,266"/>
+              <polyline class="er-ln" points="770,340 705,340 705,486 635,486"/>
+              <line class="er-ln" x1="885" y1="250" x2="885" y2="142"/>
+              <line class="er-ln" x1="885" y1="376" x2="885" y2="440"/>
+              <polyline class="er-ln" points="770,520 700,520 700,558 635,558"/>
+              <!-- 基數 -->
+              <text class="er-card" x="276" y="264">1</text><text class="er-card" x="393" y="56">1</text>
+              <text class="er-card" x="276" y="284">1</text><text class="er-card" x="393" y="284">N</text>
+              <text class="er-card" x="276" y="324">1</text><text class="er-card" x="393" y="504">N</text>
+              <text class="er-card" x="161" y="242">1</text><text class="er-card" x="161" y="156">0..1</text>
+              <text class="er-card" x="161" y="344">1</text><text class="er-card" x="161" y="434">N</text>
+              <text class="er-card" x="758" y="256">1</text><text class="er-card" x="643" y="80">N</text>
+              <text class="er-card" x="758" y="294">1</text><text class="er-card" x="643" y="260">N</text>
+              <text class="er-card" x="758" y="334">1</text><text class="er-card" x="643" y="480">N</text>
+              <text class="er-card" x="891" y="242">1</text><text class="er-card" x="891" y="156">N</text>
+              <text class="er-card" x="891" y="392">1</text><text class="er-card" x="891" y="434">N</text>
+              <text class="er-card" x="758" y="514">1</text><text class="er-card" x="643" y="552">N</text>
 
-      <h3>資料一致性：交易與鎖</h3>
-      <p>兩個人用兩支手機操作同一個帳本，最常見的競態是「兩人同時按核准」和「兩人同時互轉點數」。每個寫入 RPC 本身就是一個交易，再搭配列鎖處理：</p>
-<pre><span class="c">-- 核准一筆待審交易（節錄）</span>
-<span class="k">select</span> * <span class="k">into</span> v_tx <span class="k">from</span> transactions
+              <!-- SUBSCRIPTIONS -->
+              <rect class="er-box" x="40" y="40" width="230" height="102" rx="10"/>
+              <path class="er-head" d="M40,70 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"/>
+              <text class="er-ht" x="52" y="60">subscriptions</text>
+              <text class="er-c" x="52" y="86">user_id</text><text class="er-ty" x="150" y="86">uuid</text><text class="er-pk" x="258" y="86" text-anchor="end">PK·FK</text>
+              <line class="er-row" x1="40" y1="94" x2="270" y2="94"/>
+              <text class="er-c" x="52" y="110">is_active</text><text class="er-ty" x="150" y="110">boolean</text>
+              <line class="er-row" x1="40" y1="118" x2="270" y2="118"/>
+              <text class="er-c" x="52" y="134">expires_at</text><text class="er-ty" x="150" y="134">timestamptz</text>
+
+              <!-- AUTH.USERS -->
+              <rect class="er-box" x="40" y="250" width="230" height="78" rx="10"/>
+              <path class="er-head-hub" d="M40,280 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"/>
+              <text class="er-ht" x="52" y="270">auth.users</text>
+              <text class="er-c" x="52" y="296">id</text><text class="er-ty" x="150" y="296">uuid</text><text class="er-pk" x="258" y="296" text-anchor="end">PK</text>
+              <line class="er-row" x1="40" y1="304" x2="270" y2="304"/>
+              <text class="er-c" x="52" y="320">email</text><text class="er-ty" x="150" y="320">text</text>
+
+              <!-- DEVICE_PUSH_TOKENS -->
+              <rect class="er-box" x="40" y="440" width="230" height="102" rx="10"/>
+              <path class="er-head" d="M40,470 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"/>
+              <text class="er-ht" x="52" y="460">device_push_tokens</text>
+              <text class="er-c" x="52" y="486">token</text><text class="er-ty" x="150" y="486">text</text><text class="er-pk" x="258" y="486" text-anchor="end">PK</text>
+              <line class="er-row" x1="40" y1="494" x2="270" y2="494"/>
+              <text class="er-c" x="52" y="510">user_id</text><text class="er-ty" x="150" y="510">uuid</text><text class="er-fk" x="258" y="510" text-anchor="end">FK</text>
+              <line class="er-row" x1="40" y1="518" x2="270" y2="518"/>
+              <text class="er-c" x="52" y="534">platform</text><text class="er-ty" x="150" y="534">ios|android</text>
+
+              <!-- PROFILES -->
+              <rect class="er-box" x="405" y="20" width="230" height="102" rx="10"/>
+              <path class="er-head" d="M405,50 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"/>
+              <text class="er-ht" x="417" y="40">profiles</text>
+              <text class="er-c" x="417" y="66">id</text><text class="er-ty" x="515" y="66">uuid</text><text class="er-pk" x="623" y="66" text-anchor="end">PK·FK</text>
+              <line class="er-row" x1="405" y1="74" x2="635" y2="74"/>
+              <text class="er-c" x="417" y="90">couple_id</text><text class="er-ty" x="515" y="90">uuid</text><text class="er-fk" x="623" y="90" text-anchor="end">FK</text>
+              <line class="er-row" x1="405" y1="98" x2="635" y2="98"/>
+              <text class="er-c" x="417" y="114">display_name</text><text class="er-ty" x="515" y="114">text 1–30</text>
+
+              <!-- ACCOUNTS -->
+              <rect class="er-box" x="405" y="200" width="230" height="174" rx="10"/>
+              <path class="er-head" d="M405,230 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"/>
+              <text class="er-ht" x="417" y="220">accounts</text>
+              <text class="er-c" x="417" y="246">id</text><text class="er-ty" x="515" y="246">uuid</text><text class="er-pk" x="623" y="246" text-anchor="end">PK</text>
+              <line class="er-row" x1="405" y1="254" x2="635" y2="254"/>
+              <text class="er-c" x="417" y="270">couple_id</text><text class="er-ty" x="515" y="270">uuid</text><text class="er-fk" x="623" y="270" text-anchor="end">FK·UK</text>
+              <line class="er-row" x1="405" y1="278" x2="635" y2="278"/>
+              <text class="er-c" x="417" y="294">user_id</text><text class="er-ty" x="515" y="294">uuid</text><text class="er-fk" x="623" y="294" text-anchor="end">FK·UK</text>
+              <line class="er-row" x1="405" y1="302" x2="635" y2="302"/>
+              <text class="er-c" x="417" y="318">debit_balance</text><text class="er-ty" x="515" y="318">int ≥ 0</text>
+              <line class="er-row" x1="405" y1="326" x2="635" y2="326"/>
+              <text class="er-c" x="417" y="342">credit_limit</text><text class="er-ty" x="515" y="342">int ≥ 0</text>
+              <line class="er-row" x1="405" y1="350" x2="635" y2="350"/>
+              <text class="er-c" x="417" y="366">credit_used</text><text class="er-ty" x="515" y="366">int ≥ 0</text>
+
+              <!-- TRANSACTIONS -->
+              <rect class="er-box" x="405" y="420" width="230" height="198" rx="10"/>
+              <path class="er-head" d="M405,450 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"/>
+              <text class="er-ht" x="417" y="440">transactions</text>
+              <text class="er-c" x="417" y="466">id</text><text class="er-ty" x="515" y="466">uuid</text><text class="er-pk" x="623" y="466" text-anchor="end">PK</text>
+              <line class="er-row" x1="405" y1="474" x2="635" y2="474"/>
+              <text class="er-c" x="417" y="490">couple_id</text><text class="er-ty" x="515" y="490">uuid</text><text class="er-fk" x="623" y="490" text-anchor="end">FK</text>
+              <line class="er-row" x1="405" y1="498" x2="635" y2="498"/>
+              <text class="er-c" x="417" y="514">actor_id</text><text class="er-ty" x="515" y="514">uuid</text><text class="er-fk" x="623" y="514" text-anchor="end">FK</text>
+              <line class="er-row" x1="405" y1="522" x2="635" y2="522"/>
+              <text class="er-c" x="417" y="538">owner_id</text><text class="er-ty" x="515" y="538">uuid</text><text class="er-fk" x="623" y="538" text-anchor="end">FK</text>
+              <line class="er-row" x1="405" y1="546" x2="635" y2="546"/>
+              <text class="er-c" x="417" y="562">menu_item_id</text><text class="er-ty" x="515" y="562">uuid</text><text class="er-fk" x="623" y="562" text-anchor="end">FK</text>
+              <line class="er-row" x1="405" y1="570" x2="635" y2="570"/>
+              <text class="er-c" x="417" y="586">status</text><text class="er-ty" x="515" y="586">pending|…</text>
+              <line class="er-row" x1="405" y1="594" x2="635" y2="594"/>
+              <text class="er-c" x="417" y="610">points</text><text class="er-ty" x="515" y="610">int ≥ 0</text>
+
+              <!-- LIMIT_REQUESTS -->
+              <rect class="er-box" x="770" y="40" width="230" height="102" rx="10"/>
+              <path class="er-head" d="M770,70 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"/>
+              <text class="er-ht" x="782" y="60">limit_requests</text>
+              <text class="er-c" x="782" y="86">id</text><text class="er-ty" x="880" y="86">uuid</text><text class="er-pk" x="988" y="86" text-anchor="end">PK</text>
+              <line class="er-row" x1="770" y1="94" x2="1000" y2="94"/>
+              <text class="er-c" x="782" y="110">couple_id</text><text class="er-ty" x="880" y="110">uuid</text><text class="er-fk" x="988" y="110" text-anchor="end">FK</text>
+              <line class="er-row" x1="770" y1="118" x2="1000" y2="118"/>
+              <text class="er-c" x="782" y="134">requested_limit</text><text class="er-ty" x="900" y="134">int</text>
+
+              <!-- COUPLES -->
+              <rect class="er-box" x="770" y="250" width="230" height="126" rx="10"/>
+              <path class="er-head-hub" d="M770,280 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"/>
+              <text class="er-ht" x="782" y="270">couples</text>
+              <text class="er-c" x="782" y="296">id</text><text class="er-ty" x="880" y="296">uuid</text><text class="er-pk" x="988" y="296" text-anchor="end">PK</text>
+              <line class="er-row" x1="770" y1="304" x2="1000" y2="304"/>
+              <text class="er-c" x="782" y="320">invite_code</text><text class="er-ty" x="880" y="320">6 位數字</text><text class="er-pk" x="988" y="320" text-anchor="end">UK</text>
+              <line class="er-row" x1="770" y1="328" x2="1000" y2="328"/>
+              <text class="er-c" x="782" y="344">created_by</text><text class="er-ty" x="880" y="344">uuid</text><text class="er-fk" x="988" y="344" text-anchor="end">FK</text>
+              <line class="er-row" x1="770" y1="352" x2="1000" y2="352"/>
+              <text class="er-c" x="782" y="368">is_pro</text><text class="er-ty" x="880" y="368">伺服器寫入</text>
+
+              <!-- MENU_ITEMS -->
+              <rect class="er-box" x="770" y="440" width="230" height="126" rx="10"/>
+              <path class="er-head" d="M770,470 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"/>
+              <text class="er-ht" x="782" y="460">menu_items</text>
+              <text class="er-c" x="782" y="486">id</text><text class="er-ty" x="880" y="486">uuid</text><text class="er-pk" x="988" y="486" text-anchor="end">PK</text>
+              <line class="er-row" x1="770" y1="494" x2="1000" y2="494"/>
+              <text class="er-c" x="782" y="510">couple_id</text><text class="er-ty" x="880" y="510">uuid</text><text class="er-fk" x="988" y="510" text-anchor="end">FK</text>
+              <line class="er-row" x1="770" y1="518" x2="1000" y2="518"/>
+              <text class="er-c" x="782" y="534">category</text><text class="er-ty" x="880" y="534">chore|wish</text>
+              <line class="er-row" x1="770" y1="542" x2="1000" y2="542"/>
+              <text class="er-c" x="782" y="558">points</text><text class="er-ty" x="880" y="558">int 1–1e6</text>
+            </svg>
+          </div>
+          <figcaption>玫瑰色表頭是兩個中心：<code>auth.users</code> 與 <code>couples</code>。<code>accounts</code> 是兩者之間的關聯表，以 <code>unique(couple_id, user_id)</code> 把多對多拆成兩個一對多。<code>transactions</code> 以 <code>actor_id</code>（執行者）、<code>owner_id</code>（受影響帳戶）與 <code>decided_by</code>（審核者，圖中省略）三個外鍵指向使用者。</figcaption>
+        </figure>
+
+        <h3>欄位型別的選擇</h3>
+        <ul class="list">
+          <li><b>主鍵用 UUID</b><span><code>gen_random_uuid()</code>。主鍵會出現在 App 端，流水號會被猜出其他情侶的資料筆數，UUID 無法列舉。</span></li>
+          <li><b>點數用 integer</b><span>點數沒有小數，不用浮點數；再加 <code>CHECK (≥ 0)</code>，就算函式有 bug，資料庫也會拒絕把餘額寫成負數。</span></li>
+          <li><b>狀態用 text＋CHECK</b><span>不用 enum 型別：新增狀態只要改 constraint，migration 比修改 enum 簡單。</span></li>
+          <li><b>時間用 timestamptz</b><span>兩人可能在不同時區（遠距離戀愛功能），推播靜音時段也要依收件人時區計算。</span></li>
+          <li><b>JSONB 限制大小</b><span>例如 <code>check (pg_column_size(details) &lt;= 8192)</code>，避免被塞入超大資料。</span></li>
+        </ul>
+
+        <h3>索引設計</h3>
+        <p>全專案共 85 個索引，集中在 <code>performance_indexes</code> 這份 migration 整理，原則是依實際查詢建立。</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>索引</th><th>對應的查詢</th></tr></thead>
+            <tbody>
+              <tr><td class="k"><code>transactions (couple_id, created_at desc, id desc)</code></td><td>交易明細「最新 20 筆」與往下捲的 keyset 分頁；同一時間多筆時用 <code>id</code> 排第二順位，不漏不重。</td></tr>
+              <tr><td class="k"><code>transactions (couple_id) where status = 'pending'</code></td><td>部分索引：審核中心只查待審項目，資料量遠小於全部明細。</td></tr>
+              <tr><td class="k"><code>bingo_cells (couple_id, completed_at) where is_completed</code></td><td>「今天已經打卡幾格」的防刷點檢查，每次打卡都會查。</td></tr>
+              <tr><td class="k">各外鍵欄位</td><td>刪除帳號時 cascade 要依外鍵找子資料，沒有索引會全表掃描；可為空的欄位用 <code>where … is not null</code> 縮小索引。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>同一份 migration 把 RLS 條件從 <code>couple_id = my_couple_id()</code> 改成 <code>couple_id = (select my_couple_id())</code>。PostgreSQL 會把子查詢當成 InitPlan，每次查詢只算一次，再直接走 <code>couple_id</code> 索引；原寫法在資料量大時可能逐列呼叫函式。</p>
+
+        <h3 id="consistency">資料一致性：交易與鎖</h3>
+        <p>兩個人用兩支手機操作同一個帳本，最常見的競態是「兩人同時按核准」和「兩人同時互轉點數」。每個寫入 RPC 本身就是一個交易，再搭配列鎖處理。</p>
+        <div>
+          <div class="codecap"><b>decide_transaction()</b><span>核准一筆待審交易（節錄）</span></div>
+<pre><span class="k">select</span> * <span class="k">into</span> v_tx <span class="k">from</span> transactions
  <span class="k">where</span> id = p_tx_id <span class="k">and</span> couple_id = v_couple
- <span class="k">for update</span>;                                  <span class="c">-- ① 鎖住這一列，第二個請求在這裡排隊</span>
-<span class="k">if</span> v_tx.status &lt;&gt; 'pending' <span class="k">then</span>
-  <span class="k">raise exception</span> '這筆交易已經處理過了';       <span class="c">-- ② 排隊者拿到鎖時狀態已變，直接拒絕</span>
+ <span class="k">for update</span>;                              <span class="c">-- ① 鎖住這一列，第二個請求在這裡排隊</span>
+
+<span class="k">if</span> v_tx.status &lt;&gt; <span class="s">'pending'</span> <span class="k">then</span>
+  <span class="k">raise exception</span> <span class="s">'這筆交易已經處理過了'</span>;   <span class="c">-- ② 排隊者拿到鎖時狀態已變，直接拒絕</span>
 <span class="k">end if</span>;
 <span class="k">if</span> v_tx.actor_id = auth.uid() <span class="k">then</span>
-  <span class="k">raise exception</span> '不能審核自己送出的交易';
+  <span class="k">raise exception</span> <span class="s">'不能審核自己送出的交易'</span>;
 <span class="k">end if</span>;
-<span class="k">perform</span> _apply_transaction(v_tx);              <span class="c">-- ③ 內部再 for update 鎖帳戶列，檢查餘額後入帳</span></pre>
-      <ul class="plain">
-        <li><b>防止重複核准</b>：<code>SELECT … FOR UPDATE</code> 加上狀態檢查。兩人同時按下時，後到的請求會等前一個交易提交，拿到鎖後看到狀態已不是 <code>pending</code>，於是被拒絕，點數不會入帳兩次。</li>
-        <li><b>避免死結</b>：紅包、法庭判決這類「同時動到兩個帳戶」的操作，一律用 <code>order by user_id for update</code> 依固定順序鎖定。兩人同時互發紅包時，雙方都先鎖同一個帳戶，不會互相等待。</li>
-        <li><b>避免重複建立</b>：雙方同時打開賓果頁時，<code>ensure_bingo_board()</code> 先鎖 <code>couples</code> 那一列再檢查是否已有盤面，不會建出兩盤。</li>
-        <li><b>最後一道防線</b>：即使上面的邏輯出錯，<code>CHECK (debit_balance &gt;= 0)</code> 也會讓整筆交易回滾。</li>
-        <li><b>Webhook 冪等</b>：RevenueCat 失敗會重送。訂閱表用 <code>INSERT … ON CONFLICT (user_id) DO UPDATE</code> 寫入「目前的完整狀態」，不是增減量，所以同一事件收到幾次結果都一樣。</li>
-      </ul>
-    </section>
 
-    <!-- ===================================================== 三 -->
-    <section id="api">
-      <h2><span class="no">03</span>API 設計與安全機制</h2>
-      <p class="en">API &amp; SECURITY</p>
-
-      <h3>API 介面（節錄）</h3>
-      <p>App 透過 Supabase SDK 呼叫 PostgREST 的 <code>POST /rest/v1/rpc/&lt;函式名&gt;</code>，伺服器以函式參數做型別檢查。以下是帳務核心與對外 Webhook：</p>
-      <div class="tbl">
-        <table>
-          <thead><tr><th>介面</th><th>參數</th><th>作用</th><th>失敗情況</th></tr></thead>
-          <tbody>
-            <tr><td><code>submit_transaction</code></td><td>kind、card、menu_item_id 或 title＋points</td><td>送出賺點或消費；賺點一律進入待審</td><td>點數超出 1–1,000,000、名稱超過 40 字、類別不符</td></tr>
-            <tr><td><code>decide_transaction</code></td><td>tx_id、approve</td><td>伴侶核准或退回，核准時同一交易內入帳</td><td>已處理過、審核自己的交易、餘額或額度不足</td></tr>
-            <tr><td><code>cancel_transaction</code></td><td>tx_id</td><td>撤回自己仍在審核中的交易</td><td>不是送出者、已處理過</td></tr>
-            <tr><td><code>join_couple</code></td><td>6 位數邀請碼</td><td>配對，鎖定該情侶列避免第三人同時加入</td><td>未登入、已在其他金庫、邀請碼不存在、已滿兩人</td></tr>
-            <tr><td><code>register_push_token</code></td><td>token、environment、platform</td><td>登記裝置推播 token</td><td>token 長度不符（32–200 字）</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="tbl">
-        <table>
-          <thead><tr><th>Edge Function</th><th>HTTP 狀態碼</th></tr></thead>
-          <tbody>
-            <tr><td><code>POST /functions/v1/revenuecat-webhook</code></td><td><code>200</code> 已處理或略過 · <code>400</code> JSON 格式錯誤或缺少事件 · <code>401</code> Bearer 密鑰不符 · <code>405</code> 非 POST · <code>500</code> 資料庫寫入失敗（RevenueCat 會自動重送，搭配冪等寫入）</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p><b>錯誤碼規範</b>：商業規則錯誤使用自訂 SQLSTATE <code>LB001</code>～<code>LB016</code>（例如 <code>LB013</code>＝7 天內只能結束一次配對、<code>LB015</code>＝日記免費額度用完）。App 端的 <code>friendlyError</code> 把錯誤碼對應成中英文提示，伺服器改訊息不必改 App。</p>
-
-      <h3>身分驗證與授權</h3>
-      <ul class="plain">
-        <li><b>登入</b>：Supabase Auth，支援 Email＋密碼與 Sign in with Apple。Apple 登入以 OIDC id token 交換 session，並帶隨機 nonce 防止 token 重放。</li>
-        <li><b>密碼</b>：由 Supabase Auth 以 bcrypt 雜湊儲存，App 與我的資料表都不接觸明文密碼。</li>
-        <li><b>JWT</b>：每個請求帶 access token，資料庫用 <code>auth.uid()</code> 取得身分；RLS 與所有 RPC 都以它判斷權限。</li>
-        <li><b>角色分層</b>：資料庫有三種角色。<code>anon</code> 沒有任何資料表權限。<code>authenticated</code> 只能讀，而且只讀得到自己情侶的資料；寫入只能呼叫開放的 RPC。<code>service_role</code> 只給 Edge Function 使用，例如寫入訂閱狀態的 <code>apply_subscription_event</code> 對其他角色全部 <code>revoke</code>。</li>
-        <li><b>資料範圍</b>：每個 RPC 開頭呼叫 <code>require_couple()</code> 或 <code>require_partner()</code>，確認呼叫者屬於該情侶，並確認對方已加入。</li>
-        <li><b>付費權限</b>：VIP 功能在伺服器以 <code>couple_has_vip()</code> 判斷，App 上的鎖頭只是介面提示。訂閱狀態由伺服器自己向 RevenueCat 查詢，不採信 App 傳來的結果。</li>
-      </ul>
-
-      <h3>輸入驗證與資安防護</h3>
-      <ul class="plain">
-        <li><b>參數驗證兩層</b>：RPC 內檢查範圍與長度（名稱 1–40 字、點數 1–1,000,000、額度上限 1 億），資料表再用 CHECK 約束擋一次。邀請碼用正規表示式 <code>^[0-9]{6}$</code> 限制格式。</li>
-        <li><b>SQL Injection</b>：App 不組 SQL 字串，參數經 PostgREST 以具型別的函式參數傳入。商業邏輯中沒有動態 SQL；只有 migration 裡批次設定權限時使用 <code>execute format()</code>，而且只代入程式內寫死的函式名稱。</li>
-        <li><b>search_path 劫持</b>：所有 <code>SECURITY DEFINER</code> 函式都設定 <code>set search_path = public</code>，避免被同名物件替換。</li>
-        <li><b>XSS</b>：App 以 Flutter 原生元件繪製文字，不渲染使用者輸入的 HTML。</li>
-        <li><b>限流與防刷</b>：在商業邏輯層實作次數上限，例如賓果每天最多打卡 3 格、連線獎勵上限 300 點、集點卡每張每天 1 次、約會申請書免費每月 3 張。推播端遇到 APNs 回傳 429 或 5xx 時，把該 token 列入失敗清單。</li>
-        <li><b>Webhook 驗證</b>：RevenueCat Webhook 必須帶正確的 Bearer 密鑰，密鑰只存在 Supabase secrets。</li>
-        <li><b>只寫不讀的紀錄表</b>：內購錯誤紀錄 <code>purchase_logs</code> 開放使用者新增自己的紀錄，但不能讀取，只有後台能查。</li>
-      </ul>
-    </section>
-
-    <!-- ===================================================== 四 -->
-    <section id="devops">
-      <h2><span class="no">04</span>測試、部署與維運</h2>
-      <p class="en">TESTING &amp; DEVOPS</p>
-
-      <h3>自動化測試</h3>
-      <p>測試分成兩層：App 端用 Flutter 測試（254 項），伺服器端的 SQL 邏輯用回滾測試。修 bug 時先寫一個會失敗的回歸測試，再修正。</p>
-      <figure>
-        <div class="term">$ flutter test --coverage　→　254 項全部通過（2026-12-03 執行）</div>
-        <div class="cov" role="img" aria-label="Flutter 行覆蓋率：整體 43.5%；core 60.2%、widgets 55.8%、features 43.7%、data 42.3%、services 23.0%">
-          <div class="cov-row total"><span>整體</span><div class="bar"><i style="width:43.5%"></i></div><span class="n">43.5%　8,830 / 20,296</span></div>
-          <div class="cov-row"><span>core</span><div class="bar"><i style="width:60.2%"></i></div><span class="n">60.2%</span></div>
-          <div class="cov-row"><span>widgets</span><div class="bar"><i style="width:55.8%"></i></div><span class="n">55.8%</span></div>
-          <div class="cov-row"><span>features</span><div class="bar"><i style="width:43.7%"></i></div><span class="n">43.7%</span></div>
-          <div class="cov-row"><span>data</span><div class="bar"><i style="width:42.3%"></i></div><span class="n">42.3%</span></div>
-          <div class="cov-row"><span>services</span><div class="bar"><i style="width:23.0%"></i></div><span class="n">23.0%</span></div>
+<span class="k">perform</span> _apply_transaction(v_tx);          <span class="c">-- ③ 內部再 for update 鎖帳戶列，檢查餘額後入帳</span></pre>
         </div>
-        <figcaption>lcov 行覆蓋率，依 <code>lib/</code> 子目錄統計。帳務規則主要寫在資料庫函式裡，由下方的 SQL 回滾測試負責，不計入這個數字。<code>services</code> 偏低是因為內購與推播大量呼叫原生 SDK，主要靠沙盒與實機驗證。</figcaption>
-      </figure>
-      <ul class="plain">
-        <li><b>單元與畫面測試</b>：帳務計算、信用分數、日期與時區、錯誤訊息對應、各頁面互動（例如核准後畫面立即更新）。</li>
-        <li><b>韌性測試</b>：登入遇到暫時性錯誤（例如前兩次 504）會自動重試，帳密錯誤則只呼叫一次就回報。</li>
-        <li><b>規範掃描測試</b>：測試直接掃描原始碼，例如每個底部面板都要開啟安全區域、每個付費牆呼叫都要帶來源參數，違反就失敗。</li>
-        <li><b>SQL 回滾測試</b>：每個伺服器模組都有。在 <code>do $$ … $$</code> 區塊內建立假使用者，切換 JWT 身分模擬兩個人操作，並以 <code>authenticated</code> 角色確認直接改表會被拒絕；最後主動 <code>raise exception</code>，讓所有測試資料回滾，可直接在正式資料庫安全執行。</li>
-      </ul>
-
-      <h3>部署</h3>
-      <ul class="plain">
-        <li><b>後端</b>：Supabase 雲端（新加坡區）。資料庫變更只透過 migration 檔，已推送的 migration 不修改，新功能就新增一個檔案。</li>
-        <li><b>發布順序</b>：先推 migration 並通過回滾測試，再打包依賴它的 App。新版伺服器同時相容舊版 App（例如舊版送出超過上限的獎勵點數時自動調降，而不是報錯）。</li>
-        <li><b>App</b>：iOS 已上架 App Store；Android 在 Google Play 封閉測試中。</li>
-        <li><b>線上試用</b>：可直接從 App Store 下載。正式後台有真實使用者資料，所以不提供公開的測試帳號。</li>
-      </ul>
-
-      <h3>自動化與維運</h3>
-      <ul class="plain">
-        <li><b>CI/CD</b>：尚未導入 GitHub Actions，這是下一步。目前送審與上傳用 Python 腳本呼叫 App Store Connect API 與 Google Play Developer API 自動化，包含版本建立、商店文字、截圖上傳與送審。</li>
-        <li><b>監控</b>：Edge Function <code>server-health-alert</code> 由 pg_cron 每 5 分鐘呼叫，連線數達上限 80% 或快取命中率低於 95% 時發 Discord 告警，同一項目 30 分鐘內只通知一次；每天 23:59 由 pg_cron 觸發訂閱日報送到 Discord。</li>
-        <li><b>機密管理</b>：推播金鑰、Webhook 密鑰只存在 Supabase secrets；金鑰檔與設定檔全部 gitignore，commit 前檢查暫存區。</li>
-      </ul>
+        <ul class="list">
+          <li><b>防止重複核准</b><span><code>SELECT … FOR UPDATE</code> 加狀態檢查。兩人同時按下時，後到的請求等前一個交易提交，拿到鎖後狀態已不是 <code>pending</code>，於是被拒絕。</span></li>
+          <li><b>避免死結</b><span>紅包、法庭判決這類同時動到兩個帳戶的操作，一律 <code>order by user_id for update</code> 依固定順序鎖定，兩人同時互發也不會互相等待。</span></li>
+          <li><b>避免重複建立</b><span>雙方同時打開賓果頁時，<code>ensure_bingo_board()</code> 先鎖 <code>couples</code> 那一列再檢查，不會建出兩盤。</span></li>
+          <li><b>最後一道防線</b><span>即使邏輯出錯，<code>CHECK (debit_balance &gt;= 0)</code> 也會讓整筆交易回滾。</span></li>
+          <li><b>Webhook 冪等</b><span>RevenueCat 失敗會重送。訂閱表用 <code>INSERT … ON CONFLICT (user_id) DO UPDATE</code> 寫入「目前的完整狀態」而不是增減量，收到幾次結果都一樣。</span></li>
+        </ul>
+      </div>
     </section>
 
-    <!-- ===================================================== 五 -->
-    <section id="troubleshooting">
-      <h2><span class="no">05</span>開發難點與效能優化</h2>
-      <p class="en">TROUBLESHOOTING &amp; OPTIMIZATION</p>
-
-      <div class="case">
-        <h3>案例一：資料庫負載偏高，元兇不是 App 的查詢</h3>
-        <dl class="steps">
-          <dt>現象</dt>
-          <dd>後台顯示慢查詢與連線數偏高，但 App 的查詢都有索引。</dd>
-          <dt>診斷</dt>
-          <dd>用 <code>pg_stat_statements</code> 依總耗時排序，發現約 90% 的資料庫時間花在 <code>realtime.list_changes</code>，也就是 Realtime 解讀 WAL。凡是加入 <code>supabase_realtime</code> publication 的資料表，每一筆寫入都要被解碼，並比對所有訂閱與 RLS。</dd>
-          <dt>原因</dt>
-          <dd>有兩個來源。第一，三張資料表被加進了 publication，但 App 從沒訂閱過，只做一次性查詢。第二，寵物飽足度每小時遞減一次，每次更新約 2,500 列，統計期間累計 25 萬次更新，每一次都進 WAL 解碼。</dd>
-          <dt>評估方案</dt>
-          <dd>一是把寵物狀態改成讀取時才依時間計算，不必定時寫入，但要改所有讀取端和舊版 App，風險大。二是降低寫入頻率、移除不需要的 publication，只改伺服器，舊版 App 完全不受影響。選擇方案二。</dd>
-          <dt>解法</dt>
-          <dd>三張表移出 publication；寵物遞減從每小時 −2／−1 改成每 4 小時 −8／−4，一天的總量不變，玩家感受不到差異。並且跳過已結束配對的情侶。</dd>
-        </dl>
-        <div class="metric">
-          <div><b>~90%</b><span>改善前 Realtime 解碼占用的資料庫時間</span></div>
-          <div><b>−75%</b><span>寵物遞減的寫入次數（每天 24 次 → 6 次）</span></div>
-          <div><b>3 張</b><span>移出 Realtime 的資料表</span></div>
-        </div>
+    <!-- ===================================================== 03 -->
+    <section class="chap" id="api">
+      <div class="chap-h">
+        <div class="no">03</div>
+        <h2>API 設計與安全機制</h2>
+        <div class="en">API &amp; SECURITY</div>
       </div>
-
-      <div class="case">
-        <h3>案例二：群發推播被 Apple 以 429 拒絕</h3>
-        <dl class="steps">
-          <dt>現象</dt>
-          <dd>2026-11-28 群發公告推播時，部分 iOS 推播失敗，APNs 回傳 <code>429 TooManyProviderTokenUpdates</code>。</dd>
-          <dt>診斷</dt>
-          <dd>APNs 的驗證 JWT 規定 20–60 分鐘內重複使用。原本每個 Edge Function 執行個體各自在記憶體快取 JWT，但群發時平台同時啟動多個執行個體，每個都簽一個新的 JWT，Apple 判定更新太頻繁。</dd>
-          <dt>解法</dt>
-          <dd>做成兩層快取。第一層把 JWT 存到只有 <code>service_role</code> 讀得到的設定表，所有執行個體共用，50 分鐘內重複使用，並記錄金鑰 ID，換金鑰時自動失效。第二層在同一執行個體內，用共用的 Promise 讓同時發出的多筆推播只簽一次。遇到 429 或 5xx 的 token 列入失敗清單。</dd>
-          <dt>為何不用 Redis</dt>
-          <dd>只有一個鍵、每 50 分鐘寫一次，PostgreSQL 一張設定表就足夠，不值得多維護一個服務。</dd>
-        </dl>
-        <div class="metric">
-          <div><b>50 分鐘</b><span>JWT 共用期限（Apple 規定 20–60 分鐘）</span></div>
-          <div><b>N → 1</b><span>多個執行個體同時發送時簽發的 JWT 數</span></div>
+      <div class="chap-b">
+        <h3>API 介面（節錄）</h3>
+        <p>App 透過 Supabase SDK 呼叫 <code>POST /rest/v1/rpc/&lt;函式名&gt;</code>，伺服器以函式參數做型別檢查。</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>介面</th><th>參數</th><th>作用</th><th>失敗情況</th></tr></thead>
+            <tbody>
+              <tr><td class="k"><span class="verb">RPC</span>submit_transaction</td><td>kind、card、menu_item_id 或 title＋points</td><td>送出賺點或消費；賺點一律進入待審</td><td>點數超出 1–1,000,000、名稱超過 40 字、類別不符</td></tr>
+              <tr><td class="k"><span class="verb">RPC</span>decide_transaction</td><td>tx_id、approve</td><td>伴侶核准或退回，核准時同一交易內入帳</td><td>已處理過、審核自己的交易、餘額或額度不足</td></tr>
+              <tr><td class="k"><span class="verb">RPC</span>cancel_transaction</td><td>tx_id</td><td>撤回自己仍在審核中的交易</td><td>不是送出者、已處理過</td></tr>
+              <tr><td class="k"><span class="verb">RPC</span>join_couple</td><td>6 位數邀請碼</td><td>配對，鎖定該情侶列避免第三人同時加入</td><td>未登入、已在其他金庫、邀請碼不存在、已滿兩人</td></tr>
+              <tr><td class="k"><span class="verb">RPC</span>register_push_token</td><td>token、environment、platform</td><td>登記裝置推播 token</td><td>token 長度不符（32–200 字）</td></tr>
+              <tr><td class="k"><span class="verb p">POST</span>revenuecat-webhook</td><td>RevenueCat 事件 JSON</td><td>更新雙人共享的 VIP 狀態</td><td><code>400</code> 格式錯誤 · <code>401</code> 密鑰不符 · <code>405</code> 非 POST · <code>500</code> 寫入失敗（RevenueCat 自動重送）</td></tr>
+            </tbody>
+          </table>
         </div>
-      </div>
+        <p><strong>錯誤碼規範：</strong>商業規則錯誤使用自訂 SQLSTATE <code>LB001</code>～<code>LB016</code>（例如 <code>LB013</code>＝7 天內只能結束一次配對）。App 的 <code>friendlyError</code> 把錯誤碼對應成中英文提示，伺服器改訊息不必改 App。</p>
 
-      <p class="note">案例一的優化前後我只有寫入次數與耗時占比，沒有記錄回應時間，所以這裡不列回應時間的數字。之後的優化會固定保留前後的 <code>pg_stat_statements</code> 快照，以便量化比較。</p>
+        <h3>身分驗證與授權</h3>
+        <ul class="list">
+          <li><b>登入</b><span>Supabase Auth，支援 Email＋密碼與 Sign in with Apple。Apple 登入以 OIDC id token 交換 session，並帶隨機 nonce 防止重放。</span></li>
+          <li><b>密碼</b><span>由 Supabase Auth 以 bcrypt 雜湊儲存，App 與我的資料表都不接觸明文密碼。</span></li>
+          <li><b>JWT</b><span>每個請求帶 access token，資料庫用 <code>auth.uid()</code> 取得身分，RLS 與所有 RPC 都以它判斷權限。</span></li>
+          <li><b>角色分層</b><span><code>anon</code> 沒有任何資料表權限；<code>authenticated</code> 只能讀自己情侶的資料，寫入只能呼叫開放的 RPC；<code>service_role</code> 只給 Edge Function，例如 <code>apply_subscription_event</code> 對其他角色全部 <code>revoke</code>。</span></li>
+          <li><b>資料範圍</b><span>每個 RPC 開頭呼叫 <code>require_couple()</code> 或 <code>require_partner()</code>，確認呼叫者屬於該情侶，且對方已加入。</span></li>
+          <li><b>付費權限</b><span>VIP 功能在伺服器以 <code>couple_has_vip()</code> 判斷，App 上的鎖頭只是介面提示；訂閱狀態由伺服器自己向 RevenueCat 查詢，不採信 App 傳來的結果。</span></li>
+        </ul>
+
+        <h3>輸入驗證與資安防護</h3>
+        <ul class="list">
+          <li><b>參數驗證兩層</b><span>RPC 內檢查範圍與長度（名稱 1–40 字、點數 1–1,000,000），資料表再用 CHECK 擋一次；邀請碼以 <code>^[0-9]{6}$</code> 限制格式。</span></li>
+          <li><b>SQL Injection</b><span>App 不組 SQL 字串，參數以具型別的函式參數傳入。商業邏輯沒有動態 SQL；只有 migration 批次設定權限時用 <code>execute format()</code>，且只代入寫死的函式名稱。</span></li>
+          <li><b>search_path 劫持</b><span>所有 <code>SECURITY DEFINER</code> 函式都設定 <code>set search_path = public</code>，避免被同名物件替換。</span></li>
+          <li><b>XSS</b><span>App 以 Flutter 原生元件繪製文字，不渲染使用者輸入的 HTML。</span></li>
+          <li><b>限流與防刷</b><span>在商業邏輯層實作次數上限：賓果每天最多打卡 3 格、連線獎勵上限 300 點、集點卡每張每天 1 次、約會申請書免費每月 3 張。</span></li>
+          <li><b>Webhook 驗證</b><span>必須帶正確的 Bearer 密鑰，密鑰只存在 Supabase secrets。</span></li>
+          <li><b>只寫不讀的紀錄表</b><span>內購錯誤紀錄 <code>purchase_logs</code> 讓使用者新增自己的紀錄，但不能讀取，只有後台能查。</span></li>
+        </ul>
+      </div>
     </section>
 
-    <footer>
-      Hazel · 獨立 App 開發者 · 本頁所有數字皆取自專案原始碼與 2026-12-03 的測試執行結果
-    </footer>
-  </main>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
-<script>
-  mermaid.initialize({
-    startOnLoad: true,
-    theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'neutral',
-    fontFamily: '"IBM Plex Sans", "Noto Sans TC", sans-serif'
-  });
-</script>
+    <!-- ===================================================== 04 -->
+    <section class="chap" id="devops">
+      <div class="chap-h">
+        <div class="no">04</div>
+        <h2>測試、部署與維運</h2>
+        <div class="en">TESTING &amp; DEVOPS</div>
+      </div>
+      <div class="chap-b">
+        <h3>自動化測試</h3>
+        <p>測試分兩層：App 端用 Flutter 測試，伺服器端的 SQL 邏輯用回滾測試。修 bug 時先寫一個會失敗的回歸測試，再修正。</p>
+        <figure class="panel">
+          <div class="covhead">
+            <div><b>254</b> <span class="ok">項全部通過</span></div>
+            <span><code>flutter test --coverage</code> · 2026-12-03 執行</span>
+          </div>
+          <div class="cov" role="img" aria-label="Flutter 行覆蓋率：整體 43.5%；core 60.2%、widgets 55.8%、features 43.7%、data 42.3%、services 23.0%">
+            <div class="cov-row total"><span>整體行覆蓋率</span><div class="meter"><i style="width:43.5%"></i></div><span class="n">43.5%</span></div>
+            <div class="cov-row"><span>core</span><div class="meter"><i style="width:60.2%"></i></div><span class="n">60.2%</span></div>
+            <div class="cov-row"><span>widgets</span><div class="meter"><i style="width:55.8%"></i></div><span class="n">55.8%</span></div>
+            <div class="cov-row"><span>features</span><div class="meter"><i style="width:43.7%"></i></div><span class="n">43.7%</span></div>
+            <div class="cov-row"><span>data</span><div class="meter"><i style="width:42.3%"></i></div><span class="n">42.3%</span></div>
+            <div class="cov-row"><span>services</span><div class="meter"><i style="width:23%"></i></div><span class="n">23.0%</span></div>
+          </div>
+          <figcaption>lcov 行覆蓋率（8,830 / 20,296 行），依 <code>lib/</code> 子目錄統計。帳務規則主要寫在資料庫函式裡，由 SQL 回滾測試負責，不計入這個數字。<code>services</code> 偏低是因為內購與推播大量呼叫原生 SDK，主要靠沙盒與實機驗證。</figcaption>
+        </figure>
+        <ul class="list">
+          <li><b>單元與畫面測試</b><span>帳務計算、信用分數、日期與時區、錯誤訊息對應、各頁面互動（例如核准後畫面立即更新）。</span></li>
+          <li><b>韌性測試</b><span>登入遇到暫時性錯誤（例如前兩次 504）會自動重試；帳密錯誤只呼叫一次就回報。</span></li>
+          <li><b>規範掃描測試</b><span>測試直接掃描原始碼，例如每個底部面板都要開啟安全區域、每個付費牆呼叫都要帶來源參數，違反就失敗。</span></li>
+          <li><b>SQL 回滾測試</b><span>每個伺服器模組都有。在 <code>do $$ … $$</code> 內建立假使用者、切換 JWT 身分模擬兩人操作，並以 <code>authenticated</code> 角色確認直接改表會被拒絕；最後主動 <code>raise exception</code> 讓測試資料全部回滾，可在正式資料庫安全執行。</span></li>
+        </ul>
+
+        <h3>部署</h3>
+        <ul class="list">
+          <li><b>後端</b><span>Supabase 雲端（新加坡區）。資料庫變更只透過 migration，已推送的不修改，新功能就新增一個檔案。</span></li>
+          <li><b>發布順序</b><span>先推 migration 並通過回滾測試，再打包依賴它的 App。新版伺服器同時相容舊版 App，例如舊版送出超過上限的獎勵點數時自動調降，不報錯。</span></li>
+          <li><b>App</b><span>iOS 已上架 App Store；Android 在 Google Play 封閉測試中。</span></li>
+          <li><b>線上試用</b><span>可直接從 App Store 下載。正式後台有真實使用者資料，所以不提供公開測試帳號。</span></li>
+        </ul>
+
+        <h3>自動化與維運</h3>
+        <ul class="list">
+          <li><b>CI/CD</b><span>尚未導入 GitHub Actions，這是下一步。目前用 Python 腳本呼叫 App Store Connect API 與 Google Play Developer API，自動完成版本建立、商店文字、截圖上傳與送審。</span></li>
+          <li><b>監控</b><span>Edge Function <code>server-health-alert</code> 由 pg_cron 每 5 分鐘呼叫，連線數達上限 80% 或快取命中率低於 95% 時發 Discord 告警，同一項目 30 分鐘內只通知一次；每天 23:59 另送訂閱日報。</span></li>
+          <li><b>機密管理</b><span>推播金鑰、Webhook 密鑰只存在 Supabase secrets；金鑰檔與設定檔全部 gitignore，commit 前檢查暫存區。</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================================================== 05 -->
+    <section class="chap" id="troubleshooting">
+      <div class="chap-h">
+        <div class="no">05</div>
+        <h2>開發難點與效能優化</h2>
+        <div class="en">TROUBLESHOOTING &amp; OPTIMIZATION</div>
+      </div>
+      <div class="chap-b">
+        <article class="case">
+          <div class="case-top">
+            <small>案例一 · 資料庫負載</small>
+            <h3>資料庫負載偏高，元兇不是 App 的查詢</h3>
+          </div>
+          <div class="case-m">
+            <div><b>~90%</b><span>改善前 Realtime 解碼占用的資料庫時間</span></div>
+            <div><b>−75%</b><span>寵物遞減的寫入次數（每天 24 次 → 6 次）</span></div>
+            <div><b>3</b><span>張不需要的資料表移出 Realtime</span></div>
+          </div>
+          <ol class="tl">
+            <li><small>現象</small><p>後台顯示慢查詢與連線數偏高，但 App 的查詢都有索引。</p></li>
+            <li><small>診斷</small><p>用 <code>pg_stat_statements</code> 依總耗時排序，約 90% 的資料庫時間花在 <code>realtime.list_changes</code>，也就是 Realtime 解讀 WAL。凡是在 publication 裡的資料表，每筆寫入都要被解碼，並比對所有訂閱與 RLS。</p></li>
+            <li><small>原因</small><p>有兩個來源。三張資料表被加進 publication，但 App 從沒訂閱過。另一個是寵物飽足度每小時遞減一次，每次更新約 2,500 列，統計期間累計 25 萬次更新。</p></li>
+            <li><small>評估</small><p>方案一是改成讀取時依時間計算寵物狀態，但要改所有讀取端和舊版 App，風險大。方案二是降低寫入頻率並移除多餘的 publication，只改伺服器，舊版 App 不受影響。我選了方案二。</p></li>
+            <li class="fix"><small>解法</small><p>三張表移出 publication；遞減從每小時 −2／−1 改為每 4 小時 −8／−4，一天的總量不變，玩家感受不到差異；並跳過已結束配對的情侶。</p></li>
+          </ol>
+        </article>
+
+        <article class="case">
+          <div class="case-top">
+            <small>案例二 · 推播</small>
+            <h3>群發推播被 Apple 以 429 拒絕</h3>
+          </div>
+          <div class="case-m">
+            <div><b>50 min</b><span>JWT 共用期限（Apple 規定 20–60 分鐘）</span></div>
+            <div><b>N → 1</b><span>多個執行個體同時發送時簽發的 JWT 數</span></div>
+            <div><b>2 層</b><span>快取：跨執行個體＋執行個體內</span></div>
+          </div>
+          <ol class="tl">
+            <li><small>現象</small><p>2026-11-28 群發公告時，部分 iOS 推播失敗，APNs 回傳 <code>429 TooManyProviderTokenUpdates</code>。</p></li>
+            <li><small>診斷</small><p>APNs 的驗證 JWT 規定 20–60 分鐘內重複使用。原本每個 Edge Function 執行個體各自在記憶體快取，但群發時平台同時啟動多個執行個體，每個都簽新的 JWT，被 Apple 判定更新太頻繁。</p></li>
+            <li class="fix"><small>解法</small><p>第一層把 JWT 存到只有 <code>service_role</code> 讀得到的設定表，所有執行個體共用 50 分鐘，並記錄金鑰 ID，換金鑰時自動失效。第二層在執行個體內用共用的 Promise，讓同時發出的多筆推播只簽一次。遇到 429 或 5xx 的 token 列入失敗清單。</p></li>
+            <li><small>取捨</small><p>只有一個鍵、每 50 分鐘寫一次，PostgreSQL 一張設定表就夠，不值得為此多維護一個 Redis。</p></li>
+          </ol>
+        </article>
+
+        <p class="note">案例一的優化前後我只記錄了寫入次數與耗時占比，沒有記錄回應時間，所以這裡不列回應時間的數字。之後的優化會固定保留前後的 <code>pg_stat_statements</code> 快照，以便量化比較。</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="gutter">
+  <div class="wrap">
+    <span>Hazel · 獨立 App 開發者 · 本頁數字取自專案原始碼與 2026-12-03 的測試結果</span>
+    <a href="https://zhi410.github.io/app-portfolio/" target="_blank" rel="noopener">← 回到完整作品集</a>
+  </div>
+</footer>
+
 </body>
 </html>
