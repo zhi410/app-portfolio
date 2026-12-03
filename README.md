@@ -1,59 +1,162 @@
-# App 作品集
+# App 作品集｜Flutter 全端獨立開發
 
-個人獨立開發的 Flutter App。每個作品都從需求訪談、法規或規則查證、設計、開發、測試一路做到上架與上線後的監控。
+一個人從需求訪談、法規或規則查證、設計、開發、測試，一路做到上架、營運監控與回應使用者回饋的四個 Flutter App。三個已上架 App Store，一個審核中。
 
-本 repo 是作品集展示用，**不包含原始碼**。
+本 repo 是作品集展示用，**不包含原始碼**。各作品的技術說明都依同樣的五個面向撰寫：**一、專案背景與系統架構　二、資料庫設計　三、API 設計與安全機制　四、測試、部署與維運　五、開發難點與效能優化**。
+
+**目錄**：[30 秒摘要](#30-秒摘要) ・ [一、專案背景與系統架構](#一專案背景與系統架構) ・ [二、資料庫設計](#二資料庫設計) ・ [三、API 設計與安全機制](#三api-設計與安全機制) ・ [四、測試、部署與維運](#四測試部署與維運) ・ [五、開發難點與效能優化](#五開發難點與效能優化) ・ [作品一覽](#作品一覽) ・ [技術能力](#技術能力)
 
 ---
 
-## 暖薪 Warmwage
+## 30 秒摘要
 
-> 你的薪水，真的算對了嗎？——依台灣《勞動基準法》幫勞工試算實領薪資、加班費與請假扣款。
+| 作品 | 一句話 | 狀態與規模 | 架構類型 | 最能看出什麼 |
+|---|---|---|---|---|
+| **[LoveBank](lovebank/README.md)** 情侶虛擬網銀 | 做家務賺點數、伴侶核卡兌換願望的雙人即時 App | App Store 上架（首日生活風格第 1 名）・**7,200+ 使用者、2,600+ 對情侶**・兩週 11 個版本 | 雲端即時同步（Supabase） | 後端權限設計、多人即時、爆量後的效能調校、線上營運 |
+| **[暖薪 Warmwage](warmwage/README.md)** | 依《勞動基準法》試算實領薪資、加班費與請假扣款 | App Store 上架・iOS／Android／網頁 | 本機優先、端對端加密 | 複雜規則建模、資料絕不遺失、1,330+ 項測試 |
+| **[ClearPath 輕帳](clearpath/README.md)** | 債務還款試算＋記帳，算出無債日期 | App Store 上架（iPhone／iPad） | 本機 SQLite（Drift） | 金額精度、純函式引擎與不變量測試、schema 遷移 |
+| **[FamilyBank](familybank/README.md)** 家庭虛擬銀行 | 小孩做家務賺點數、家長一鍵審核 | App Store 審核中 | 雲端即時同步（多角色） | 角色權限、匿名登入綁定、資料庫突變測試 |
 
-| | |
+**我的角色**：四個作品都是獨立開發——產品規劃、UI、Flutter（Dart）、Supabase／PostgreSQL、Edge Functions（Deno）、iOS 原生小工具（Swift）、內購、推播、CI、上架自動化與上線後營運。
+
+**建議閱讀順序**
+
+- 後端／全端職缺：先看 [LoveBank 技術說明](lovebank/README.md)（含系統架構圖、ER 圖、安全威脅對照表、效能優化實例）
+- 重視正確性與測試：看 [暖薪](warmwage/README.md) 的特性測試與舊資料相容、[ClearPath](clearpath/README.md) 的整數金額與還款引擎不變量
+- 資料庫測試方法：看 [FamilyBank](familybank/README.md) 的 PGlite 本機回滾測試＋突變測試
+
+---
+
+## 一、專案背景與系統架構
+
+四個作品依「資料要不要離開使用者的手機」分成兩種架構，但共用同一套營運監控。
+
+```mermaid
+flowchart LR
+  subgraph Local["本機優先：暖薪、ClearPath"]
+    LA["Flutter App"] --> LD[("加密存檔／SQLite<br/>只在使用者手機")]
+  end
+  subgraph Cloud["雲端即時：LoveBank、FamilyBank"]
+    CA["Flutter App<br/>Riverpod"] -- "Realtime stream（讀）" --> PG[("PostgreSQL＋RLS")]
+    CA -- "RPC（寫）" --> PG
+    PG -- "觸發器＋pg_net" --> EF["Edge Functions"]
+    EF --> PUSH["APNs／FCM"]
+    CRON["pg_cron 排程"] --> PG
+  end
+  RC["RevenueCat"] -- "Webhook（匿名訂閱事件）" --> OPS["Supabase Edge Function"]
+  LA -. 內購 .-> RC
+  CA -. 內購 .-> RC
+  OPS --> DC["Discord<br/>即時通知＋每日日報"]
+```
+
+| 作品 | 要解決的問題 | 架構重點 |
+|---|---|---|
+| LoveBank | 情侶間的家務分工與約定口說無憑，想要「兩人共用、即時同步」的記帳與獎勵 | 讀走 Realtime、寫一律走伺服器 RPC；推播由資料表觸發器發出；14 個排程處理每日結算、提醒與清理 |
+| 暖薪 | 勞工看不懂薪資單、不確定加班費與請假扣款有沒有算對 | 純 Dart 計算核心與畫面分離；法規數字依年度集中成設定檔；一套程式碼出 iOS、Android、網頁 |
+| ClearPath | 多筆債務不知道哪天還得完、記帳和還債容易重複計算 | 業務邏輯全在 `lib/domain/` 純函式；Drift（SQLite）本機資料庫；go_router 分頁各自保留狀態 |
+| FamilyBank | 「做完家務就有獎勵」的家庭約定算不清楚 | 從 LoveBank 轉型：沿用登入、內購、推播、監控等基礎設施，資料模型改為「多家長、多小孩、有角色」並全部重寫 |
+
+---
+
+## 二、資料庫設計
+
+| 作品 | 儲存方式 | 設計重點 |
+|---|---|---|
+| LoveBank | Supabase PostgreSQL：64 張表、64 個 migration | 每張表都以 `couple_id` 劃分並開 RLS；餘額只存在 `accounts`，所有異動留在 `transactions` 可追溯；新欄位一律有預設值、不改舊欄位語意，讓舊版 App 持續可用；只有 App 真的訂閱的表才放進 Realtime publication（[ER 圖](lovebank/README.md#二資料庫設計)） |
+| FamilyBank | Supabase PostgreSQL | `families` → `family_members`（parent／child）→ `member_logins`（一位小孩可綁多台裝置）；兌換先扣點保留，退回連同限量庫存一起退還；徽章與每週目標用 deferred constraint trigger 在提交前判斷 |
+| ClearPath | Drift（SQLite） | **金額一律存整數「分」、利率存基點**，運算全程不經過 `double`；schema 逐版遷移，用第 1 版真實建表 SQL 測試升級 |
+| 暖薪 | 每月、每份工作分開加密存檔（Keychain／Keystore／WebCrypto） | 存檔有格式版本號、逐版升級；遇到比 App 新的格式就停止寫入；損毀資料不覆蓋、寫入中斷可復原 |
+
+---
+
+## 三、API 設計與安全機制
+
+| 面向 | 做法 |
 |---|---|
-| ![暖薪](warmwage/screenshots/01_dashboard.jpg) | **類型**：薪資試算工具（iOS／Android／網頁）・**已上架 App Store**<br><br>**重點**：月薪、時薪、按件計酬與公務人員四種計薪制度；即時計數器與鎖定畫面小工具；自訂計薪週期與公司加班費率；跨日班引擎；勞健保、二代健保、所得稅依官方費率；資料只加密存在使用者手機<br><br>**技術**：Flutter · 純 Dart 計算核心 · WidgetKit · AES-256-GCM 加密備份 · RevenueCat · Supabase 營運監控 · GitHub Actions<br><br>**測試**：1,330 項以上單元與畫面測試、golden test 逐像素比對<br><br>📲 [App Store 下載](https://apps.apple.com/tw/app/id6833072790)　👉 [看完整介紹](warmwage/README.md) |
+| **讀寫分離**（LoveBank、FamilyBank） | 資料表對使用者只開 `select`；所有寫入是 `SECURITY DEFINER` RPC，函式開頭驗證身分與所屬情侶／家庭，`revoke` 掉 `public`／`anon` 的執行權。LoveBank 共 165 個對外 RPC |
+| **防作弊** | 點數、勝負、VIP 一律由伺服器決定；轉帳依固定順序鎖定帳戶避免死結；同一位小孩的操作先鎖該列，連點也不會重複入帳；每天次數上限在伺服器端檢查 |
+| **付費權限不信任 App** | VIP 只由 RevenueCat Webhook 與「伺服器自己向 RevenueCat 查詢」寫入；付費功能以伺服器判斷為準；退款即時撤銷 |
+| **身分與暴力猜測** | FamilyBank 小孩用匿名登入＋6 位數一次性綁定碼（15 分鐘失效、每小時最多猜 10 次；錯誤時回傳 null 而非例外，失敗次數才不會被交易回滾） |
+| **服務間驗證** | Webhook、推播、排程呼叫都用共享密鑰，比對採固定時間比較；所有金鑰只放在 Supabase secrets／Vault |
+| **錯誤碼** | 自訂 SQLSTATE（LoveBank `LB001`～`LB016`、FamilyBank `FB001`～`FB018`），App 對應中英文訊息；測試掃描 migration 確認每個錯誤碼都有翻譯 |
+| **本機資料安全**（暖薪、ClearPath） | 暖薪加密備份以 PBKDF2-HMAC-SHA256（31 萬次）＋AES-256-GCM，依 OWASP MASVS 自我審視；ClearPath 匯出 CSV 防公式注入；錯誤紀錄不含金額或姓名 |
 
 ---
 
-## LoveBank 情侶專屬虛擬網銀
+## 四、測試、部署與維運
+
+| 作品 | 測試 | 部署與維運 |
+|---|---|---|
+| LoveBank | 254 項 Flutter 測試；每個伺服器模組都有 **SQL 回滾測試**（建立假使用者、切換身分、驗證直接改表會被擋，最後拋例外讓一切回滾）；原始碼掃描測試防止重複犯錯 | 「先上 migration、再發 App」；App Store Connect／Google Play API 腳本送審；Discord 即時訂閱通知、每日日報、每 5 分鐘負載告警、使用者回饋管理台 |
+| 暖薪 | **1,330+ 項**、覆蓋率約 93%；30 組設定 112 筆特性測試、31 張 golden test（Mac／Linux 兩套）；Swift 小工具邏輯與 Edge Function 各自有測試 | GitHub Actions 跑分析、測試、golden，通過才部署網頁版；送審前 TestFlight 實機清單 |
+| ClearPath | 102 項；還款引擎驗證「總還款＝本金＋利息」「餘額逐月不增加」等不變量 | App Store Connect API 腳本建立訂閱、定價、174 區上架與 `--release` 更新模式 |
+| FamilyBank | 72 項 Flutter 測試；3 組資料庫回滾測試在本機 PGlite 與雲端都跑，並以**突變測試**證明測試有效；雲端端到端冒煙測試 | Playwright 自動操作沒有 API 的後台；`integration_test` 自動示範＋錄影產生 App 預覽影片 |
+
+---
+
+## 五、開發難點與效能優化
+
+| 作品 | 問題 | 解法與結果 |
+|---|---|---|
+| LoveBank | Threads 分享兩天湧入 6,000+ 人，資料庫磁碟 I/O 用盡 | 用 `pg_stat_statements` 找出是 Realtime 頻道反覆重建；改指數退避重試、首頁先顯示本機快取 |
+| LoveBank | 資料庫時間約 90% 花在 Realtime 解讀 WAL | 沒訂閱的表移出 publication、寵物狀態改每 4 小時更新（寫入量降為 1/4）；App 查詢都在 35ms 內 |
+| LoveBank | 群發推播只送到一半（Apple 回 429） | 多個 Edge Function 執行個體共用存在資料庫的 APNs JWT，失敗裝置可補發 |
+| LoveBank | 舊版 App 永遠在線 | 新參數有預設值、不改舊欄位語意；限制訊息本身雙語，舊版也看得懂 |
+| 暖薪 | 每年更新法規數字，怕改壞其他計算 | 先建立特性測試基準，再把年度數字搬到單一設定檔；重構後每個金額逐欄相同 |
+| 暖薪 | 讀取失敗被當成「沒有資料」，一存檔就覆蓋使用者紀錄 | 明確區分「沒有／損毀／格式太新／暫時讀不到」，後三者完全不寫入；以舊版真實存檔當固定樣本 |
+| 暖薪 | 每次畫面重建都重算薪資 | 先量測比對成本只有重算的 1/4～1/80，才加快取；捲動 90% 的畫格在 4ms 內繪製完成 |
+| ClearPath | 浮點誤差、預算付不起利息時模擬跑不完 | 整數分＋基點計算；引擎明確回傳「無法歸零」並設試算上限，不給假日期 |
+| FamilyBank | 不能影響同團隊另一個線上 App 的推播 | 共用 APNs 金鑰會互相觸發 429 限流，因此各自獨立金鑰與專案 |
+| FamilyBank | 測試輔助函式本身有漏洞，該失敗的測試卻通過 | 故意改壞程式做突變測試抓出問題，之後每個新模組都做同樣檢查 |
+
+---
+
+## 作品一覽
+
+### LoveBank 情侶專屬虛擬網銀
 
 > 做家務賺寵愛幣、刷情侶信用卡兌換願望——把伴侶之間的分工與約定，做成一間只屬於兩個人的虛擬銀行。
 
 | | |
 |---|---|
-| ![LoveBank](lovebank/screenshots/69_home_dashboard.jpg) | **類型**：雙人即時同步的情侶互動 App（iOS＋Android，中英雙語）・**已上架 App Store**<br><br>**重點**：上線後因 Threads 分享兩天新增 6,000 多位使用者；情侶雙卡與信用評分、💌 心情日記（準備好再給對方看）、💬 每日情侶一問（400 題）、🎁 年度回顧故事卡、🐷 小豬撲滿、👒 寵物換裝與陪玩、🏆 成就獎盃牆、💎 留客優惠與退款即時鎖定（VIP 黑金傳說級）、🎄 節日限定任務（點數雙倍、全破解鎖小家節日家具）、雙人共享行事曆、和寵物一起佈置的溫馨小家、約會申請書（蠟封拆信＋手寫簽名蓋章）、每週任務表、伴侶發券、愛情足跡、塗鴉便利貼小工具、結束配對（回憶保留 30 天、可復合、匯出回憶）、開發者回信信箱與回饋管理台、愛情小法庭（可自訂處罰、可上訴二審）、約會賓果（九宮格照片分享）、定存生利息、心情天氣 2x 照顧加倍、時光膠囊、異地時差、多國幣別、旅行記帳專案與部分還款、桌面小工具<br><br>**技術**：Flutter · Riverpod · Supabase（RLS、Realtime、pg_cron、Edge Functions）· APNs／FCM · RevenueCat · WidgetKit<br><br>**測試**：資料庫回滾測試（不留痕跡地驗證權限與金流）、模擬器中英文截圖檢查、上線後 Discord 營運監控（訂閱通知、每日日報、負載告警、使用者回饋）<br><br>👉 [看完整介紹](lovebank/README.md)　📱 [App Store](https://apps.apple.com/tw/app/id6835877857) |
+| ![LoveBank](lovebank/screenshots/69_home_dashboard.jpg) | **類型**：雙人即時同步的情侶互動 App（iOS＋Android，中英雙語）・**已上架 App Store**<br><br>**規模**：7,200+ 位使用者、2,600+ 對情侶；App 約 4.3 萬行 Dart、64 個 migration、9 個 Edge Functions<br><br>**代表功能**：情侶雙卡與審核、愛情小法庭（可上訴二審）、心情日記、每日一問（400 題不重複）、招財寵物與溫馨小家、雙人行事曆、共同記帳（多專案多幣別）、iOS 塗鴉小工具<br><br>**技術**：Flutter · Riverpod · Supabase（RLS、Realtime、pg_cron、pg_net、Edge Functions）· APNs／FCM · RevenueCat · WidgetKit<br><br>👉 [技術說明](lovebank/README.md)　🖼️ [完整功能與截圖](lovebank/FEATURES.md)　📱 [App Store](https://apps.apple.com/tw/app/id6835877857) |
 
----
+### 暖薪 Warmwage
 
-## ClearPath 輕帳
+> 你的薪水，真的算對了嗎？——依台灣《勞動基準法》幫勞工試算實領薪資、加班費與請假扣款。
+
+| | |
+|---|---|
+| ![暖薪](warmwage/screenshots/01_dashboard.jpg) | **類型**：薪資試算工具（iOS／Android／網頁）・**已上架 App Store**<br><br>**代表功能**：月薪、時薪、按件計酬與公務人員四種計薪制度；跨日班引擎；勞健保、二代健保、所得稅依官方費率；鎖定畫面即時薪資小工具<br><br>**技術**：Flutter · 純 Dart 計算核心 · WidgetKit · AES-256-GCM 加密備份 · RevenueCat · Supabase 營運監控 · GitHub Actions<br><br>📲 [App Store](https://apps.apple.com/tw/app/id6833072790)　👉 [技術說明](warmwage/README.md) |
+
+### ClearPath 輕帳
 
 > 看清歸零的那一天——把信用卡、信貸、分期與朋友間的借款放在一起，算出無債日期與總利息。
 
 | | |
 |---|---|
-| ![ClearPath 輕帳](clearpath/screenshots/01_payoff_date.jpg) | **類型**：債務與還款管理工具（iPhone／iPad）・**已上架 App Store**<br><br>**重點**：雪崩法、雪球法與自訂排序的還款計畫；「每月多還」滑桿即時試算提早幾個月上岸；誠實階梯式還款圖；一句話離線記帳（借入、借出、分期、多幣別）；表單記帳、每月收支摘要與預算，Pro 版有收支統計、分類預算、固定收支與「結餘拿去還債」試算；結清紀念卡；資料只存在使用者手機<br><br>**技術**：Flutter · Riverpod · Drift（SQLite）· 整數「分」與基點計算 · fl_chart · RevenueCat · Supabase 營運監控與每日日報 · App Store Connect API 上架腳本<br><br>**測試**：102 項單元與畫面測試，涵蓋還款引擎不變量、記帳語意解析、帳本統計、固定收支排程、資料庫升級遷移與 CSV 公式注入<br><br>📲 [App Store 下載](https://apps.apple.com/tw/app/id6839629868)　👉 [看完整介紹](clearpath/README.md) |
+| ![ClearPath 輕帳](clearpath/screenshots/01_payoff_date.jpg) | **類型**：債務與還款管理工具（iPhone／iPad）・**已上架 App Store**<br><br>**代表功能**：雪崩法、雪球法與自訂排序；「每月多還」即時試算；一句話離線記帳；收支統計、分類預算與固定收支<br><br>**技術**：Flutter · Riverpod · Drift（SQLite）· 整數「分」與基點計算 · RevenueCat · App Store Connect API<br><br>📲 [App Store](https://apps.apple.com/tw/app/id6839629868)　👉 [技術說明](clearpath/README.md) |
 
----
-
-## FamilyBank 家庭虛擬銀行
+### FamilyBank 家庭虛擬銀行
 
 > 做家務、存點數、換獎勵——小孩完成家務賺點數，爸媽一鍵審核，點數再換成全家約好的獎勵。
 
 | | |
 |---|---|
-| ![FamilyBank](familybank/screenshots/01_store_chores.jpg) | **類型**：多家長＋多小孩即時同步的親子家務 App（iOS＋Android，中英雙語）・**App Store 審核中**<br><br>**重點**：小孩不用註冊（匿名登入＋6 位數一次性綁定碼，一位小孩可綁多台裝置）、家務審核中心與一鍵全部核准、兌換先保留點數（退回自動退還與補庫存）、限量獎勵與存錢目標、存錢筒定存生利息、18 個伺服器判定的成就徽章、每週目標自動發獎勵、一人訂閱全家共享<br><br>**技術**：Flutter · Riverpod 3 · Supabase（RLS、SECURITY DEFINER RPC、deferred trigger、Realtime、pg_cron、pg_net、Edge Functions）· APNs／FCM · RevenueCat · App Store Connect API · Playwright<br><br>**測試**：72 項 Flutter 測試、3 組資料庫回滾測試（PGlite 本機＋雲端，皆經突變測試驗證）、雲端端到端冒煙測試、自動示範錄製 App 預覽影片<br><br>👉 [看完整介紹](familybank/README.md) |
+| ![FamilyBank](familybank/screenshots/01_store_chores.jpg) | **類型**：多家長＋多小孩即時同步的親子家務 App（iOS＋Android，中英雙語）・**App Store 審核中**<br><br>**代表功能**：小孩免註冊綁定、家務審核中心、兌換保留點數、存錢筒定存、伺服器判定的成就徽章、一人訂閱全家共享<br><br>**技術**：Flutter · Riverpod 3 · Supabase（RLS、RPC、deferred trigger、Realtime、pg_cron、pg_net、Edge Functions）· PGlite · Playwright<br><br>👉 [技術說明](familybank/README.md) |
 
 ---
 
-## 四個作品的對照
+## 技術能力
 
-| | 暖薪 | LoveBank | ClearPath 輕帳 | FamilyBank |
-|---|---|---|---|---|
-| 資料存放 | 只在使用者手機（後端只接收匿名訂閱事件做營運監控） | Supabase 雲端，兩人即時同步 | 只在使用者手機（Drift／SQLite；後端只接收匿名訂閱事件） | Supabase 雲端，全家多裝置即時同步 |
-| 最大挑戰 | 法規正確性、絕不遺失或覆蓋使用者資料 | 雙人權限與防作弊、點數經濟、時區與即時推播 | 金額精度（整數計算）、還款模擬的邊界情況、記帳與還債不重複計算 | 家長／小孩角色權限、沒有帳號的小孩裝置、伺服器判定徽章 |
-| 內購 | RevenueCat（匿名、免註冊） | RevenueCat（一人訂閱、兩人共享，伺服器驗證） | RevenueCat（匿名、免註冊，只有自動續期訂閱） | RevenueCat（一位家長訂閱、全家共享，小孩看不到付費） |
-| 測試重心 | 計算特性測試、golden test | 資料庫交易回滾測試、權限測試 | 還款引擎不變量、帳本統計、資料庫升級遷移 | PGlite 本機回滾測試＋突變測試、雲端冒煙測試 |
+| 領域 | 使用過的技術 |
+|---|---|
+| 前端 | Flutter／Dart、Riverpod、go_router、CustomPainter 自繪動畫、golden test、integration_test |
+| 後端 | PostgreSQL（RLS、SECURITY DEFINER 函式、觸發器、deferred constraint）、Supabase Realtime、pg_cron、pg_net、Edge Functions（Deno／TypeScript） |
+| 原生 | Swift（WidgetKit、App Group）、Kotlin（FCM 服務） |
+| 金流與推播 | RevenueCat、StoreKit 2、Google Play Billing、APNs（ES256 JWT）、FCM HTTP v1 |
+| 資料與本機儲存 | Drift／SQLite、Keychain／Keystore、AES-GCM、PBKDF2 |
+| 自動化與維運 | GitHub Actions、App Store Connect API、Google Play Developer API、Playwright、Python、Discord Webhook 監控 |
 
 ---
 
