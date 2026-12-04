@@ -320,7 +320,7 @@ footer a { text-decoration: none; color: var(--ink); }
         <div><b>63</b><span>版 migration</span></div>
         <div><b>9</b><span>Edge Functions</span></div>
         <div><b>14</b><span>pg_cron 排程</span></div>
-        <div><b>254</b><span>項自動化測試，全數通過</span></div>
+        <div><b>263</b><span>項自動化測試，全數通過</span></div>
         <div><b>No.1</b><span>App Store 生活風格（上架首日）</span></div>
       </div>
 
@@ -367,7 +367,7 @@ footer a { text-decoration: none; color: var(--ink); }
           <div class="feat"><b>會員權限（VIP 雙人共享）</b><p>任一方訂閱，兩人一起解鎖。訂閱狀態只由伺服器寫入，App 無法偽造。</p></div>
           <div class="feat"><b>金流串接</b><p>App Store 與 Google Play 訂閱經 RevenueCat 統一，伺服器用 Webhook 接收狀態變更。</p></div>
           <div class="feat"><b>即時推播</b><p>iOS 直連 APNs、Android 走 FCM，依收件人時區在 23:00–07:00 改為靜音。</p></div>
-          <div class="feat"><b>伺服器排程</b><p>14 個 pg_cron 工作：每日帳單、定存到期、時光膠囊解鎖、訂閱日報等。</p></div>
+          <div class="feat"><b>伺服器排程</b><p>15 個 pg_cron 工作：每日帳單、定存到期、時光膠囊解鎖、VIP 到期提醒、訂閱日報等。</p></div>
         </div>
 
         <h3>系統架構圖</h3>
@@ -490,7 +490,7 @@ footer a { text-decoration: none; color: var(--ink); }
             <tbody>
               <tr><td class="k">Load Balancer</td><td><span class="st host">平台託管</span></td><td>流量入口由 Supabase 的 API Gateway 處理，不自行架設。</td></tr>
               <tr><td class="k">Redis 快取</td><td><span class="st no">未使用</span></td><td>讀取是「訂閱後由伺服器推送」，不是反覆查詢同一份熱門資料，快取效益低；查詢效能靠索引解決。唯一需要跨執行個體共用的 APNs JWT 存在 PostgreSQL 設定表（見案例二）。</td></tr>
-              <tr><td class="k">Docker</td><td><span class="st no">未使用</span></td><td>後端全部託管，資料庫變更以 migration 檔用 Supabase CLI 推送，環境可由 63 個 migration 依序重建。</td></tr>
+              <tr><td class="k">Docker</td><td><span class="st no">未使用</span></td><td>後端全部託管，資料庫變更以 migration 檔用 Supabase CLI 推送，環境可由 66 個 migration 依序重建。</td></tr>
               <tr><td class="k">Swagger</td><td><span class="st alt">本頁表格</span></td><td>API 是資料庫函式，不是自寫的 REST 路由。主要介面與錯誤碼整理在第 03 章。</td></tr>
               <tr><td class="k">CI/CD</td><td><span class="st no">尚未建立</span></td><td>測試與部署目前在本機執行，部署前固定跑完整測試；導入 GitHub Actions 是下一步。</td></tr>
             </tbody>
@@ -508,7 +508,7 @@ footer a { text-decoration: none; color: var(--ink); }
       </div>
       <div class="chap-b">
         <h3>實體關聯圖（核心帳務表）</h3>
-        <p>全部 64 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</p>
+        <p>全部 65 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</p>
         <figure class="panel">
           <div class="scroll">
             <svg viewBox="0 0 1040 640" role="img" aria-label="核心帳務表的實體關聯圖：auth.users 與 couples 為兩個中心，profiles、accounts、transactions 同時參照兩者；accounts 是使用者與情侶間的關聯表；menu_items、limit_requests 屬於 couples；subscriptions、device_push_tokens 屬於使用者。">
@@ -758,18 +758,18 @@ footer a { text-decoration: none; color: var(--ink); }
         <p>測試分兩層：App 端用 Flutter 測試，伺服器端的 SQL 邏輯用回滾測試。修 bug 時先寫一個會失敗的回歸測試，再修正。</p>
         <figure class="panel">
           <div class="covhead">
-            <div><b>254</b> <span class="ok">項全部通過</span></div>
-            <span><code>flutter test --coverage</code> · 2026-12-03 執行</span>
+            <div><b>263</b> <span class="ok">項全部通過</span></div>
+            <span><code>flutter test --coverage</code> · 2026-12-05 執行</span>
           </div>
-          <div class="cov" role="img" aria-label="Flutter 行覆蓋率：整體 43.5%；core 60.2%、widgets 55.8%、features 43.7%、data 42.3%、services 23.0%">
+          <div class="cov" role="img" aria-label="Flutter 行覆蓋率：整體 43.5%；core 60.2%、widgets 52.5%、features 43.6%、data 43.0%、services 23.9%">
             <div class="cov-row total"><span>整體行覆蓋率</span><div class="meter"><i style="width:43.5%"></i></div><span class="n">43.5%</span></div>
             <div class="cov-row"><span>core</span><div class="meter"><i style="width:60.2%"></i></div><span class="n">60.2%</span></div>
-            <div class="cov-row"><span>widgets</span><div class="meter"><i style="width:55.8%"></i></div><span class="n">55.8%</span></div>
-            <div class="cov-row"><span>features</span><div class="meter"><i style="width:43.7%"></i></div><span class="n">43.7%</span></div>
-            <div class="cov-row"><span>data</span><div class="meter"><i style="width:42.3%"></i></div><span class="n">42.3%</span></div>
-            <div class="cov-row"><span>services</span><div class="meter"><i style="width:23%"></i></div><span class="n">23.0%</span></div>
+            <div class="cov-row"><span>widgets</span><div class="meter"><i style="width:52.5%"></i></div><span class="n">52.5%</span></div>
+            <div class="cov-row"><span>features</span><div class="meter"><i style="width:43.6%"></i></div><span class="n">43.6%</span></div>
+            <div class="cov-row"><span>data</span><div class="meter"><i style="width:43%"></i></div><span class="n">43.0%</span></div>
+            <div class="cov-row"><span>services</span><div class="meter"><i style="width:23.9%"></i></div><span class="n">23.9%</span></div>
           </div>
-          <figcaption>lcov 行覆蓋率（8,830 / 20,296 行），依 <code>lib/</code> 子目錄統計。帳務規則主要寫在資料庫函式裡，由 SQL 回滾測試負責，不計入這個數字。<code>services</code> 偏低是因為內購與推播大量呼叫原生 SDK，主要靠沙盒與實機驗證。</figcaption>
+          <figcaption>lcov 行覆蓋率（8,904 / 20,490 行），依 <code>lib/</code> 子目錄統計。帳務規則主要寫在資料庫函式裡，由 SQL 回滾測試負責，不計入這個數字。<code>services</code> 偏低是因為內購與推播大量呼叫原生 SDK，主要靠沙盒與實機驗證。</figcaption>
         </figure>
         <ul class="list">
           <li><b>單元與畫面測試</b><span>帳務計算、信用分數、日期與時區、錯誤訊息對應、各頁面互動（例如核准後畫面立即更新）。</span></li>
@@ -848,7 +848,7 @@ footer a { text-decoration: none; color: var(--ink); }
 
 <footer class="gutter">
   <div class="wrap">
-    <span>Hazel · 獨立 App 開發者 · 本頁數字取自專案原始碼與 2026-12-03 的測試結果</span>
+    <span>Hazel · 獨立 App 開發者 · 本頁數字取自專案原始碼與 2026-12-05 的測試結果</span>
     <a href="https://zhi410.github.io/app-portfolio/" target="_blank" rel="noopener">← 回到完整作品集</a>
   </div>
 </footer>
