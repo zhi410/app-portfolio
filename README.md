@@ -87,7 +87,7 @@ flowchart LR
 
 | 作品 | 測試 | 部署與維運 |
 |---|---|---|
-| LoveBank | 254 項 Flutter 測試；每個伺服器模組都有 **SQL 回滾測試**（建立假使用者、切換身分、驗證直接改表會被擋，最後拋例外讓一切回滾）；原始碼掃描測試防止重複犯錯 | 「先上 migration、再發 App」；App Store Connect／Google Play API 腳本送審；Discord 即時訂閱通知、每日日報、每 5 分鐘負載告警、使用者回饋管理台 |
+| LoveBank | 255 項 Flutter 測試；每個伺服器模組都有 **SQL 回滾測試**（建立假使用者、切換身分、驗證直接改表會被擋，最後拋例外讓一切回滾）；原始碼掃描測試防止重複犯錯 | 「先上 migration、再發 App」；App Store Connect／Google Play API 腳本送審；Discord 即時訂閱通知、每日日報、每 5 分鐘負載告警、使用者回饋管理台 |
 | 暖薪 | **1,330+ 項**、覆蓋率約 93%；30 組設定 112 筆特性測試、31 張 golden test（Mac／Linux 兩套）；Swift 小工具邏輯與 Edge Function 各自有測試 | GitHub Actions 跑分析、測試、golden，通過才部署網頁版；送審前 TestFlight 實機清單 |
 | ClearPath | 102 項；還款引擎驗證「總還款＝本金＋利息」「餘額逐月不增加」等不變量 | App Store Connect API 腳本建立訂閱、定價、174 區上架與 `--release` 更新模式 |
 | FamilyBank | 72 項 Flutter 測試；3 組資料庫回滾測試在本機 PGlite 與雲端都跑，並以**突變測試**證明測試有效；雲端端到端冒煙測試 | Playwright 自動操作沒有 API 的後台；`integration_test` 自動示範＋錄影產生 App 預覽影片 |
@@ -119,7 +119,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![LoveBank](lovebank/screenshots/69_home_dashboard.jpg) | **類型**：雙人即時同步的情侶互動 App（iOS＋Android，中英雙語）・**已上架 App Store**<br><br>**規模**：7,200+ 位使用者、2,600+ 對情侶；App 約 4.3 萬行 Dart、64 個 migration、9 個 Edge Functions<br><br>**代表功能**：情侶雙卡與審核、愛情小法庭（可上訴二審）、心情日記、每日一問（400 題不重複）、招財寵物與溫馨小家、雙人行事曆、共同記帳（多專案多幣別）、iOS 塗鴉小工具<br><br>**技術**：Flutter · Riverpod · Supabase（RLS、Realtime、pg_cron、pg_net、Edge Functions）· APNs／FCM · RevenueCat · WidgetKit<br><br>👉 [技術說明](lovebank/README.md)　🖼️ [完整功能與截圖](lovebank/FEATURES.md)　📱 [App Store](https://apps.apple.com/tw/app/id6835877857) |
+| ![LoveBank](lovebank/screenshots/69_home_dashboard.jpg) | **類型**：雙人即時同步的情侶互動 App（iOS＋Android，中英雙語）・**已上架 App Store**<br><br>**規模**：7,200+ 位使用者、2,600+ 對情侶；App 約 4.3 萬行 Dart、64 個 migration、9 個 Edge Functions<br><br>**代表功能**：情侶雙卡與審核、愛情小法庭（可上訴二審）、心情日記、每日一問（400 題不重複）、招財寵物與溫馨小家、雙人行事曆、共同記帳（多專案多幣別）、iOS 塗鴉與在一起天數小工具（含鎖定畫面）<br><br>**技術**：Flutter · Riverpod · Supabase（RLS、Realtime、pg_cron、pg_net、Edge Functions）· APNs／FCM · RevenueCat · WidgetKit<br><br>👉 [技術說明](lovebank/README.md)　🖼️ [完整功能與截圖](lovebank/FEATURES.md)　📱 [App Store](https://apps.apple.com/tw/app/id6835877857) |
 
 ### 暖薪 Warmwage
 

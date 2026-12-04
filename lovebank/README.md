@@ -10,7 +10,7 @@
 | 規模 | 7,200+ 位使用者、2,600+ 對已配對情侶；上架兩週內發布 11 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
 | 程式量 | App 110 個 Dart 檔、約 4.3 萬行；64 個資料庫 migration；9 個 Edge Functions |
-| 測試 | 254 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
+| 測試 | 255 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
 | 其他 | [完整功能與 90+ 張畫面截圖](FEATURES.md)・[隱私權政策](https://zhi410.github.io/lovebank-legal/privacy.html)・本頁為作品展示，不含原始碼 |
 
 **目錄**：[一、專案背景與系統架構](#一專案背景與系統架構) ・ [二、資料庫設計](#二資料庫設計) ・ [三、API 設計與安全機制](#三api-設計與安全機制) ・ [四、測試、部署與維運](#四測試部署與維運) ・ [五、開發難點與效能優化](#五開發難點與效能優化)
@@ -102,7 +102,7 @@ sequenceDiagram
 | 樂觀更新 | 審核卡片按下立即從清單隱藏、失敗再放回（`decidingApprovalsProvider`），避免使用者以為沒按到而重複送出 |
 | 繪圖 | 寵物、小家家具、刮刮樂、彩帶全部 `CustomPainter` 自繪，App 內沒有任何圖片或動畫檔 |
 | 雙語 | 每位使用者各自選語言；伺服器產生的文字（判決書、推播）依操作者或收件人語言輸出 |
-| 原生 | SwiftUI WidgetKit（App Group 共享資料、App 沒開時以 token 自行向 Edge Function 取資料）；Android 端 Kotlin 實作與 iOS 相同的推播 MethodChannel |
+| 原生 | SwiftUI WidgetKit 三款小工具（餘額與倒數、塗鴉、在一起天數；含鎖定畫面）：App Group 共享資料、App 沒開時以 token 自行向 Edge Function 取資料、天數由小工具每天自己計算；Android 端 Kotlin 實作與 iOS 相同的推播 MethodChannel |
 
 ---
 
@@ -256,7 +256,7 @@ grant execute on function public.share_diary_entry(uuid) to authenticated;
 | 層 | 做法 |
 |---|---|
 | **資料庫回滾測試** | 每個伺服器模組一份 SQL：在 `do $$ … $$` 內建立假的使用者與情侶、用 `set_config('request.jwt.claims', …)` 切換身分走完整流程，最後一定 `raise exception 'ALL_TESTS_PASSED'` 讓所有變更回滾——**直接在正式資料庫驗證、不留痕跡**。涵蓋權限（另一半讀不到未公開日記）、金流（轉帳、賠償、部分還款）、規則（每日上限、冷卻、上訴期）與舊版相容 |
-| **Flutter 測試（254 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
+| **Flutter 測試（255 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
 | **模擬器截圖檢查** | 預覽 harness 覆寫資料來源，在模擬器批次截圖中英文、免費／VIP 各版本，並掃描執行紀錄確認沒有例外或版面溢位 |
 | **實機** | 內購、推播、Sign in with Apple、桌面小工具以 TestFlight 確認 |
 
@@ -313,6 +313,8 @@ flowchart LR
 | **使用者回報「判決莫名其妙還不能上訴」** | 查案件時間軸：勝訴方宣判後 30 秒就執行，上訴只能在執行前提出。改成一審後 12 小時上訴期（伺服器擋下勝訴方，舊版也生效）、敗訴方可「接受判決」；判決理由用觸發器附加，觸發器名稱排在附帶處罰之前以控制順序 |
 | **推播悄悄失效了 10 天** | 一段組訊息的程式在修改時被誤貼進「判斷收件人」的函式，多種事件回 500。重建後把「部署前 `deno check`、對每個事件實際呼叫一次」寫進流程 |
 | **一次 migration 順序出錯** | 合併「migration＋回滾測試」時測試檔不存在，只剩 migration 被直接套用。立即把 migration 改成可重複執行、補跑回滾測試、正常推送；之後執行前一律先確認檔案內確實含有測試 |
+| **使用者回報「續訂優惠一直跳掉」** | `purchase_logs` 顯示按下後 0.2 秒就記錄 `already_active`：購買前檢查看到「已是 VIP」就不開付款視窗（防重複扣款），但續訂優惠的對象本來就還在 VIP 期間。先寫會失敗的回歸測試，再讓續訂優惠略過這道檢查，當天發版送審 |
+| **小工具的天數不能等 App 打開才更新** | App 只寫交往日期，Swift 每天 00:00 自己算第幾天；同一套規則有 Dart 與 Swift 兩份，Swift 邏輯抽出用 `swiftc` 跑和 Dart 相同的測試案例，版面用 `ImageRenderer` 渲染各尺寸與中英文檢查 |
 | **部分 iPhone 粗體中文個別字字型不同** | 字元正確，是 Flutter 在 iOS 逐字挑後備字型；全域指定中文優先使用蘋方繁中 |
 | **程式繪製的角色要能換裝** | 7 種寵物的頭都是自繪路徑，沒有現成座標；為每種寵物定義頭頂、眼睛、脖子的比例錨點，8 件裝扮依錨點對齊，排成 7 × 8 總覽圖逐一檢查 |
 | **Threads 爆紅帶來 6,000 人** | 兩天內新增 6,000+ 使用者；用 SQL 比較這批人與原本使用者的配對率、一週留存與付費轉換，三項相當，確認不是一次性流量，再以模擬器截圖自動合成宣傳圖接續曝光 |
