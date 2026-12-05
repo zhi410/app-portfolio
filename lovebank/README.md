@@ -12,8 +12,8 @@
 | 上架狀態 | [App Store](https://apps.apple.com/tw/app/id6835877857)（上架首日登上生活風格排行榜第一名）・Google Play 封閉測試中 |
 | 規模 | 7,200+ 位使用者、2,600+ 對已配對情侶；上架兩週內發布 11 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
-| 程式量 | App 111 個 Dart 檔、約 4.4 萬行；67 個資料庫 migration；9 個 Edge Functions |
-| 測試 | 263 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
+| 程式量 | App 111 個 Dart 檔、約 4.4 萬行；69 個資料庫 migration；9 個 Edge Functions |
+| 測試 | 270 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
 | 其他 | [完整功能與 90+ 張畫面截圖](FEATURES.md)・[隱私權政策](https://zhi410.github.io/lovebank-legal/privacy.html)・本頁為作品展示，不含原始碼 |
 
 **目錄**：[一、專案背景與系統架構](#一專案背景與系統架構) ・ [二、資料庫設計](#二資料庫設計) ・ [三、API 設計與安全機制](#三api-設計與安全機制) ・ [四、測試、部署與維運](#四測試部署與維運) ・ [五、開發難點與效能優化](#五開發難點與效能優化)
@@ -46,8 +46,8 @@ flowchart LR
     Auth["Auth<br/>Email／Sign in with Apple"]
     PostgREST["PostgREST<br/>RPC"]
     RT["Realtime<br/>WAL → WebSocket"]
-    PG[("PostgreSQL<br/>65 張表・RLS・33 個觸發器")]
-    Cron["pg_cron<br/>15 個排程"]
+    PG[("PostgreSQL<br/>66 張表・RLS・33 個觸發器")]
+    Cron["pg_cron<br/>16 個排程"]
     Net["pg_net<br/>非同步 HTTP"]
     Edge["Edge Functions × 9<br/>（Deno / TypeScript）"]
     Storage["Storage<br/>照片／塗鴉"]
@@ -200,6 +200,8 @@ erDiagram
 | 狀態不擴張 | 法庭上訴不新增狀態：一審結果存到 `first_*` 欄位、案件退回原本的「等待宣判」，舊版 App 看得懂也不會壞 |
 | 封存而非刪除 | 結束配對只清空兩人的 `couple_id` 並標記 `ended_at`；RLS 自然看不到，30 天內重新配對彼此即可還原，之後由排程連同 Storage 檔案一併清除 |
 | 去重與冪等 | `UNIQUE(couple_id, achievement_key)`＋`on conflict do nothing` 防重複解鎖；推播提醒以去重表確保同一則只發一次；migration 皆可重複執行 |
+| 固定卡兩種做法 | 盲盒的卡就是之後兌現的那張票，固定卡抽中後「補一張相同的」；每日刮刮樂抽中時已把內容複製進當天紀錄，固定卡直接「不下架＋3 天冷卻」。判斷依據是後續流程依賴原始列還是快照 |
+| 對外公開的統計 | 作品集網站以 anon key 呼叫 `public_stats()`：排程每小時把註冊總數寫進單列快取表（RLS 全擋），函式只回總數與更新時間，是唯一開給 anon 的 RPC |
 | 索引與 Realtime | 只有 App 真的訂閱的表才加入 Realtime publication（45 張），沒訂閱的表移出以降低 WAL 解讀成本 |
 
 ---
@@ -210,7 +212,7 @@ erDiagram
 
 | 類型 | 數量 | 用途 |
 |---|---|---|
-| PostgreSQL RPC（`SECURITY DEFINER`） | 167 個開放給已登入使用者 | 所有業務寫入：交易、審核、法庭、記帳、日記、寵物… |
+| PostgreSQL RPC（`SECURITY DEFINER`） | 169 個開放給已登入使用者 | 所有業務寫入：交易、審核、法庭、記帳、日記、寵物… |
 | Realtime 訂閱 | 45 張表 | 讀取；伴侶的變動即時推送 |
 | Edge Functions | 9 個 | 推播（APNs／FCM）、RevenueCat Webhook、訂閱驗證、刪除帳號、塗鴉小工具、排程清理、營運報表、負載告警、意見回饋轉 Discord |
 
@@ -259,7 +261,7 @@ grant execute on function public.share_diary_entry(uuid) to authenticated;
 | 層 | 做法 |
 |---|---|
 | **資料庫回滾測試** | 每個伺服器模組一份 SQL：在 `do $$ … $$` 內建立假的使用者與情侶、用 `set_config('request.jwt.claims', …)` 切換身分走完整流程，最後一定 `raise exception 'ALL_TESTS_PASSED'` 讓所有變更回滾——**直接在正式資料庫驗證、不留痕跡**。涵蓋權限（另一半讀不到未公開日記）、金流（轉帳、賠償、部分還款）、規則（每日上限、冷卻、上訴期）與舊版相容 |
-| **Flutter 測試（263 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
+| **Flutter 測試（270 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
 | **模擬器截圖檢查** | 預覽 harness 覆寫資料來源，在模擬器批次截圖中英文、免費／VIP 各版本，並掃描執行紀錄確認沒有例外或版面溢位 |
 | **實機** | 內購、推播、Sign in with Apple、桌面小工具以 TestFlight 確認 |
 
@@ -284,7 +286,7 @@ flowchart LR
 
 | 項目 | 做法 |
 |---|---|
-| 排程 | 15 個 `pg_cron` 任務：VIP 到期提醒、信用卡結帳、寵物狀態、膠囊解鎖、定存到期、固定支出、節日／每日一問提醒、盲盒補卡、日記定時公開、照片清理、營運日報、負載檢查 |
+| 排程 | 16 個 `pg_cron` 任務：VIP 到期提醒、公開統計（作品集即時註冊人數）、信用卡結帳、寵物狀態、膠囊解鎖、定存到期、固定支出、節日／每日一問提醒、盲盒補卡、日記定時公開、照片清理、營運日報、負載檢查 |
 | 營運日報 | 每天 23:59 統計新訂閱、續訂、取消、退款與預估實收，送 Discord |
 | 負載告警 | 每 5 分鐘檢查連線數、快取命中率、慢查詢，超過門檻告警、恢復時通知（30 分鐘冷卻） |
 | 購買診斷 | 每一步寫入 `purchase_logs`（版本、裝置、商店地區、失敗時附 StoreKit 原生日誌、付費牆來源），用資料定位問題而不是猜 |

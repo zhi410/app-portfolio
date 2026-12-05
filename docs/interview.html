@@ -317,10 +317,10 @@ footer a { text-decoration: none; color: var(--ink); }
         <div><b>64</b><span>資料表</span></div>
         <div><b>255</b><span>資料庫函式（RPC）</span></div>
         <div><b>85</b><span>索引</span></div>
-        <div><b>67</b><span>版 migration</span></div>
+        <div><b>69</b><span>版 migration</span></div>
         <div><b>9</b><span>Edge Functions</span></div>
-        <div><b>15</b><span>pg_cron 排程</span></div>
-        <div><b>263</b><span>項自動化測試，全數通過</span></div>
+        <div><b>16</b><span>pg_cron 排程</span></div>
+        <div><b>270</b><span>項自動化測試，全數通過</span></div>
         <div><b>No.1</b><span>App Store 生活風格（上架首日）</span></div>
       </div>
 
@@ -367,7 +367,7 @@ footer a { text-decoration: none; color: var(--ink); }
           <div class="feat"><b>會員權限（VIP 雙人共享）</b><p>任一方訂閱，兩人一起解鎖。訂閱狀態只由伺服器寫入，App 無法偽造。</p></div>
           <div class="feat"><b>金流串接</b><p>App Store 與 Google Play 訂閱經 RevenueCat 統一，伺服器用 Webhook 接收狀態變更。</p></div>
           <div class="feat"><b>即時推播</b><p>iOS 直連 APNs、Android 走 FCM，依收件人時區在 23:00–07:00 改為靜音。</p></div>
-          <div class="feat"><b>伺服器排程</b><p>15 個 pg_cron 工作：每日帳單、定存到期、時光膠囊解鎖、VIP 到期提醒、訂閱日報等。</p></div>
+          <div class="feat"><b>伺服器排程</b><p>16 個 pg_cron 工作：每日帳單、定存到期、時光膠囊解鎖、VIP 到期提醒、訂閱日報、作品集公開統計等。</p></div>
         </div>
 
         <h3>系統架構圖</h3>
@@ -508,7 +508,7 @@ footer a { text-decoration: none; color: var(--ink); }
       </div>
       <div class="chap-b">
         <h3>實體關聯圖（核心帳務表）</h3>
-        <p>全部 65 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</p>
+        <p>全部 66 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</p>
         <figure class="panel">
           <div class="scroll">
             <svg viewBox="0 0 1040 640" role="img" aria-label="核心帳務表的實體關聯圖：auth.users 與 couples 為兩個中心，profiles、accounts、transactions 同時參照兩者；accounts 是使用者與情侶間的關聯表；menu_items、limit_requests 屬於 couples；subscriptions、device_push_tokens 屬於使用者。">
@@ -758,7 +758,7 @@ footer a { text-decoration: none; color: var(--ink); }
         <p>測試分兩層：App 端用 Flutter 測試，伺服器端的 SQL 邏輯用回滾測試。修 bug 時先寫一個會失敗的回歸測試，再修正。</p>
         <figure class="panel">
           <div class="covhead">
-            <div><b>263</b> <span class="ok">項全部通過</span></div>
+            <div><b>270</b> <span class="ok">項全部通過</span></div>
             <span><code>flutter test --coverage</code> · 2026-12-05 執行</span>
           </div>
           <div class="cov" role="img" aria-label="Flutter 行覆蓋率：整體 43.5%；core 60.2%、widgets 52.5%、features 43.6%、data 43.0%、services 23.9%">
