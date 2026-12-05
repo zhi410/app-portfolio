@@ -1,5 +1,8 @@
 [← 回作品集](../README.md)
 
+<!-- lovebank-synced: 1.2.3 -->
+<!-- 已同步到 LoveBank 的哪一版：由 love_bank/tool/release.py 檢查，更新完本作品集所有 LoveBank 內容後改成新版號 -->
+
 # LoveBank 情侶專屬虛擬網銀｜技術說明
 
 > 雙人即時同步的情侶互動 App。一個人獨立完成產品規劃、Flutter 前端、Supabase 後端、內購、推播、上架與營運。
@@ -9,7 +12,7 @@
 | 上架狀態 | [App Store](https://apps.apple.com/tw/app/id6835877857)（上架首日登上生活風格排行榜第一名）・Google Play 封閉測試中 |
 | 規模 | 7,200+ 位使用者、2,600+ 對已配對情侶；上架兩週內發布 11 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
-| 程式量 | App 110 個 Dart 檔、約 4.3 萬行；67 個資料庫 migration；9 個 Edge Functions |
+| 程式量 | App 111 個 Dart 檔、約 4.4 萬行；67 個資料庫 migration；9 個 Edge Functions |
 | 測試 | 263 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
 | 其他 | [完整功能與 90+ 張畫面截圖](FEATURES.md)・[隱私權政策](https://zhi410.github.io/lovebank-legal/privacy.html)・本頁為作品展示，不含原始碼 |
 
@@ -207,7 +210,7 @@ erDiagram
 
 | 類型 | 數量 | 用途 |
 |---|---|---|
-| PostgreSQL RPC（`SECURITY DEFINER`） | 165 個開放給已登入使用者 | 所有業務寫入：交易、審核、法庭、記帳、日記、寵物… |
+| PostgreSQL RPC（`SECURITY DEFINER`） | 167 個開放給已登入使用者 | 所有業務寫入：交易、審核、法庭、記帳、日記、寵物… |
 | Realtime 訂閱 | 45 張表 | 讀取；伴侶的變動即時推送 |
 | Edge Functions | 9 個 | 推播（APNs／FCM）、RevenueCat Webhook、訂閱驗證、刪除帳號、塗鴉小工具、排程清理、營運報表、負載告警、意見回饋轉 Discord |
 
