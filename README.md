@@ -13,7 +13,7 @@
 | 作品 | 一句話 | 狀態與規模 | 架構類型 | 最能看出什麼 |
 |---|---|---|---|---|
 | **[LoveBank](lovebank/README.md)** 情侶虛擬網銀 | 做家務賺點數、伴侶核卡兌換願望的雙人即時 App | App Store 上架（首日生活風格第 1 名）・**7,200+ 使用者、2,600+ 對情侶**・兩週 11 個版本 | 雲端即時同步（Supabase） | 後端權限設計、多人即時、爆量後的效能調校、線上營運 |
-| **[暖薪 Warmwage](warmwage/README.md)** | 依《勞動基準法》試算實領薪資、加班費與請假扣款 | App Store 上架・iOS／Android／網頁 | 本機優先、端對端加密 | 複雜規則建模、資料絕不遺失、1,330+ 項測試 |
+| **[暖薪 Warmwage](warmwage/README.md)** | 依《勞動基準法》試算實領薪資、加班費與請假扣款 | App Store 上架・iOS／網頁 | 本機優先、端對端加密 | 複雜規則建模、資料絕不遺失、1,330+ 項測試 |
 | **[ClearPath 輕帳](clearpath/README.md)** | 債務還款試算＋記帳，算出無債日期 | App Store 上架（iPhone／iPad） | 本機 SQLite（Drift） | 金額精度、純函式引擎與不變量測試、schema 遷移 |
 | **[FamilyBank](familybank/README.md)** 家庭虛擬銀行 | 小孩做家務賺點數、家長一鍵審核 | App Store 審核中 | 雲端即時同步（多角色） | 角色權限、匿名登入綁定、資料庫突變測試 |
 
@@ -52,7 +52,7 @@ flowchart LR
 | 作品 | 要解決的問題 | 架構重點 |
 |---|---|---|
 | LoveBank | 情侶間的家務分工與約定口說無憑，想要「兩人共用、即時同步」的記帳與獎勵 | 讀走 Realtime、寫一律走伺服器 RPC；推播由資料表觸發器發出；15 個排程處理每日結算、提醒與清理 |
-| 暖薪 | 勞工看不懂薪資單、不確定加班費與請假扣款有沒有算對 | 純 Dart 計算核心與畫面分離；法規數字依年度集中成設定檔；一套程式碼出 iOS、Android、網頁 |
+| 暖薪 | 勞工看不懂薪資單、不確定加班費與請假扣款有沒有算對 | 純 Dart 計算核心與畫面分離；法規數字依年度集中成設定檔；一套程式碼出 iOS 與網頁版 |
 | ClearPath | 多筆債務不知道哪天還得完、記帳和還債容易重複計算 | 業務邏輯全在 `lib/domain/` 純函式；Drift（SQLite）本機資料庫；go_router 分頁各自保留狀態 |
 | FamilyBank | 「做完家務就有獎勵」的家庭約定算不清楚 | 從 LoveBank 轉型：沿用登入、內購、推播、監控等基礎設施，資料模型改為「多家長、多小孩、有角色」並全部重寫 |
 
@@ -127,7 +127,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![暖薪](warmwage/screenshots/01_dashboard.jpg) | **類型**：薪資試算工具（iOS／Android／網頁）・**已上架 App Store**<br><br>**代表功能**：月薪、時薪、按件計酬與公務人員四種計薪制度；跨日班引擎；勞健保、二代健保、所得稅依官方費率；鎖定畫面即時薪資小工具<br><br>**技術**：Flutter · 純 Dart 計算核心 · WidgetKit · AES-256-GCM 加密備份 · RevenueCat · Supabase 營運監控 · GitHub Actions<br><br>📲 [App Store](https://apps.apple.com/tw/app/id6833072790)　👉 [技術說明](warmwage/README.md)　🖼️ [完整功能與截圖](warmwage/FEATURES.md) |
+| ![暖薪](warmwage/screenshots/01_dashboard.jpg) | **類型**：薪資試算工具（iOS／網頁）・**已上架 App Store**<br><br>**代表功能**：月薪、時薪、按件計酬與公務人員四種計薪制度；跨日班引擎；勞健保、二代健保、所得稅依官方費率；鎖定畫面即時薪資小工具<br><br>**技術**：Flutter · 純 Dart 計算核心 · WidgetKit · AES-256-GCM 加密備份 · RevenueCat · Supabase 營運監控 · GitHub Actions<br><br>📲 [App Store](https://apps.apple.com/tw/app/id6833072790)　👉 [技術說明](warmwage/README.md)　🖼️ [完整功能與截圖](warmwage/FEATURES.md) |
 
 ### ClearPath 輕帳
 

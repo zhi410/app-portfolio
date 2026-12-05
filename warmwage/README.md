@@ -28,7 +28,7 @@
 
 - 不用註冊帳號、沒有伺服器、沒有廣告與追蹤
 - 所有資料只加密存在使用者自己的手機
-- 支援 iPhone、Android 與網頁版
+- 支援 iPhone 與網頁版
 
 ### 1.2 系統架構
 
@@ -36,10 +36,10 @@
 
 ```mermaid
 flowchart LR
-  subgraph Device["使用者裝置（iOS／Android／Web）"]
+  subgraph Device["使用者裝置（iOS／Web）"]
     UI["Flutter 畫面<br/>4 個分頁＋主題引擎"] --> CORE["純 Dart 計算核心<br/>勞基法／公保／所得稅"]
     CORE --> RULES["年度法規設定檔<br/>費率、級距、國定假日<br/>（最低工資與假日可線上更新）"]
-    UI --> STORE["加密存檔層<br/>Keychain／Keystore／WebCrypto"]
+    UI --> STORE["加密存檔層<br/>Keychain／WebCrypto"]
     UI --> IAP["商店介面（自訂型別）"]
     APPG["App Group"] --> WIDGET["WidgetKit 小工具<br/>Swift 計算邏輯"]
     UI --> APPG
@@ -52,7 +52,7 @@ flowchart LR
 ### 1.3 前端與計算核心
 
 #### Flutter 跨平台
-- 一套 Flutter（Dart）程式碼同時產出 iOS、Android 與網頁版
+- 一套 Flutter（Dart）程式碼同時產出 iOS 與網頁版
 - 四個主分頁＋懸浮毛玻璃導覽列；Material 3 主題系統擴充成 14 款漸層配色，每款都通過深淺色的 WCAG 對比檢查
 - 動畫只在需要時播放：畫面靜止時不排程任何畫格，以節省電量
 
@@ -86,7 +86,7 @@ flowchart LR
 | 後端（僅營運） | 訂閱事件存進開啟 RLS、沒有任何 policy 的資料表，只有後端讀得到；事件 ID 去重 |
 
 ### 2.1 資料加密
-- iPhone：系統 Keychain（AES-256）；Android：Keystore 保護的金鑰＋AES-GCM；網頁版：瀏覽器 WebCrypto
+- iPhone：系統 Keychain（AES-256）；網頁版：瀏覽器 WebCrypto
 - 每個月份、每份工作分開加密儲存
 - 加密備份檔：使用者自訂密碼，PBKDF2-HMAC-SHA256（31 萬次）導出金鑰＋AES-256-GCM；金鑰導出在背景執行緒進行，畫面不卡頓
 - 正式版程式碼混淆、關閉除錯 log；依 OWASP MASVS 做過自我資安審視
@@ -192,7 +192,7 @@ flowchart LR
 | **使用者指定的配色，在淺色模式下對比不足** | 招財貓的翠玉綠、柔粉櫻在淺色卡片的明細面板上只有 2.4～2.8 的對比度。不改使用者指定的顏色，而是把明細面板改成漆盒般的深色底，對比提高到 3.3 以上；並寫測試逐一檢查 16 款主題 × 淺深色的卡片文字對比 |
 | **把內購換成 RevenueCat，但已付費的舊會員不能被誤鎖** | 先打 git tag 並推上遠端作為還原點；商店介面改成與供應商無關的型別，只換一層；舊會員在同步成功前絕不取消；所有查詢都有逾時，失敗一律沿用本機狀態 |
 | **有些 bug 只在正式版出現** | 建構子的 `assert` 在正式版會被拿掉，損壞的備份可能讓「請假 0 小時」混進計算。改在 `fromJson` 加上正式版也會執行的檢查：不合理的那一筆略過並記錄，其他資料照常讀取 |
-| **使用者覺得設定頁太長、太複雜** | 把「薪資津貼設定」改成一頁選單、每項點進去才是完整設定。為了不重寫十幾張設定卡片，做了一個 `InheritedWidget`：同一張卡片在選單裡畫成「一列＋目前摘要」，在分頁裡直接展開；Android 返回鍵回到選單。約 30 個既有畫面測試改用共用的導覽輔助函式「找到設定所在的分頁再操作」 |
+| **使用者覺得設定頁太長、太複雜** | 把「薪資津貼設定」改成一頁選單、每項點進去才是完整設定。為了不重寫十幾張設定卡片，做了一個 `InheritedWidget`：同一張卡片在選單裡畫成「一列＋目前摘要」，在分頁裡直接展開；返回時回到選單。約 30 個既有畫面測試改用共用的導覽輔助函式「找到設定所在的分頁再操作」 |
 | **公司的加班倍率比勞基法好，但不能讓使用者把自己算少** | 每一段倍率都可自訂，計算時一律取「自訂與法定較高者」，假日 8 小時內的加發一日工資維持法定；存檔讀到不合理的數字（非數字、負數、超過 10 倍）改用法定，這是寫測試時才抓到的當機問題 |
 | **計薪週期改成 26 日起算，會動到幾乎所有計算** | 所有「同一個日曆月」的判斷改成同一個 `inPayPeriod()`；起始日為 1 時與原本完全相同、存檔也不寫入新欄位，既有的特性測試基準逐欄不變。勞健保、獎金、破月刻意維持原本規則，並寫進設定頁的說明 |
 | **小工具在模擬器正常，正式版卻會讀不到 App 的資料** | 打包腳本先封存「未簽章」版本、匯出時才簽正式憑證，未簽章的封存檔沒有權限資訊，App Group 就消失了。改成封存後先用臨時簽章寫入權限，再由 Xcode 換成正式簽章；打包腳本會檢查 App 與小工具都有 App Group 才算完成 |
@@ -207,9 +207,9 @@ flowchart LR
 - **驗證**：修正前 3 項測試失敗、修正後全部通過；模擬器快速甩動 3 輪；golden 逐像素不變。
 
 #### 2. iPhone 數字鍵盤輸入完收不起來
-- **根本原因**：iPhone 的數字鍵盤沒有「完成」鍵，Flutter 的輸入框在手機上點外面也不會失去焦點；Android 與網頁沒有這個問題。
+- **根本原因**：iPhone 的數字鍵盤沒有「完成」鍵，Flutter 的輸入框在手機上點外面也不會失去焦點；網頁版沒有這個問題。
 - **修法**：在 `MaterialApp.builder` 加一層，iOS 鍵盤打開時在正上方顯示「完成」，並把這一列的高度加進 `viewInsets`，畫面會自動往上讓，不擋住輸入中的欄位；點空白處也能收起。全 App（含底部面板）一次生效。
-- **測試**：以 `FakeViewPadding` 模擬鍵盤、`TargetPlatformVariant` 切換平台，驗證 iOS 顯示、Android 不顯示。
+- **測試**：以 `FakeViewPadding` 模擬鍵盤、`TargetPlatformVariant` 切換平台，驗證 iOS 顯示、其他平台不顯示。
 
 #### 3. golden 圖在 Mac 通過、在 GitHub 的 Linux 失敗
 - **調查**：下載 CI 上傳的差異圖，差異最多 0.11%，集中在斜向光澤紋路與裝飾小點的邊緣；兩邊 31 張的尺寸完全相同，代表排版一致。
@@ -258,7 +258,7 @@ flowchart LR
 
 ## 使用技術
 
-Flutter · Dart · Material 3 · WidgetKit · SwiftUI · StoreKit 2 · RevenueCat · Google Play Billing · iOS Keychain · Android Keystore · WebCrypto · AES-GCM · PBKDF2 · PDF 產生 · 本機通知 · Supabase（Edge Functions、pg_cron、Vault）· Deno · Discord Webhook · GitHub Actions · GitHub Pages
+Flutter · Dart · Material 3 · WidgetKit · SwiftUI · StoreKit 2 · RevenueCat · iOS Keychain · WebCrypto · AES-GCM · PBKDF2 · PDF 產生 · 本機通知 · Supabase（Edge Functions、pg_cron、Vault）· Deno · Discord Webhook · GitHub Actions · GitHub Pages
 
 ---
 
