@@ -531,8 +531,7 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
 .scenes{display:grid;gap:clamp(72px,10vw,140px);margin-top:clamp(96px,12vw,160px)}
 .scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
 .scene:nth-child(even) .media{order:2}
-.media{position:relative;display:grid;place-items:center;padding:clamp(36px,5vw,64px) 0;border-radius:40px;background:radial-gradient(60% 55% at 50% 50%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(160deg,#ebe4d8,#f6f2ec)}
-.lb .media{background:radial-gradient(60% 55% at 50% 50%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(160deg,#efdfe2,#f7f1ef)}
+.media{position:relative;display:grid;place-items:center;padding:clamp(12px,2vw,24px) 0}
 .media .dev{width:clamp(200px,22vw,290px)}
 .copy .label{margin-bottom:16px}
 .copy h4{font-family:var(--serif);font-weight:500;font-size:clamp(32px,4vw,52px);line-height:1.12;letter-spacing:-.01em;margin:0;color:var(--ink)}
@@ -584,7 +583,6 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
 
 /* ===== ClearPath 輕帳 ===== */
 .case.cp,.app.cpk{--acc:#2e6f5e;--edge:rgba(46,111,94,.38)}
-.cp .media{background:radial-gradient(60% 55% at 50% 50%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(160deg,#dfe8e3,#f4f2ec)}
 .cp .showcase::before{background:radial-gradient(closest-side,rgba(46,111,94,.28),transparent)}
 .app.cpk .badge{background:rgba(46,111,94,.1);border-color:rgba(46,111,94,.3);color:#24594b}
 .app.wide{grid-column:1/-1;min-height:460px}
@@ -594,7 +592,6 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
 @media(max-width:700px){.app.wide{min-height:0}.app.wide .ab{width:100%}.app.wide .shot{width:62%;right:auto;top:auto}}
 /* ===== FamilyBank 家庭虛擬銀行 ===== */
 .case.fb,.app.fbk{--acc:#b8621b;--edge:rgba(184,98,27,.38)}
-.fb .media{background:radial-gradient(60% 55% at 50% 50%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(160deg,#f3e2cf,#f6f1ea)}
 .fb .showcase::before{background:radial-gradient(closest-side,rgba(184,98,27,.28),transparent)}
 .app.fbk .badge{background:rgba(184,98,27,.1);border-color:rgba(184,98,27,.3);color:#8a4610}
 </style>
