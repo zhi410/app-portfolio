@@ -64,7 +64,7 @@ flowchart LR
 |---|---|---|
 | LoveBank | Supabase PostgreSQL：65 張表、67 個 migration | 每張表都以 `couple_id` 劃分並開 RLS；餘額只存在 `accounts`，所有異動留在 `transactions` 可追溯；新欄位一律有預設值、不改舊欄位語意，讓舊版 App 持續可用；只有 App 真的訂閱的表才放進 Realtime publication（[ER 圖](lovebank/README.md#二資料庫設計)） |
 | FamilyBank | Supabase PostgreSQL | `families` → `family_members`（parent／child）→ `member_logins`（一位小孩可綁多台裝置）；兌換先扣點保留，退回連同限量庫存一起退還；徽章與每週目標用 deferred constraint trigger 在提交前判斷 |
-| ClearPath | Drift（SQLite） | **金額一律存整數「分」、利率存基點**，運算全程不經過 `double`；schema 逐版遷移，用第 1 版真實建表 SQL 測試升級 |
+| ClearPath | Drift（SQLite） | **金額一律存整數「分」、利率存基點**，運算全程不經過 `double`；schema 逐版遷移（目前第 3 版），每版都用前一版真實建表 SQL 測試升級 |
 | 暖薪 | 每月、每份工作分開加密存檔（Keychain／Keystore／WebCrypto） | 存檔有格式版本號、逐版升級；遇到比 App 新的格式就停止寫入；損毀資料不覆蓋、寫入中斷可復原 |
 
 ---
@@ -89,7 +89,7 @@ flowchart LR
 |---|---|---|
 | LoveBank | 276 項 Flutter 測試；每個伺服器模組都有 **SQL 回滾測試**（建立假使用者、切換身分、驗證直接改表會被擋，最後拋例外讓一切回滾）；原始碼掃描測試防止重複犯錯 | 「先上 migration、再發 App」；App Store Connect／Google Play API 腳本送審；Discord 即時訂閱通知、每日日報、每 5 分鐘負載告警、使用者回饋管理台 |
 | 暖薪 | **1,330+ 項**、覆蓋率約 93%；30 組設定 112 筆特性測試、31 張 golden test（Mac／Linux 兩套）；Swift 小工具邏輯與 Edge Function 各自有測試 | GitHub Actions 跑分析、測試、golden，通過才部署網頁版；送審前 TestFlight 實機清單 |
-| ClearPath | 130 項；還款引擎驗證「總還款＝本金＋利息」「餘額逐月不增加」等不變量 | App Store Connect API 腳本建立訂閱、定價、174 區上架與 `--release` 更新模式 |
+| ClearPath | 158 項；還款引擎驗證「總還款＝本金＋利息」「餘額逐月不增加」等不變量 | App Store Connect API 腳本建立訂閱、定價、174 區上架與 `--release` 更新模式 |
 | FamilyBank | 72 項 Flutter 測試；3 組資料庫回滾測試在本機 PGlite 與雲端都跑，並以**突變測試**證明測試有效；雲端端到端冒煙測試 | Playwright 自動操作沒有 API 的後台；`integration_test` 自動示範＋錄影產生 App 預覽影片 |
 
 ---
@@ -135,7 +135,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![ClearPath 輕帳](clearpath/screenshots/01_payoff_date.jpg) | **類型**：債務與還款管理工具（iPhone／iPad）・**已上架 App Store**<br><br>**代表功能**：雪崩法、雪球法與自訂排序；「每月多還」即時試算；每日預算（收入扣掉還債與必要開銷，算出今天還可以花多少）；一句話離線記帳；收支統計、分類預算與固定收支<br><br>**技術**：Flutter · Riverpod · Drift（SQLite）· 整數「分」與基點計算 · RevenueCat · App Store Connect API<br><br>📲 [App Store](https://apps.apple.com/tw/app/id6839629868)　👉 [技術說明](clearpath/README.md)　🖼️ [完整功能與截圖](clearpath/FEATURES.md) |
+| ![ClearPath 輕帳](clearpath/screenshots/01_payoff_date.jpg) | **類型**：債務與還款管理工具（iPhone／iPad）・**已上架 App Store**<br><br>**代表功能**：雪崩法、雪球法與自訂排序；「每月多還」即時試算；每日預算（收入扣掉還債與必要開銷，算出今天還可以花多少）；貸款與分期期數（補登已繳期數，看清還了幾期、剩幾期）；一句話離線記帳；收支統計、分類預算與固定收支<br><br>**技術**：Flutter · Riverpod · Drift（SQLite）· 整數「分」與基點計算 · RevenueCat · App Store Connect API<br><br>📲 [App Store](https://apps.apple.com/tw/app/id6839629868)　👉 [技術說明](clearpath/README.md)　🖼️ [完整功能與截圖](clearpath/FEATURES.md) |
 
 ### FamilyBank 家庭虛擬銀行
 
