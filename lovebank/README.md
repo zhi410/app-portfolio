@@ -1,6 +1,6 @@
 [← 回作品集](../README.md)
 
-<!-- lovebank-synced: 1.2.3 -->
+<!-- lovebank-synced: 1.2.4 -->
 <!-- 已同步到 LoveBank 的哪一版：由 love_bank/tool/release.py 檢查，更新完本作品集所有 LoveBank 內容後改成新版號 -->
 
 # LoveBank 情侶專屬虛擬網銀｜技術說明
@@ -12,8 +12,8 @@
 | 上架狀態 | [App Store](https://apps.apple.com/tw/app/id6835877857)（上架首日登上生活風格排行榜第一名）・Google Play 封閉測試中 |
 | 規模 | 7,200+ 位使用者、2,600+ 對已配對情侶；上架兩週內發布 11 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
-| 程式量 | App 111 個 Dart 檔、約 4.4 萬行；70 個資料庫 migration；9 個 Edge Functions |
-| 測試 | 271 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
+| 程式量 | App 112 個 Dart 檔、約 4.5 萬行；70 個資料庫 migration；9 個 Edge Functions |
+| 測試 | 276 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
 | 其他 | [完整功能與 90+ 張畫面截圖](FEATURES.md)・[隱私權政策](https://zhi410.github.io/lovebank-legal/privacy.html)・本頁為作品展示，不含原始碼 |
 
 **目錄**：[一、專案背景與系統架構](#一專案背景與系統架構) ・ [二、資料庫設計](#二資料庫設計) ・ [三、API 設計與安全機制](#三api-設計與安全機制) ・ [四、測試、部署與維運](#四測試部署與維運) ・ [五、開發難點與效能優化](#五開發難點與效能優化)
@@ -202,6 +202,7 @@ erDiagram
 | 去重與冪等 | `UNIQUE(couple_id, achievement_key)`＋`on conflict do nothing` 防重複解鎖；推播提醒以去重表確保同一則只發一次；migration 皆可重複執行 |
 | 固定卡兩種做法 | 盲盒的卡就是之後兌現的那張票，固定卡抽中後「補一張相同的」；每日刮刮樂抽中時已把內容複製進當天紀錄，固定卡直接「不下架＋3 天冷卻」。判斷依據是後續流程依賴原始列還是快照 |
 | 成就擴充靠數據決定 | 擴充前先查正式資料：中位數只解 2 個、沒有人解完，因此選擇擴充目錄＋延伸成系列（20 → 44 個），而不是「解完才開新一季」；只算需要另一半參與或有每日上限的行為（票券要對方確認、塗鴉以不同日子計）；測試直接讀 migration 檔，確保 App 與伺服器目錄一致 |
+| 不改伺服器的回饋修正 | 「扣分後看不到罰單」與「票券夾太多重複券」資料其實都在：罰單扣分交易沒存罰單 id，但扣分和 `resolved_at` 在同一個交易寫入，App 以「同一人、同分數、時間最接近」對回罰單；票券在資料庫仍逐張存放，畫面以來源＋標題＋說明＋留言分組成一疊，使用時最快到期優先。伺服器與舊版 App 完全不受影響 |
 | 對外公開的統計 | 作品集網站以 anon key 呼叫 `public_stats()`：排程每小時把註冊總數寫進單列快取表（RLS 全擋），函式只回總數與更新時間，是唯一開給 anon 的 RPC |
 | 索引與 Realtime | 只有 App 真的訂閱的表才加入 Realtime publication（45 張），沒訂閱的表移出以降低 WAL 解讀成本 |
 
@@ -262,7 +263,7 @@ grant execute on function public.share_diary_entry(uuid) to authenticated;
 | 層 | 做法 |
 |---|---|
 | **資料庫回滾測試** | 每個伺服器模組一份 SQL：在 `do $$ … $$` 內建立假的使用者與情侶、用 `set_config('request.jwt.claims', …)` 切換身分走完整流程，最後一定 `raise exception 'ALL_TESTS_PASSED'` 讓所有變更回滾——**直接在正式資料庫驗證、不留痕跡**。涵蓋權限（另一半讀不到未公開日記）、金流（轉帳、賠償、部分還款）、規則（每日上限、冷卻、上訴期）與舊版相容 |
-| **Flutter 測試（271 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
+| **Flutter 測試（276 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
 | **模擬器截圖檢查** | 預覽 harness 覆寫資料來源，在模擬器批次截圖中英文、免費／VIP 各版本，並掃描執行紀錄確認沒有例外或版面溢位 |
 | **實機** | 內購、推播、Sign in with Apple、桌面小工具以 TestFlight 確認 |
 
