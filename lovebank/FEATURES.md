@@ -162,9 +162,9 @@
 |---|---|---|
 | ![補回答](screenshots/88_question_catchup.jpg) | ![盲盒補卡](screenshots/89_gacha_refill.jpg) | ![照片佐證](screenshots/90_receipt_photo_proof.jpg) |
 
-| 情緒保單理賠詳情 | | |
+| 情緒保單理賠詳情 | 🗳️ 開發者小站（一人一票） | |
 |---|---|---|
-| ![保單詳情](screenshots/91_insurance_claim_detail.jpg) | | |
+| ![保單詳情](screenshots/91_insurance_claim_detail.jpg) | ![開發者小站](screenshots/93_dev_hub.jpg) | |
 
 7 種寵物 × 8 件裝扮（全部 CustomPainter 繪製，依每種寵物的頭部錨點對齊）：
 

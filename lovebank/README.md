@@ -115,7 +115,7 @@ sequenceDiagram
 
 - **以「金庫（couple）」為租戶**：幾乎每張表都有 `couple_id`，RLS 一律以 `couple_id = my_couple_id()` 隔離，兩人共用、其他人完全看不到。
 - **表只讀、寫入走函式**：資料表只對 `authenticated` 開放 `select`；所有寫入都是 `SECURITY DEFINER` 的 RPC，在函式內驗證身分與規則。
-- **用 migration 管理所有變更**：67 個依時間戳命名的 SQL，從不修改已推送的 migration；每次改版先上資料庫、再發 App。
+- **用 migration 管理所有變更**：71 個依時間戳命名的 SQL，從不修改已推送的 migration；每次改版先上資料庫、再發 App。
 - **為舊版相容而設計**：新欄位一律有預設值、不改舊欄位語意；需要新行為時新增欄位（例如節日倒數另加 `days_to_day`，原本的 `days_left` 語意不變）。
 
 ### 2.2 核心資料模型（節錄）
@@ -275,14 +275,18 @@ flowchart LR
   M["寫 migration＋回滾測試"] --> T["正式資料庫跑回滾測試<br/>ALL_TESTS_PASSED"]
   T --> P["supabase db push"]
   P --> F["deno check → 部署 Edge Function<br/>→ 實際呼叫新事件確認回 200"]
-  F --> A["flutter analyze／test"]
-  A --> B["升版號＋更新日誌<br/>（測試檢查每個版號都有公告）"]
-  B --> I["build ipa／appbundle"]
-  I --> U["App Store Connect API 上傳＋送審<br/>Google Play API 上傳測試軌道"]
+  F --> R["寫更新公告、架構手冊、作品集"]
+  R --> C["release.py 事前檢查<br/>工作區乾淨・migration 已上線<br/>審核中擋 iOS・版號不重複"]
+  C --> V["算 build 號（商店已上傳最大值＋1）<br/>產生 iOS 新功能／Play 版本資訊"]
+  V --> A["flutter analyze／test<br/>統計數字同步到手冊與作品集"]
+  A --> I["build ipa／appbundle<br/>→ Fastlane 上傳送審／封閉測試"]
+  I --> G["commit＋tag vX.Y.Z+N＋push<br/>作品集 commit → GitHub Pages"]
 ```
 
+- **一鍵發版**：`tool/release.py` 把上圖從「事前檢查」到「push」串成一個指令，任何一步失敗就停下；重跑不會重複升版號，iOS 已上傳、Android 失敗時可只重跑 Android。手冊版本表或作品集同步標記沒寫到這一版也會停下，避免文件落後。之後抽成所有 Flutter 專案共用的版本，專案差異寫在 `release.json`。
+
 - **先上資料庫、再發 App**：伺服器向下相容，新舊 App 同時在線不出錯。
-- **送審自動化**：Python 腳本操作 App Store Connect API——建立版本、掛 build、填中英文「新功能」、送審；審核中要換 build 時自動撤回、換上、重新送出。商店描述、促銷優惠、留客優惠（175 個地區價格）也都用 API 建立。
+- **送審自動化**：Fastlane＋App Store Connect API——建立版本、掛 build、填中英文「新功能」、送審；審核中要換 build 時撤回、換上、重新送出。商店描述、促銷優惠、留客優惠（175 個地區價格）也都用 API 建立。
 - **應用內更新**：版本更新提示以 iTunes Lookup 的「已上架版本」為準（審核中的 build 不會誤跳），可設最低版本強制更新；更新公告列出使用者錯過的每一個版本。
 
 ### 4.3 維運與監控
