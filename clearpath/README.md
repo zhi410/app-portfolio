@@ -8,7 +8,7 @@
 
 | 項目 | 狀態／連結 |
 |---|---|
-| App Store | [https://apps.apple.com/tw/app/id6839629868](https://apps.apple.com/tw/app/id6839629868)（iPhone、iPad）；1.3.0 貸款期數更新審核中（含 1.2.0 每日預算） |
+| App Store | [https://apps.apple.com/tw/app/id6839629868](https://apps.apple.com/tw/app/id6839629868)（iPhone、iPad）；目前版本 1.3.0（貸款與分期期數、每日預算） |
 | 隱私權政策與使用條款 | https://zhi410.github.io/clearpath-legal/ |
 
 **完整功能與截圖**：[FEATURES.md](FEATURES.md)
