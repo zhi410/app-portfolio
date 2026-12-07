@@ -51,7 +51,7 @@ flowchart LR
 
 | 作品 | 要解決的問題 | 架構重點 |
 |---|---|---|
-| LoveBank | 情侶間的家務分工與約定口說無憑，想要「兩人共用、即時同步」的記帳與獎勵 | 讀走 Realtime、寫一律走伺服器 RPC；推播由資料表觸發器發出；16 個排程處理每日結算、提醒與清理 |
+| LoveBank | 情侶間的家務分工與約定口說無憑，想要「兩人共用、即時同步」的記帳與獎勵 | 讀走 Realtime、寫一律走伺服器 RPC；推播由資料表觸發器發出；17 個排程處理每日結算、提醒與清理 |
 | 暖薪 | 勞工看不懂薪資單、不確定加班費與請假扣款有沒有算對 | 純 Dart 計算核心與畫面分離；法規數字依年度集中成設定檔；一套程式碼出 iOS 與網頁版 |
 | ClearPath | 多筆債務不知道哪天還得完、記帳和還債容易重複計算 | 業務邏輯全在 `lib/domain/` 純函式；Drift（SQLite）本機資料庫；go_router 分頁各自保留狀態 |
 | FamilyBank | 「做完家務就有獎勵」的家庭約定算不清楚 | 從 LoveBank 轉型：沿用登入、內購、推播、監控等基礎設施，資料模型改為「多家長、多小孩、有角色」並全部重寫 |
@@ -62,7 +62,7 @@ flowchart LR
 
 | 作品 | 儲存方式 | 設計重點 |
 |---|---|---|
-| LoveBank | Supabase PostgreSQL：68 張表、72 個 migration | 每張表都以 `couple_id` 劃分並開 RLS；餘額只存在 `accounts`，所有異動留在 `transactions` 可追溯；新欄位一律有預設值、不改舊欄位語意，讓舊版 App 持續可用；只有 App 真的訂閱的表才放進 Realtime publication（[ER 圖](lovebank/README.md#二資料庫設計)） |
+| LoveBank | Supabase PostgreSQL：69 張表、74 個 migration | 每張表都以 `couple_id` 劃分並開 RLS；餘額只存在 `accounts`，所有異動留在 `transactions` 可追溯；新欄位一律有預設值、不改舊欄位語意，讓舊版 App 持續可用；只有 App 真的訂閱的表才放進 Realtime publication（[ER 圖](lovebank/README.md#二資料庫設計)） |
 | FamilyBank | Supabase PostgreSQL | `families` → `family_members`（parent／child）→ `member_logins`（一位小孩可綁多台裝置）；兌換先扣點保留，退回連同限量庫存一起退還；徽章與每週目標用 deferred constraint trigger 在提交前判斷 |
 | ClearPath | Drift（SQLite） | **金額一律存整數「分」、利率存基點**，運算全程不經過 `double`；schema 逐版遷移（目前第 3 版），每版都用前一版真實建表 SQL 測試升級 |
 | 暖薪 | 每月、每份工作分開加密存檔（Keychain／Keystore／WebCrypto） | 存檔有格式版本號、逐版升級；遇到比 App 新的格式就停止寫入；損毀資料不覆蓋、寫入中斷可復原 |
@@ -87,7 +87,7 @@ flowchart LR
 
 | 作品 | 測試 | 部署與維運 |
 |---|---|---|
-| LoveBank | 309 項 Flutter 測試；每個伺服器模組都有 **SQL 回滾測試**（建立假使用者、切換身分、驗證直接改表會被擋，最後拋例外讓一切回滾）；原始碼掃描測試防止重複犯錯 | 「先上 migration、再發 App」；App Store Connect／Google Play API 腳本送審；Discord 即時訂閱通知、每日日報、每 5 分鐘負載告警、使用者回饋管理台 |
+| LoveBank | 312 項 Flutter 測試；每個伺服器模組都有 **SQL 回滾測試**（建立假使用者、切換身分、驗證直接改表會被擋，最後拋例外讓一切回滾）；原始碼掃描測試防止重複犯錯 | 「先上 migration、再發 App」；App Store Connect／Google Play API 腳本送審；Discord 即時訂閱通知、每日日報、每 5 分鐘負載告警、使用者回饋管理台 |
 | 暖薪 | **1,330+ 項**、覆蓋率約 93%；30 組設定 112 筆特性測試、31 張 golden test（Mac／Linux 兩套）；Swift 小工具邏輯與 Edge Function 各自有測試 | GitHub Actions 跑分析、測試、golden，通過才部署網頁版；送審前 TestFlight 實機清單 |
 | ClearPath | 158 項；還款引擎驗證「總還款＝本金＋利息」「餘額逐月不增加」等不變量 | App Store Connect API 腳本建立訂閱、定價、174 區上架與 `--release` 更新模式 |
 | FamilyBank | 72 項 Flutter 測試；3 組資料庫回滾測試在本機 PGlite 與雲端都跑，並以**突變測試**證明測試有效；雲端端到端冒煙測試 | Playwright 自動操作沒有 API 的後台；`integration_test` 自動示範＋錄影產生 App 預覽影片 |
@@ -119,7 +119,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![LoveBank](lovebank/screenshots/69_home_dashboard.jpg) | **類型**：雙人即時同步的情侶互動 App（iOS＋Android，中英雙語）・**已上架 App Store**<br><br>**規模**：7,200+ 位使用者、2,600+ 對情侶；App 約 4.7 萬行 Dart、72 個 migration、9 個 Edge Functions<br><br>**代表功能**：情侶雙卡與審核、愛情小法庭（可上訴二審）、心情日記、每日一問（400 題不重複）、招財寵物與溫馨小家、雙人行事曆、共同記帳（多專案多幣別）、iOS 塗鴉與在一起天數小工具（含鎖定畫面）<br><br>**技術**：Flutter · Riverpod · Supabase（RLS、Realtime、pg_cron、pg_net、Edge Functions）· APNs／FCM · RevenueCat · WidgetKit<br><br>👉 [技術說明](lovebank/README.md)　🖼️ [完整功能與截圖](lovebank/FEATURES.md)　📱 [App Store](https://apps.apple.com/tw/app/id6835877857) |
+| ![LoveBank](lovebank/screenshots/69_home_dashboard.jpg) | **類型**：雙人即時同步的情侶互動 App（iOS＋Android，中英雙語）・**已上架 App Store**<br><br>**規模**：7,200+ 位使用者、2,600+ 對情侶；App 約 4.7 萬行 Dart、74 個 migration、10 個 Edge Functions<br><br>**代表功能**：情侶雙卡與審核、愛情小法庭（可上訴二審）、心情日記、每日一問（400 題不重複）、招財寵物與溫馨小家、雙人行事曆、共同記帳（多專案多幣別）、iOS 塗鴉與在一起天數小工具（含鎖定畫面）<br><br>**技術**：Flutter · Riverpod · Supabase（RLS、Realtime、pg_cron、pg_net、Edge Functions）· APNs／FCM · RevenueCat · WidgetKit<br><br>👉 [技術說明](lovebank/README.md)　🖼️ [完整功能與截圖](lovebank/FEATURES.md)　📱 [App Store](https://apps.apple.com/tw/app/id6835877857) |
 
 ### 暖薪 Warmwage
 

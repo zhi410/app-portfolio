@@ -314,13 +314,13 @@ footer a { text-decoration: none; color: var(--ink); }
 
     <div class="wrap">
       <div class="facts" aria-label="專案規模">
-        <div><b>68</b><span>資料表</span></div>
+        <div><b>69</b><span>資料表</span></div>
         <div><b>175</b><span>對外資料庫函式（RPC）</span></div>
         <div><b>81</b><span>索引（不含主鍵）</span></div>
-        <div><b>72</b><span>版 migration</span></div>
-        <div><b>9</b><span>Edge Functions</span></div>
-        <div><b>16</b><span>pg_cron 排程</span></div>
-        <div><b>309</b><span>項自動化測試，全數通過</span></div>
+        <div><b>74</b><span>版 migration</span></div>
+        <div><b>10</b><span>Edge Functions</span></div>
+        <div><b>17</b><span>pg_cron 排程</span></div>
+        <div><b>312</b><span>項自動化測試，全數通過</span></div>
         <div><b>No.1</b><span>App Store 生活風格（上架首日）</span></div>
       </div>
 
@@ -367,7 +367,7 @@ footer a { text-decoration: none; color: var(--ink); }
           <div class="feat"><b>會員權限（VIP 雙人共享）</b><p>任一方訂閱，兩人一起解鎖。訂閱狀態只由伺服器寫入，App 無法偽造。</p></div>
           <div class="feat"><b>金流串接</b><p>App Store 與 Google Play 訂閱經 RevenueCat 統一，伺服器用 Webhook 接收狀態變更。</p></div>
           <div class="feat"><b>即時推播</b><p>iOS 直連 APNs、Android 走 FCM，依收件人時區在 23:00–07:00 改為靜音。</p></div>
-          <div class="feat"><b>伺服器排程</b><p>16 個 pg_cron 工作：每日帳單、定存到期、時光膠囊解鎖、VIP 到期提醒、訂閱日報、作品集公開統計等。</p></div>
+          <div class="feat"><b>伺服器排程</b><p>17 個 pg_cron 工作：每日帳單、定存到期、時光膠囊解鎖、VIP 到期提醒、訂閱日報、作品集公開統計等。</p></div>
           <div class="feat"><b>使用者回饋閉環</b><p>App 內回饋即時轉 Discord；開發者在管理台以正式回函寄回使用者的 App 信箱；許願整理成提案讓大家一人一票，功能上線時推播給投過票的人（見案例三）。</p></div>
           <div class="feat"><b>一鍵發版</b><p>一個指令完成事前檢查、版號、更新說明、測試、雙平台打包送審、統計數字與文件同步（見第 04 章）。</p></div>
         </div>
@@ -492,7 +492,7 @@ footer a { text-decoration: none; color: var(--ink); }
             <tbody>
               <tr><td class="k">Load Balancer</td><td><span class="st host">平台託管</span></td><td>流量入口由 Supabase 的 API Gateway 處理，不自行架設。</td></tr>
               <tr><td class="k">Redis 快取</td><td><span class="st no">未使用</span></td><td>讀取是「訂閱後由伺服器推送」，不是反覆查詢同一份熱門資料，快取效益低；查詢效能靠索引解決。唯一需要跨執行個體共用的 APNs JWT 存在 PostgreSQL 設定表（見案例二）。</td></tr>
-              <tr><td class="k">Docker</td><td><span class="st no">未使用</span></td><td>後端全部託管，資料庫變更以 migration 檔用 Supabase CLI 推送，環境可由 72 個 migration 依序重建。</td></tr>
+              <tr><td class="k">Docker</td><td><span class="st no">未使用</span></td><td>後端全部託管，資料庫變更以 migration 檔用 Supabase CLI 推送，環境可由 74 個 migration 依序重建。</td></tr>
               <tr><td class="k">Swagger</td><td><span class="st alt">本頁表格</span></td><td>API 是資料庫函式，不是自寫的 REST 路由。主要介面與錯誤碼整理在第 03 章。</td></tr>
               <tr><td class="k">CI/CD</td><td><span class="st alt">本機流水線</span></td><td>發版由本機的一鍵腳本串起檢查、測試、打包、送審與 Git 標記（第 04 章）；iOS 簽署憑證與商店金鑰都在這台 Mac 上，個人開發先不搬到雲端。雲端 CI（GitHub Actions 跑 analyze／test）是下一步。</td></tr>
             </tbody>
@@ -510,7 +510,7 @@ footer a { text-decoration: none; color: var(--ink); }
       </div>
       <div class="chap-b">
         <h3>實體關聯圖（核心帳務表）</h3>
-        <p>全部 68 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</p>
+        <p>全部 69 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</p>
         <figure class="panel">
           <div class="scroll">
             <svg viewBox="0 0 1040 640" role="img" aria-label="核心帳務表的實體關聯圖：auth.users 與 couples 為兩個中心，profiles、accounts、transactions 同時參照兩者；accounts 是使用者與情侶間的關聯表；menu_items、limit_requests 屬於 couples；subscriptions、device_push_tokens 屬於使用者。">
@@ -761,7 +761,7 @@ footer a { text-decoration: none; color: var(--ink); }
         <p>測試分兩層：App 端用 Flutter 測試，伺服器端的 SQL 邏輯用回滾測試。修 bug 時先寫一個會失敗的回歸測試，再修正。</p>
         <figure class="panel">
           <div class="covhead">
-            <div><b>309</b> <span class="ok">項全部通過</span></div>
+            <div><b>312</b> <span class="ok">項全部通過</span></div>
             <span><code>flutter test --coverage</code> · 2026-12-07 執行</span>
           </div>
           <div class="cov" role="img" aria-label="Flutter 行覆蓋率：整體 44.5%；core 61.7%、widgets 52.5%、features 44.6%、data 44.3%、services 23.9%">
