@@ -1,6 +1,6 @@
 [← 回作品集](../README.md)
 
-<!-- lovebank-synced: 1.2.9 -->
+<!-- lovebank-synced: 1.2.10 -->
 <!-- 已同步到 LoveBank 的哪一版：由 love_bank/tool/release.py 檢查，更新完本作品集所有 LoveBank 內容後改成新版號 -->
 
 # LoveBank 情侶專屬虛擬網銀｜技術說明
@@ -12,8 +12,8 @@
 | 上架狀態 | [App Store](https://apps.apple.com/tw/app/id6835877857)（上架首日登上生活風格排行榜第一名）・Google Play 封閉測試中 |
 | 規模 | 7,200+ 位使用者、2,600+ 對已配對情侶；上架兩週內發布 11 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
-| 程式量 | App 118 個 Dart 檔、約 4.7 萬行；74 個資料庫 migration；10 個 Edge Functions |
-| 測試 | 312 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
+| 程式量 | App 119 個 Dart 檔、約 4.7 萬行；75 個資料庫 migration；10 個 Edge Functions |
+| 測試 | 321 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
 | 其他 | [完整功能與 90+ 張畫面截圖](FEATURES.md)・[隱私權政策](https://zhi410.github.io/lovebank-legal/privacy.html)・本頁為作品展示，不含原始碼 |
 
 **目錄**：[一、專案背景與系統架構](#一專案背景與系統架構) ・ [二、資料庫設計](#二資料庫設計) ・ [三、API 設計與安全機制](#三api-設計與安全機制) ・ [四、測試、部署與維運](#四測試部署與維運) ・ [五、開發難點與效能優化](#五開發難點與效能優化)
@@ -115,7 +115,7 @@ sequenceDiagram
 
 - **以「金庫（couple）」為租戶**：幾乎每張表都有 `couple_id`，RLS 一律以 `couple_id = my_couple_id()` 隔離，兩人共用、其他人完全看不到。
 - **表只讀、寫入走函式**：資料表只對 `authenticated` 開放 `select`；所有寫入都是 `SECURITY DEFINER` 的 RPC，在函式內驗證身分與規則。
-- **用 migration 管理所有變更**：74 個依時間戳命名的 SQL，從不修改已推送的 migration；每次改版先上資料庫、再發 App。
+- **用 migration 管理所有變更**：75 個依時間戳命名的 SQL，從不修改已推送的 migration；每次改版先上資料庫、再發 App。
 - **為舊版相容而設計**：新欄位一律有預設值、不改舊欄位語意；需要新行為時新增欄位（例如節日倒數另加 `days_to_day`，原本的 `days_left` 語意不變）。
 
 ### 2.2 核心資料模型（節錄）
@@ -217,7 +217,7 @@ erDiagram
 
 | 類型 | 數量 | 用途 |
 |---|---|---|
-| PostgreSQL RPC（`SECURITY DEFINER`） | 175 個開放給已登入使用者 | 所有業務寫入：交易、審核、法庭、記帳、日記、寵物… |
+| PostgreSQL RPC（`SECURITY DEFINER`） | 176 個開放給已登入使用者 | 所有業務寫入：交易、審核、法庭、記帳、日記、寵物… |
 | Realtime 訂閱 | 45 張表 | 讀取；伴侶的變動即時推送 |
 | Edge Functions | 9 個 | 推播（APNs／FCM）、RevenueCat Webhook、訂閱驗證、刪除帳號、塗鴉小工具、排程清理、營運報表、負載告警、意見回饋轉 Discord |
 
@@ -266,7 +266,7 @@ grant execute on function public.share_diary_entry(uuid) to authenticated;
 | 層 | 做法 |
 |---|---|
 | **資料庫回滾測試** | 每個伺服器模組一份 SQL：在 `do $$ … $$` 內建立假的使用者與情侶、用 `set_config('request.jwt.claims', …)` 切換身分走完整流程，最後一定 `raise exception 'ALL_TESTS_PASSED'` 讓所有變更回滾——**直接在正式資料庫驗證、不留痕跡**。涵蓋權限（另一半讀不到未公開日記）、金流（轉帳、賠償、部分還款）、規則（每日上限、冷卻、上訴期）與舊版相容 |
-| **Flutter 測試（312 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
+| **Flutter 測試（321 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
 | **模擬器截圖檢查** | 預覽 harness 覆寫資料來源，在模擬器批次截圖中英文、免費／VIP 各版本，並掃描執行紀錄確認沒有例外或版面溢位 |
 | **實機** | 內購、推播、Sign in with Apple、桌面小工具以 TestFlight 確認 |
 
