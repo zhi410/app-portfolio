@@ -34,7 +34,7 @@
 CoupleBudget 讓兩人共用一個「空間」，設定月預算與固定支出（房租、訂閱），App 每天算出**今天還能花多少**。昨天省下或超支的錢，會自動平均分到這個月剩下的每一天。
 
 - **三種花費歸屬**：共同公費（扣每日額度、依比例拆帳）、幫對方代墊（月底對方全額還）、私房錢（另一半完全看不到）
-- **自動記帳**：iPhone「捷徑」在行動支付付款後自動記一筆；掃描電子發票左右兩個 QR Code 自動入帳；綁定手機條碼載具後每 6 小時自動同步
+- **自動記帳**：iPhone「捷徑」在行動支付付款後自動記一筆；掃描電子發票左右兩個 QR Code 自動入帳
 - **每日 Check-in**：晚上 21:00 提醒兩人確認今天的花費，兩人都確認就連勝 +1
 - **繁中／英文雙語**，iOS 與 Android 同一套程式碼
 
@@ -53,8 +53,8 @@ flowchart LR
   subgraph SB["Supabase"]
     DB[("PostgreSQL＋RLS<br/>資料表只開 select")]
     RPC["SECURITY DEFINER RPC<br/>所有寫入・每日額度計算"]
-    EF["Edge Functions<br/>推播・Webhook・電子發票同步"]
-    CRON["pg_cron<br/>每日結算・提醒・發票同步"]
+    EF["Edge Functions<br/>推播・Webhook・發票去重合併"]
+    CRON["pg_cron<br/>每日結算・Check-in 提醒"]
   end
   APP -- "Realtime stream（讀）" --> DB
   APP -- "RPC（寫）" --> RPC --> DB
@@ -62,7 +62,6 @@ flowchart LR
   APP --> W
   DB -- "觸發器＋pg_net" --> EF --> PUSH["APNs／FCM"]
   CRON --> DB
-  CRON --> EF --> MOF["財政部電子發票 API"]
   RC["RevenueCat"] -- Webhook --> EF --> DC["Discord"]
 ```
 
@@ -125,7 +124,7 @@ erDiagram
 
 ### 4.1 測試
 
-- **Flutter**：37 項——每日額度公式（只有公費扣額度、省下與超支平均攤到剩餘天數、最後一天拿餘數、跨月與跨年重算、閏年 2 月、赤字保護）、月底拆帳（50/50 與 60/40 比例、代墊與公費淨額化、退款、奇數金額兩邊加總仍等於總額）、電子發票 QR 解析（左右 QR 順序顛倒也能合併、重複掃描不重複加）、算式鍵盤、捷徑關鍵字分類、VIP 權益判斷；原始碼掃描測試確保每個全高 Bottom Sheet 都有 `useSafeArea`
+- **Flutter**：39 項——每日額度公式（只有公費扣額度、省下與超支平均攤到剩餘天數、最後一天拿餘數、跨月與跨年重算、閏年 2 月、赤字保護）、月底拆帳（50/50 與 60/40 比例、代墊與公費淨額化、退款、奇數金額兩邊加總仍等於總額）、電子發票 QR 解析（左右 QR 順序顛倒也能合併、重複掃描不重複加）、算式鍵盤、捷徑關鍵字分類、VIP 權益判斷；原始碼掃描測試確保付費頁與畫面不再宣傳已移除的載具同步、每個全高 Bottom Sheet 都有 `useSafeArea`
 - **Edge Functions**：25 項 Deno 測試——推播文案（私房錢絕不推播）、電子發票與行動支付紀錄的合併判斷（只合併自動記帳、兩張同額發票不會併到同一筆）、RevenueCat 事件（續訂、到期、帳號轉移、別名去重）、Discord 卡片格式與「只通知正式訂閱」
 - **資料庫回滾測試**：建立兩位假使用者、切換身分，驗證另一半讀不到私房錢、直接改表會被擋、刪除帳號會清乾淨，最後拋例外讓一切回滾
 
@@ -143,14 +142,15 @@ erDiagram
 ## 五、開發難點與效能優化
 
 - **「今天還能花多少」要算得公平。** 不存「每日額度」，而是每次都用「（可支配預算－到昨天為止的共同淨支出）÷ 本月剩餘天數」重新計算：昨天省下的錢自然平均分到剩下的日子，超支也一樣，不需要另外記滾動金額。額度歸零時進入「赤字保護模式」，首頁轉紅並顯示本月超支總額，而不是顯示負數讓人放棄。
-- **同一筆消費被記兩次。** 行動支付付款時捷徑記了一筆，晚上電子發票同步又進來一筆。發票同步時先找同一天、同金額、還沒對應發票的行動支付紀錄，有的話把品項併進備註，不新增；判斷邏輯獨立成純函式並寫測試。
+- **同一筆消費被記兩次。** 行動支付付款時捷徑記了一筆，晚上掃描電子發票又進來一筆。發票入帳時先找同一天、同金額、還沒對應發票的行動支付紀錄，有的話把品項併進備註，不新增；判斷邏輯獨立成純函式並寫測試。
 - **電子發票 QR Code 的品項分在兩個 QR。** 左 QR 前 77 碼是固定欄位（字軌、民國日期、16 進位金額），品項可能接在左 QR 後面，也可能在以 `**` 開頭的右 QR；中文編碼還分 Big5／UTF-8／Base64。掃描頁兩個都讀到才算完整，先掃哪一個都可以。
 - **捷徑在背景執行，網路不一定在。** App Intent 先把消費寫進 App Group 的本機佇列（帶 `client_ref`），送出成功才移出佇列，同時更新小工具的剩餘額度、跳出可以直接改歸屬的通知；沒送出的下次記帳或打開 App 時補送。
 - **上傳成功，App Store Connect 卻看不到 build。** 用 `altool --build-status` 查出 Apple 處理時退件：App Intent 的說明文字不能出現「Apple」（ITMS-90626）。改寫文字後重新上傳，確認 build 處理完成（VALID）才送審。
+- **做不到的功能就拿掉。** 原本規劃「綁定手機條碼載具，每 6 小時自動同步發票」，程式與排程都完成了，但確認財政部電子發票 API 只開放有統一編號的營業人申請，個人開發者拿不到金鑰。與其讓付費頁宣傳一個不會動的功能，就把它移除：App、付費頁、商店說明、訂閱說明與隱私權政策一起更新，資料庫清掉已存的載具與驗證碼，並保留舊版 App 呼叫的函式讓它不會出錯；保留不需要財政部 API 的「掃描發票 QR Code」。
 - **第一個訂閱不能用 API 送審。** 第一次上架的訂閱必須和 App 版本同一份提交（API 回 `FIRST_SUBSCRIPTION_MUST_BE_SUBMITTED_ON_VERSION`），改用網頁把兩個訂閱與訂閱群組加進同一份草稿再送出。
 
 ---
 
 ## 使用技術
 
-Flutter · Dart · Riverpod 3 · Freezed · GoRouter · Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions／Deno）· App Intents · WidgetKit · Jetpack Glance · APNs · Firebase Cloud Messaging · RevenueCat · Sign in with Apple · 財政部電子發票 API · mobile_scanner · App Store Connect API · Google Play Developer API · Playwright · Python
+Flutter · Dart · Riverpod 3 · Freezed · GoRouter · Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions／Deno）· App Intents · WidgetKit · Jetpack Glance · APNs · Firebase Cloud Messaging · RevenueCat · Sign in with Apple · mobile_scanner · App Store Connect API · Google Play Developer API · Playwright · Python

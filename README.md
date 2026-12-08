@@ -57,7 +57,7 @@ flowchart LR
 | 暖薪 | 勞工看不懂薪資單、不確定加班費與請假扣款有沒有算對 | 純 Dart 計算核心與畫面分離；法規數字依年度集中成設定檔；一套程式碼出 iOS 與網頁版 |
 | ClearPath | 多筆債務不知道哪天還得完、記帳和還債容易重複計算 | 業務邏輯全在 `lib/domain/` 純函式；Drift（SQLite）本機資料庫；go_router 分頁各自保留狀態 |
 | FamilyBank | 「做完家務就有獎勵」的家庭約定算不清楚 | 從 LoveBank 轉型：沿用登入、內購、推播、監控等基礎設施，資料模型改為「多家長、多小孩、有角色」並全部重寫 |
-| CoupleBudget | 情侶月初花太兇、月底才發現超支；誰代墊、誰該補多少算不清楚 | 每日額度由純函式即時計算（App 與 SQL 同一套公式）；iPhone 捷徑經 App Intent 寫入本機佇列再送 RPC；電子發票由排程同步 |
+| CoupleBudget | 情侶月初花太兇、月底才發現超支；誰代墊、誰該補多少算不清楚 | 每日額度由純函式即時計算（App 與 SQL 同一套公式）；iPhone 捷徑經 App Intent 寫入本機佇列再送 RPC；電子發票掃描 QR Code 後由 Edge Function 去重與合併 |
 
 ---
 
@@ -96,7 +96,7 @@ flowchart LR
 | 暖薪 | **1,360+ 項**、覆蓋率約 93%；30 組設定 112 筆特性測試、31 張 golden test（Mac／Linux 兩套）；Swift 小工具邏輯與 Edge Function 各自有測試 | GitHub Actions 跑分析、測試、golden，通過才部署網頁版；送審前 TestFlight 實機清單 |
 | ClearPath | 158 項；還款引擎驗證「總還款＝本金＋利息」「餘額逐月不增加」等不變量 | App Store Connect API 腳本建立訂閱、定價、174 區上架與 `--release` 更新模式 |
 | FamilyBank | 72 項 Flutter 測試；3 組資料庫回滾測試在本機 PGlite 與雲端都跑，並以**突變測試**證明測試有效；雲端端到端冒煙測試 | Playwright 自動操作沒有 API 的後台；`integration_test` 自動示範＋錄影產生 App 預覽影片 |
-| CoupleBudget | 37 項 Flutter 測試（預算公式跨月、閏年、赤字；拆帳比例與餘數）＋25 項 Deno 測試（發票合併、私房錢不推播、訂閱事件）；SQL 回滾測試驗證另一半讀不到私房錢 | 一條龍腳本以 App Store Connect、Google Play、RevenueCat API 建立訂閱與商品；Playwright 補完沒有 API 的後台；iOS 與 Google Play 同日送審 |
+| CoupleBudget | 39 項 Flutter 測試（預算公式跨月、閏年、赤字；拆帳比例與餘數）＋25 項 Deno 測試（發票合併、私房錢不推播、訂閱事件）；SQL 回滾測試驗證另一半讀不到私房錢 | 一條龍腳本以 App Store Connect、Google Play、RevenueCat API 建立訂閱與商品；Playwright 補完沒有 API 的後台；iOS 與 Google Play 同日送審 |
 
 ---
 
@@ -114,7 +114,7 @@ flowchart LR
 | ClearPath | 浮點誤差、預算付不起利息時模擬跑不完 | 整數分＋基點計算；引擎明確回傳「無法歸零」並設試算上限，不給假日期 |
 | FamilyBank | 不能影響同團隊另一個線上 App 的推播 | 共用 APNs 金鑰會互相觸發 429 限流，因此各自獨立金鑰與專案 |
 | FamilyBank | 測試輔助函式本身有漏洞，該失敗的測試卻通過 | 故意改壞程式做突變測試抓出問題，之後每個新模組都做同樣檢查 |
-| CoupleBudget | 行動支付自動記一筆，電子發票同步又進來一筆 | 同日同額且尚未對應發票的自動記帳只合併品項、不新增；判斷抽成純函式並測試 |
+| CoupleBudget | 行動支付自動記一筆，掃描電子發票又進來一筆 | 同日同額且尚未對應發票的自動記帳只合併品項、不新增；判斷抽成純函式並測試 |
 | CoupleBudget | 上傳成功，App Store Connect 卻看不到 build | `altool --build-status` 查出 App Intent 說明含「Apple」被退件（ITMS-90626），改文字重傳，確認處理完成才送審 |
 
 ---
@@ -159,7 +159,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![CoupleBudget](couplebudget/screenshots/01_store_home.jpg) | **類型**：情侶雙人即時同步的預算與拆帳 App（iOS＋Android，中英雙語）・**App Store 審核中**<br><br>**代表功能**：每日可花額度與自動滾動、共同公費／代墊／私房錢三種歸屬、iPhone 捷徑付款後自動記帳、電子發票 QR 與載具自動入帳、每晚 Check-in 連勝、一鍵拆帳、夢想存錢筒、桌面小工具、一人訂閱兩人開通<br><br>**技術**：Flutter · Riverpod 3 · Supabase（RLS、RPC、Realtime、pg_cron、pg_net、Edge Functions）· App Intents · WidgetKit · Jetpack Glance · RevenueCat<br><br>👉 [技術說明](couplebudget/README.md)　🖼️ [完整功能與截圖](couplebudget/FEATURES.md) |
+| ![CoupleBudget](couplebudget/screenshots/01_store_home.jpg) | **類型**：情侶雙人即時同步的預算與拆帳 App（iOS＋Android，中英雙語）・**App Store 審核中**<br><br>**代表功能**：每日可花額度與自動滾動、共同公費／代墊／私房錢三種歸屬、iPhone 捷徑付款後自動記帳、電子發票掃描入帳、每晚 Check-in 連勝、一鍵拆帳、夢想存錢筒、桌面小工具、一人訂閱兩人開通<br><br>**技術**：Flutter · Riverpod 3 · Supabase（RLS、RPC、Realtime、pg_cron、pg_net、Edge Functions）· App Intents · WidgetKit · Jetpack Glance · RevenueCat<br><br>👉 [技術說明](couplebudget/README.md)　🖼️ [完整功能與截圖](couplebudget/FEATURES.md) |
 
 ---
 
