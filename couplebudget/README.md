@@ -13,7 +13,11 @@
 | 隱私權政策 | https://zhi410.github.io/couplebudget-legal/privacy.html |
 | 服務條款 | https://zhi410.github.io/couplebudget-legal/terms.html |
 
-![首頁](screenshots/01_home.jpg)
+<!-- couplebudget-synced: 1.0.0 -->
+
+| | | |
+|---|---|---|
+| ![今天還能花多少](screenshots/01_store_home.jpg) | ![月底一鍵拆帳](screenshots/02_store_settlement.jpg) | ![刷完卡自動記帳](screenshots/03_store_automation.jpg) |
 
 **完整功能與截圖**：[FEATURES.md](FEATURES.md)
 
@@ -128,6 +132,7 @@ erDiagram
 ### 4.2 上架自動化
 - **一條龍腳本**：App Store Connect API 註冊 Bundle ID 與能力、App Group、訂閱群組與月／年訂閱（台灣定價自動換算全區）；Google Play Developer API 建立訂閱與基本方案；RevenueCat v2 API 建立 App、商品、權益、offering 與 Webhook。每一步都可重複執行，已存在就略過
 - **Playwright**：沒有 API 的網頁步驟（Play 商店資料與各項聲明、App 隱私權問卷、第一個訂閱與版本一起送審）用可視瀏覽器操作，登入與兩步驟驗證由我本人輸入
+- **宣傳截圖**：模擬器以 `--dart-define` 指定分頁、語言與付費頁拍原始畫面，再用 Python（Pillow）合成品牌漸層、重點字標題與手機外框
 - **審查用示範資料**：在正式環境建立一對示範情侶與一週的真實感帳目，商店截圖與審查人員看到的都是同一組資料；截圖模式以 `--dart-define` 指定分頁與語言，只在非 release 版生效
 
 ### 4.3 營運監控（Discord）

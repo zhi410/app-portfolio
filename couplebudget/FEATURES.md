@@ -25,10 +25,19 @@
 
 ## 截圖
 
+**宣傳截圖**（標題文案、手機外框都用腳本 `tool/make_store_screenshots.py` 合成）
+
+| | | |
+|---|---|---|
+| ![今天還能花多少](screenshots/01_store_home.jpg) | ![月底一鍵拆帳](screenshots/02_store_settlement.jpg) | ![刷完卡自動記帳](screenshots/03_store_automation.jpg) |
+| ![房租先扣掉，剩下才是預算](screenshots/04_store_settings.jpg) | ![一人付費兩人開通](screenshots/05_store_paywall.jpg) | |
+
+**介面**
+
 | 今日剩餘 | 一鍵拆帳與存錢筒 | 自動記帳 |
 |---|---|---|
-| ![今日剩餘](screenshots/01_home.jpg) | ![拆帳](screenshots/02_settlement.jpg) | ![自動記帳](screenshots/03_automation.jpg) |
+| ![今日剩餘](screenshots/06_home.jpg) | ![拆帳](screenshots/07_settlement.jpg) | ![自動記帳](screenshots/08_automation.jpg) |
 
 | 預算與固定支出設定 | VIP 付費頁 |
 |---|---|
-| ![設定](screenshots/04_settings.jpg) | ![付費頁](screenshots/05_paywall.jpg) |
+| ![設定](screenshots/09_settings.jpg) | ![付費頁](screenshots/10_paywall.jpg) |

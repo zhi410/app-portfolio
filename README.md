@@ -159,7 +159,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![CoupleBudget](couplebudget/screenshots/01_home.jpg) | **類型**：情侶雙人即時同步的預算與拆帳 App（iOS＋Android，中英雙語）・**App Store 審核中**<br><br>**代表功能**：每日可花額度與自動滾動、共同公費／代墊／私房錢三種歸屬、iPhone 捷徑付款後自動記帳、電子發票 QR 與載具自動入帳、每晚 Check-in 連勝、一鍵拆帳、夢想存錢筒、桌面小工具、一人訂閱兩人開通<br><br>**技術**：Flutter · Riverpod 3 · Supabase（RLS、RPC、Realtime、pg_cron、pg_net、Edge Functions）· App Intents · WidgetKit · Jetpack Glance · RevenueCat<br><br>👉 [技術說明](couplebudget/README.md)　🖼️ [完整功能與截圖](couplebudget/FEATURES.md) |
+| ![CoupleBudget](couplebudget/screenshots/01_store_home.jpg) | **類型**：情侶雙人即時同步的預算與拆帳 App（iOS＋Android，中英雙語）・**App Store 審核中**<br><br>**代表功能**：每日可花額度與自動滾動、共同公費／代墊／私房錢三種歸屬、iPhone 捷徑付款後自動記帳、電子發票 QR 與載具自動入帳、每晚 Check-in 連勝、一鍵拆帳、夢想存錢筒、桌面小工具、一人訂閱兩人開通<br><br>**技術**：Flutter · Riverpod 3 · Supabase（RLS、RPC、Realtime、pg_cron、pg_net、Edge Functions）· App Intents · WidgetKit · Jetpack Glance · RevenueCat<br><br>👉 [技術說明](couplebudget/README.md)　🖼️ [完整功能與截圖](couplebudget/FEATURES.md) |
 
 ---
 
