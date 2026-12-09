@@ -1,6 +1,6 @@
 [← 回作品集](../README.md)
 
-<!-- lovebank-synced: 1.2.13 -->
+<!-- lovebank-synced: 1.2.14 -->
 <!-- 已同步到 LoveBank 的哪一版：由 love_bank/tool/release.py 檢查，更新完本作品集所有 LoveBank 內容後改成新版號 -->
 
 # LoveBank 情侶專屬虛擬網銀｜技術說明
@@ -12,8 +12,8 @@
 | 上架狀態 | [App Store](https://apps.apple.com/tw/app/id6835877857)（上架首日登上生活風格排行榜第一名）・Google Play 封閉測試中 |
 | 規模 | 7,200+ 位使用者、2,600+ 對已配對情侶；上架兩週內發布 11 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
-| 程式量 | App 120 個 Dart 檔、約 4.8 萬行；77 個資料庫 migration；10 個 Edge Functions |
-| 測試 | 339 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
+| 程式量 | App 120 個 Dart 檔、約 4.8 萬行；79 個資料庫 migration；10 個 Edge Functions |
+| 測試 | 344 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
 | 其他 | [完整功能與 90+ 張畫面截圖](FEATURES.md)・[隱私權政策](https://zhi410.github.io/lovebank-legal/privacy.html)・本頁為作品展示，不含原始碼 |
 
 **目錄**：[一、專案背景與系統架構](#一專案背景與系統架構) ・ [二、資料庫設計](#二資料庫設計) ・ [三、API 設計與安全機制](#三api-設計與安全機制) ・ [四、測試、部署與維運](#四測試部署與維運) ・ [五、開發難點與效能優化](#五開發難點與效能優化)
@@ -46,7 +46,7 @@ flowchart LR
     Auth["Auth<br/>Email／Sign in with Apple"]
     PostgREST["PostgREST<br/>RPC"]
     RT["Realtime<br/>WAL → WebSocket"]
-    PG[("PostgreSQL<br/>69 張表・RLS・34 個觸發器")]
+    PG[("PostgreSQL<br/>70 張表・RLS・34 個觸發器")]
     Cron["pg_cron<br/>17 個排程"]
     Net["pg_net<br/>非同步 HTTP"]
     Edge["Edge Functions × 10<br/>（Deno / TypeScript）"]
@@ -115,7 +115,7 @@ sequenceDiagram
 
 - **以「金庫（couple）」為租戶**：幾乎每張表都有 `couple_id`，RLS 一律以 `couple_id = my_couple_id()` 隔離，兩人共用、其他人完全看不到。
 - **表只讀、寫入走函式**：資料表只對 `authenticated` 開放 `select`；所有寫入都是 `SECURITY DEFINER` 的 RPC，在函式內驗證身分與規則。
-- **用 migration 管理所有變更**：77 個依時間戳命名的 SQL，從不修改已推送的 migration；每次改版先上資料庫、再發 App。
+- **用 migration 管理所有變更**：79 個依時間戳命名的 SQL，從不修改已推送的 migration；每次改版先上資料庫、再發 App。
 - **為舊版相容而設計**：新欄位一律有預設值、不改舊欄位語意；需要新行為時新增欄位（例如節日倒數另加 `days_to_day`，原本的 `days_left` 語意不變）。
 
 ### 2.2 核心資料模型（節錄）
@@ -266,7 +266,7 @@ grant execute on function public.share_diary_entry(uuid) to authenticated;
 | 層 | 做法 |
 |---|---|
 | **資料庫回滾測試** | 每個伺服器模組一份 SQL：在 `do $$ … $$` 內建立假的使用者與情侶、用 `set_config('request.jwt.claims', …)` 切換身分走完整流程，最後一定 `raise exception 'ALL_TESTS_PASSED'` 讓所有變更回滾——**直接在正式資料庫驗證、不留痕跡**。涵蓋權限（另一半讀不到未公開日記）、金流（轉帳、賠償、部分還款）、規則（每日上限、冷卻、上訴期）與舊版相容 |
-| **Flutter 測試（339 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
+| **Flutter 測試（344 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
 | **模擬器截圖檢查** | 預覽 harness 覆寫資料來源，在模擬器批次截圖中英文、免費／VIP 各版本，並掃描執行紀錄確認沒有例外或版面溢位 |
 | **實機** | 內購、推播、Sign in with Apple、桌面小工具以 TestFlight 確認 |
 
@@ -332,6 +332,7 @@ flowchart LR
 | **小工具的天數不能等 App 打開才更新** | App 只寫交往日期，Swift 每天 00:00 自己算第幾天；同一套規則有 Dart 與 Swift 兩份，Swift 邏輯抽出用 `swiftc` 跑和 Dart 相同的測試案例，版面用 `ImageRenderer` 渲染各尺寸與中英文檢查 |
 | **固定卡補回時不能觸發「塞了新卡片」推播** | 盲盒固定卡抽中後要補一張回獎池，但新增卡片的觸發器會推播給另一半。補卡時先以系統卡（建立者為空）插入、再改回原建立者，推播觸發器只在「使用者新增」時通知；回滾測試直接檢查推播佇列沒有多出通知 |
 | **年訂只佔 22%、月訂每月流失** | 對還會續訂的月訂閱者顯示「改成年訂閱，一年省 NT$130」；對關閉續訂的人在到期前 2～4 天、當地晚上 8 點推播「這個月你們一起做了什麼」＋續訂優惠；分享圖加上 App Store QR code 帶回新使用者 |
+| **「最近一堆人取消自動續訂」** | 先查而不是猜：45 天內 61 人關閉續訂、53 人還在 VIP 期間，約一半在購買 3 天內就關（怕忘記被扣款）；挽留彈窗 25 人看了 81 次只成交 1 筆，舊版 App 按優惠還會被防呆擋下。對舊版群發更新提醒、到期推播依版本改文字；訂閱成功說明「續訂前會先通知」並用排程兌現（`vip_renewing`）；彈窗改成「取消時問一次原因＋到期前一次」，原因寫進購買日誌再分析 |
 | **塗鴉付費牆開了 499 次只成交 1 筆** | 用 `purchase_logs` 的來源與說明文字算各入口轉換率：「畫筆粗細」一項就開了 247 次，是探索時誤觸而不是想付費。改成「先試再買」——細／中粗細免費、VIP 工具先跳預覽小卡、VIP 房型先試住；說明文字維持不變，改版前後直接比較。順手查明 14 次購買錯誤全來自沙盒測試帳號，不需修改 |
 | **部分 iPhone 粗體中文個別字字型不同** | 字元正確，是 Flutter 在 iOS 逐字挑後備字型；全域指定中文優先使用蘋方繁中 |
 | **程式繪製的角色要能換裝** | 7 種寵物的頭都是自繪路徑，沒有現成座標；為每種寵物定義頭頂、眼睛、脖子的比例錨點，8 件裝扮依錨點對齊，排成 7 × 8 總覽圖逐一檢查 |
