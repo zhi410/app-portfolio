@@ -1,0 +1,25 @@
+# 每天台灣 00:30 更新 README 裡 LoveBank 的累計註冊使用者與「截至」日期（網站 docs/index.html 由瀏覽器即時讀取，不需要這個排程）
+name: LoveBank 累計使用者
+
+on:
+  schedule:
+    - cron: "30 16 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 更新人數
+        run: python3 tools/update_lovebank_users.py
+      - name: 有變動才 commit
+        run: |
+          if git diff --quiet; then echo "沒有變動"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore: 更新 LoveBank 累計使用者（$(TZ=Asia/Taipei date +%Y/%m/%d)）"
+          git push
