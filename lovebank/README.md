@@ -9,7 +9,7 @@
 
 | | |
 |---|---|
-| 上架狀態 | [App Store](https://apps.apple.com/tw/app/id6835877857)（上架首日 2026/11/24 登上生活風格排行榜第一名）・Google Play 封閉測試中 |
+| 上架狀態 | [App Store](https://apps.apple.com/tw/app/id6835877857)（上架首日 2026/11/24 登上生活風格排行榜第一名）・[Google Play](https://play.google.com/store/apps/details?id=com.lovebank.couple.app)（2026/12/10 正式上架） |
 | 規模 | 9,000+ 位使用者（截至 2026/12/10）、2,600+ 對已配對情侶；上架兩週內發布 11 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
 | 程式量 | App 123 個 Dart 檔、約 4.9 萬行；85 個資料庫 migration；10 個 Edge Functions |
@@ -281,7 +281,7 @@ flowchart LR
   R --> C["release.py 事前檢查<br/>工作區乾淨・migration 已上線<br/>審核中擋 iOS・版號不重複"]
   C --> V["算 build 號（商店已上傳最大值＋1）<br/>產生 iOS 新功能／Play 版本資訊"]
   V --> A["flutter analyze／test<br/>統計數字同步到手冊與作品集"]
-  A --> I["build ipa／appbundle<br/>→ Fastlane 上傳送審／封閉測試"]
+  A --> I["build ipa／appbundle<br/>→ Fastlane 上傳送審／Play 正式版"]
   I --> G["commit＋tag vX.Y.Z+N＋push<br/>作品集 commit → GitHub Pages"]
 ```
 

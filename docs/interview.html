@@ -785,7 +785,7 @@ footer a { text-decoration: none; color: var(--ink); }
         <ul class="list">
           <li><b>後端</b><span>Supabase 雲端（新加坡區）。資料庫變更只透過 migration，已推送的不修改，新功能就新增一個檔案。</span></li>
           <li><b>發布順序</b><span>先推 migration 並通過回滾測試，再打包依賴它的 App。新版伺服器同時相容舊版 App，例如舊版送出超過上限的獎勵點數時自動調降，不報錯。</span></li>
-          <li><b>App</b><span>iOS 已上架 App Store，16 天上架 13 個版本；Android 在 Google Play 封閉測試中。</span></li>
+          <li><b>App</b><span>iOS 已上架 App Store，16 天上架 13 個版本；Android 於 2026/12/10 在 Google Play 正式上架。</span></li>
           <li><b>線上試用</b><span>可直接從 App Store 下載。正式後台有真實使用者資料，所以不提供公開測試帳號。</span></li>
         </ul>
 
@@ -798,7 +798,7 @@ footer a { text-decoration: none; color: var(--ink); }
             <li><small>更新說明</small><p>從 App 內的更新公告產生 iOS「新功能」（拿掉部分會被拒的 Emoji、改用【】標題）與 Play 版本資訊（≤ 500 字）。</p></li>
             <li><small>文件關卡</small><p>架構手冊的版本表和作品集的同步標記沒有寫到這一版就停下，避免文件落後於 App。</p></li>
             <li><small>驗證</small><p><code>flutter analyze</code>＋全部測試；統計數字（migration、資料表、RPC、測試數）從原始碼與正式資料庫（唯讀）計算，同步到手冊與作品集。</p></li>
-            <li><small>打包上傳</small><p>iOS <code>build ipa</code> → Fastlane 上傳並送審；Android <code>build appbundle</code> → Fastlane 上傳到封閉測試。</p></li>
+            <li><small>打包上傳</small><p>iOS <code>build ipa</code> → Fastlane 上傳並送審；Android <code>build appbundle</code> → Fastlane 上傳到 Google Play 正式版。</p></li>
             <li class="fix"><small>收尾</small><p>commit、打 tag <code>vX.Y.Z+N</code> 並 push（commit 前擋下金鑰檔）；作品集一起 commit，GitHub Pages 自動部署。</p></li>
           </ol>
           <figcaption>金鑰只從 gitignore 的設定檔讀取路徑，不印出內容。這套流程後來抽成所有 Flutter 專案共用的版本，每個專案只用一份 <code>release.json</code> 描述差異。</figcaption>
