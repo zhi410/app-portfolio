@@ -8,8 +8,8 @@
 
 | 平台 | 連結 |
 |---|---|
-| App Store | 審核中（iPhone） |
-| Google Play | 封閉測試審查中 |
+| App Store | [https://apps.apple.com/tw/app/id6843980100](https://apps.apple.com/tw/app/id6843980100)（iPhone）；2026 年 12 月上架，目前版本 1.0.0 |
+| Google Play | 封閉測試中（正式上架前需 12 位測試人員連續測試 14 天） |
 | 隱私權政策 | https://zhi410.github.io/couplebudget-legal/privacy.html |
 | 服務條款 | https://zhi410.github.io/couplebudget-legal/terms.html |
 

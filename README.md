@@ -1,6 +1,6 @@
 # App 作品集｜Flutter 全端獨立開發
 
-一個人從需求訪談、法規或規則查證、設計、開發、測試，一路做到上架、營運監控與回應使用者回饋的五個 Flutter App。三個已上架 App Store，兩個審核中。
+一個人從需求訪談、法規或規則查證、設計、開發、測試，一路做到上架、營運監控與回應使用者回饋的五個 Flutter App。四個已上架 App Store，一個審核中。
 
 本 repo 是作品集展示用，**不包含原始碼**。本頁依五個面向橫向比較五個作品，每個作品的技術說明也依同樣的五章撰寫（完整功能與截圖另放在各作品的 FEATURES.md）：**一、專案背景與系統架構　二、資料庫設計　三、API 設計與安全機制　四、測試、部署與維運　五、開發難點與效能優化**。
 
@@ -16,7 +16,7 @@
 | **[暖薪 Warmwage](warmwage/README.md)** | 依《勞動基準法》試算實領薪資、加班費與請假扣款 | App Store 上架・iOS／網頁 | 本機優先、端對端加密 | 複雜規則建模、資料絕不遺失、1,360+ 項測試 |
 | **[ClearPath 輕帳](clearpath/README.md)** | 債務還款試算＋記帳，算出無債日期與每日可花預算 | App Store 上架（iPhone／iPad） | 本機 SQLite（Drift） | 金額精度、純函式引擎與不變量測試、schema 遷移 |
 | **[FamilyBank](familybank/README.md)** 家庭虛擬銀行 | 小孩做家務賺點數、家長一鍵審核 | App Store 審核中 | 雲端即時同步（多角色） | 角色權限、匿名登入綁定、資料庫突變測試 |
-| **[CoupleBudget](couplebudget/README.md)** 雙人預算 | 情侶共用月預算，每天算出「今天還能花多少」、月底一鍵拆帳 | App Store 審核中・Google Play 封閉測試 | 雲端即時同步＋原生自動記帳 | 預算公式建模、RLS 隔離私房錢、捷徑與電子發票自動入帳 |
+| **[CoupleBudget](couplebudget/README.md)** 雙人預算 | 情侶共用月預算，每天算出「今天還能花多少」、月底一鍵拆帳 | App Store 上架・Google Play 封閉測試 | 雲端即時同步＋原生自動記帳 | 預算公式建模、RLS 隔離私房錢、捷徑與電子發票自動入帳 |
 
 **我的角色**：五個作品都是獨立開發——產品規劃、UI、Flutter（Dart）、Supabase／PostgreSQL、Edge Functions（Deno）、iOS 原生小工具與 App Intents（Swift）、內購、推播、CI、上架自動化與上線後營運。
 
@@ -159,7 +159,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![CoupleBudget](couplebudget/screenshots/01_store_home.jpg) | **類型**：情侶雙人即時同步的預算與拆帳 App（iOS＋Android，中英雙語）・**App Store 審核中**<br><br>**代表功能**：每日可花額度與自動滾動、共同公費／代墊／私房錢三種歸屬、iPhone 捷徑付款後自動記帳、電子發票掃描入帳、每晚 Check-in 連勝、一鍵拆帳、夢想存錢筒、桌面小工具、一人訂閱兩人開通<br><br>**技術**：Flutter · Riverpod 3 · Supabase（RLS、RPC、Realtime、pg_cron、pg_net、Edge Functions）· App Intents · WidgetKit · Jetpack Glance · RevenueCat<br><br>👉 [技術說明](couplebudget/README.md)　🖼️ [完整功能與截圖](couplebudget/FEATURES.md) |
+| ![CoupleBudget](couplebudget/screenshots/01_store_home.jpg) | **類型**：情侶雙人即時同步的預算與拆帳 App（iOS＋Android，中英雙語）・**已上架 App Store**<br><br>**代表功能**：每日可花額度與自動滾動、共同公費／代墊／私房錢三種歸屬、iPhone 捷徑付款後自動記帳、電子發票掃描入帳、每晚 Check-in 連勝、一鍵拆帳、夢想存錢筒、桌面小工具、一人訂閱兩人開通<br><br>**技術**：Flutter · Riverpod 3 · Supabase（RLS、RPC、Realtime、pg_cron、pg_net、Edge Functions）· App Intents · WidgetKit · Jetpack Glance · RevenueCat<br><br>📲 [App Store](https://apps.apple.com/tw/app/id6843980100)　👉 [技術說明](couplebudget/README.md)　🖼️ [完整功能與截圖](couplebudget/FEATURES.md) |
 
 ---
 
