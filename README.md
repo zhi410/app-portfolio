@@ -96,7 +96,7 @@ flowchart LR
 | 暖薪 | **1,360+ 項**、覆蓋率約 93%；30 組設定 112 筆特性測試、31 張 golden test（Mac／Linux 兩套）；Swift 小工具邏輯與 Edge Function 各自有測試 | GitHub Actions 跑分析、測試、golden，通過才部署網頁版；送審前 TestFlight 實機清單 |
 | ClearPath | 158 項；還款引擎驗證「總還款＝本金＋利息」「餘額逐月不增加」等不變量 | App Store Connect API 腳本建立訂閱、定價、174 區上架與 `--release` 更新模式 |
 | FamilyBank | 72 項 Flutter 測試；3 組資料庫回滾測試在本機 PGlite 與雲端都跑，並以**突變測試**證明測試有效；雲端端到端冒煙測試 | Playwright 自動操作沒有 API 的後台；`integration_test` 自動示範＋錄影產生 App 預覽影片 |
-| CoupleBudget | 39 項 Flutter 測試（預算公式跨月、閏年、赤字；拆帳比例與餘數）＋25 項 Deno 測試（發票合併、私房錢不推播、訂閱事件）；SQL 回滾測試驗證另一半讀不到私房錢 | 一條龍腳本以 App Store Connect、Google Play、RevenueCat API 建立訂閱與商品；Playwright 補完沒有 API 的後台；iOS 與 Google Play 同日送審 |
+| CoupleBudget | 51 項 Flutter 測試（預算公式跨月、閏年、赤字、自訂起始日；拆帳比例與餘數）＋34 項 Deno 測試（發票合併、私房錢不推播、訂閱事件）；SQL 回滾測試驗證另一半讀不到私房錢 | 一條龍腳本以 App Store Connect、Google Play、RevenueCat API 建立訂閱與商品；Playwright 補完沒有 API 的後台；iOS 與 Google Play 同日送審 |
 
 ---
 
