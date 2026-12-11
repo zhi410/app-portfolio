@@ -318,10 +318,10 @@ footer a { text-decoration: none; color: var(--ink); }
         <div><b>72</b><span>資料表</span></div>
         <div><b>186</b><span>對外資料庫函式（RPC）</span></div>
         <div><b>82</b><span>索引（不含主鍵）</span></div>
-        <div><b>87</b><span>版 migration</span></div>
+        <div><b>88</b><span>版 migration</span></div>
         <div><b>10</b><span>Edge Functions</span></div>
         <div><b>17</b><span>pg_cron 排程</span></div>
-        <div><b>387</b><span>項自動化測試，全數通過</span></div>
+        <div><b>388</b><span>項自動化測試，全數通過</span></div>
         <div><b>No.1</b><span>App Store 生活風格（上架首日 2026/11/24）</span></div>
       </div>
 
@@ -493,7 +493,7 @@ footer a { text-decoration: none; color: var(--ink); }
             <tbody>
               <tr><td class="k">Load Balancer</td><td><span class="st host">平台託管</span></td><td>流量入口由 Supabase 的 API Gateway 處理，不自行架設。</td></tr>
               <tr><td class="k">Redis 快取</td><td><span class="st no">未使用</span></td><td>讀取是「訂閱後由伺服器推送」，不是反覆查詢同一份熱門資料，快取效益低；查詢效能靠索引解決。唯一需要跨執行個體共用的 APNs JWT 存在 PostgreSQL 設定表（見案例二）。</td></tr>
-              <tr><td class="k">Docker</td><td><span class="st no">未使用</span></td><td>後端全部託管，資料庫變更以 migration 檔用 Supabase CLI 推送，環境可由 87 個 migration 依序重建。</td></tr>
+              <tr><td class="k">Docker</td><td><span class="st no">未使用</span></td><td>後端全部託管，資料庫變更以 migration 檔用 Supabase CLI 推送，環境可由 88 個 migration 依序重建。</td></tr>
               <tr><td class="k">Swagger</td><td><span class="st alt">本頁表格</span></td><td>API 是資料庫函式，不是自寫的 REST 路由。主要介面與錯誤碼整理在第 03 章。</td></tr>
               <tr><td class="k">CI/CD</td><td><span class="st alt">本機流水線</span></td><td>發版由本機的一鍵腳本串起檢查、測試、打包、送審與 Git 標記（第 04 章）；iOS 簽署憑證與商店金鑰都在這台 Mac 上，個人開發先不搬到雲端。雲端 CI（GitHub Actions 跑 analyze／test）是下一步。</td></tr>
             </tbody>
@@ -762,7 +762,7 @@ footer a { text-decoration: none; color: var(--ink); }
         <p>測試分兩層：App 端用 Flutter 測試，伺服器端的 SQL 邏輯用回滾測試。修 bug 時先寫一個會失敗的回歸測試，再修正。</p>
         <figure class="panel">
           <div class="covhead">
-            <div><b>387</b> <span class="ok">項全部通過</span></div>
+            <div><b>388</b> <span class="ok">項全部通過</span></div>
             <span><code>flutter test --coverage</code> · 2026-12-07 執行</span>
           </div>
           <div class="cov" role="img" aria-label="Flutter 行覆蓋率：整體 44.5%；core 61.7%、widgets 52.5%、features 44.6%、data 44.3%、services 23.9%">
