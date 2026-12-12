@@ -12,7 +12,7 @@
 
 | 作品 | 一句話 | 狀態與規模 | 架構類型 | 最能看出什麼 |
 |---|---|---|---|---|
-| **[LoveBank](lovebank/README.md)** 情侶虛擬網銀 | 做家務賺點數、伴侶核卡兌換願望的雙人即時 App | App Store 上架（首日 2026/11/24 生活風格第 1 名）・Google Play 正式版（2026/12/10）・**9,000+ 使用者（截至 2026/12/11）、2,600+ 對情侶**・16 天上架 13 個版本 | 雲端即時同步（Supabase） | 後端權限設計、多人即時、爆量後的效能調校、線上營運 |
+| **[LoveBank](lovebank/README.md)** 情侶虛擬網銀 | 做家務賺點數、伴侶核卡兌換願望的雙人即時 App | App Store 上架（首日 2026/11/24 生活風格第 1 名）・Google Play 正式版（2026/12/10）・**9,000+ 使用者（截至 2026/12/12）、2,600+ 對情侶**・16 天上架 13 個版本 | 雲端即時同步（Supabase） | 後端權限設計、多人即時、爆量後的效能調校、線上營運 |
 | **[暖薪 Warmwage](warmwage/README.md)** | 依《勞動基準法》試算實領薪資、加班費與請假扣款 | App Store 上架・iOS／網頁 | 本機優先、端對端加密 | 複雜規則建模、資料絕不遺失、1,360+ 項測試 |
 | **[ClearPath 輕帳](clearpath/README.md)** | 債務還款試算＋記帳，算出無債日期與每日可花預算 | App Store 上架（iPhone／iPad） | 本機 SQLite（Drift） | 金額精度、純函式引擎與不變量測試、schema 遷移 |
 | **[FamilyBank](familybank/README.md)** 家庭虛擬銀行 | 小孩做家務賺點數、家長一鍵審核 | App Store 審核中 | 雲端即時同步（多角色） | 角色權限、匿名登入綁定、資料庫突變測試 |
@@ -127,7 +127,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![LoveBank](lovebank/screenshots/69_home_dashboard.jpg) | **類型**：雙人即時同步的情侶互動 App（iOS＋Android，中英雙語）・**已上架 App Store 與 Google Play**<br><br>**規模**：9,000+ 位使用者（截至 2026/12/11）、2,600+ 對情侶；App 約 5.1 萬行 Dart、92 個 migration、11 個 Edge Functions<br><br>**代表功能**：情侶雙卡與審核、愛情小法庭（可上訴二審）、心情日記、每日一問（400 題不重複）、節日點燈祈福、招財寵物與溫馨小家、雙人行事曆、共同記帳（多專案多幣別）、iOS 塗鴉與在一起天數小工具（含鎖定畫面）<br><br>**技術**：Flutter · Riverpod · Supabase（RLS、Realtime、pg_cron、pg_net、Edge Functions）· APNs／FCM · RevenueCat · WidgetKit<br><br>👉 [技術說明](lovebank/README.md)　🖼️ [完整功能與截圖](lovebank/FEATURES.md)　📱 [App Store](https://apps.apple.com/tw/app/id6835877857)　🤖 [Google Play](https://play.google.com/store/apps/details?id=com.lovebank.couple.app) |
+| ![LoveBank](lovebank/screenshots/69_home_dashboard.jpg) | **類型**：雙人即時同步的情侶互動 App（iOS＋Android，中英雙語）・**已上架 App Store 與 Google Play**<br><br>**規模**：9,000+ 位使用者（截至 2026/12/12）、2,600+ 對情侶；App 約 5.1 萬行 Dart、92 個 migration、11 個 Edge Functions<br><br>**代表功能**：情侶雙卡與審核、愛情小法庭（可上訴二審）、心情日記、每日一問（400 題不重複）、節日點燈祈福、招財寵物與溫馨小家、雙人行事曆、共同記帳（多專案多幣別）、iOS 塗鴉與在一起天數小工具（含鎖定畫面）<br><br>**技術**：Flutter · Riverpod · Supabase（RLS、Realtime、pg_cron、pg_net、Edge Functions）· APNs／FCM · RevenueCat · WidgetKit<br><br>👉 [技術說明](lovebank/README.md)　🖼️ [完整功能與截圖](lovebank/FEATURES.md)　📱 [App Store](https://apps.apple.com/tw/app/id6835877857)　🤖 [Google Play](https://play.google.com/store/apps/details?id=com.lovebank.couple.app) |
 
 ### 暖薪 Warmwage
 
