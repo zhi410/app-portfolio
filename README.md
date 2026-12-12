@@ -143,7 +143,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![ClearPath 輕帳](clearpath/screenshots/01_payoff_date.jpg) | **類型**：債務與還款管理工具（iPhone／iPad）・**已上架 App Store**<br><br>**代表功能**：雪崩法、雪球法與自訂排序；「每月多還」即時試算；每日預算（收入扣掉還債與必要開銷，算出今天還可以花多少）；貸款與分期期數（補登已繳期數，看清還了幾期、剩幾期）；一句話離線記帳；收支統計、分類預算與固定收支<br><br>**技術**：Flutter · Riverpod · Drift（SQLite）· 整數「分」與基點計算 · RevenueCat · App Store Connect API<br><br>📲 [App Store](https://apps.apple.com/tw/app/id6839629868)　👉 [技術說明](clearpath/README.md)　🖼️ [完整功能與截圖](clearpath/FEATURES.md) |
+| ![ClearPath 輕帳](clearpath/screenshots/01_payoff_date.jpg) | **類型**：債務與還款管理工具（iPhone／iPad）・**已上架 App Store**<br><br>**代表功能**：毛玻璃介面（暖色漸層、半透明玻璃卡片）；雪崩法、雪球法與自訂排序；「每月多還」即時試算；每日預算（收入扣掉還債與必要開銷，算出今天還可以花多少）；貸款與分期期數（補登已繳期數，看清還了幾期、剩幾期）；一句話離線記帳；收支統計、分類預算與固定收支<br><br>**技術**：Flutter · Riverpod · Drift（SQLite）· 整數「分」與基點計算 · RevenueCat · App Store Connect API<br><br>📲 [App Store](https://apps.apple.com/tw/app/id6839629868)　👉 [技術說明](clearpath/README.md)　🖼️ [完整功能與截圖](clearpath/FEATURES.md) |
 
 ### FamilyBank 家庭虛擬銀行
 
