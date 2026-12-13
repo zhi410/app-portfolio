@@ -1,0 +1,53 @@
+{
+  "lovebank": {
+    "bundle": "com.lovebank.couple.app",
+    "id": 6835877857,
+    "version": "1.2.25",
+    "released": "2026-11-23",
+    "updated": "2026-12-13"
+  },
+  "warmwage": {
+    "bundle": "com.zhi410.warmwage",
+    "tests": {
+      "flutter": 1361
+    },
+    "id": 6833072790,
+    "version": "1.0.8",
+    "released": "2026-11-20",
+    "updated": "2026-12-10"
+  },
+  "clearpath": {
+    "bundle": "com.clearpath.clearpathApp",
+    "tests": {
+      "flutter": 160
+    },
+    "id": 6839629868,
+    "version": "1.4.1",
+    "released": "2026-11-30",
+    "updated": "2026-12-13"
+  },
+  "familybank": {
+    "bundle": "com.familybank.kids.app",
+    "tests": {
+      "flutter": 72
+    }
+  },
+  "couplebudget": {
+    "bundle": "com.couplebudget.duo.app",
+    "tests": {
+      "flutter": 61,
+      "server": 34
+    },
+    "id": 6843980100,
+    "version": "1.1.0",
+    "released": "2026-12-10",
+    "updated": "2026-12-12"
+  },
+  "haohaozu": {
+    "bundle": "com.haohaozu.app",
+    "tests": {
+      "flutter": 92,
+      "server": 7
+    }
+  }
+}

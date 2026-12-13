@@ -8,7 +8,7 @@
 
 | 項目 | 狀態／連結 |
 |---|---|
-| App Store | [https://apps.apple.com/tw/app/id6839629868](https://apps.apple.com/tw/app/id6839629868)（iPhone、iPad）；目前版本 1.4.0（毛玻璃介面、貸款與分期期數、每日預算） |
+| App Store | [https://apps.apple.com/tw/app/id6839629868](https://apps.apple.com/tw/app/id6839629868)（iPhone、iPad）；目前版本 <!--v:version-clearpath-->1.4.1<!--/v-->（毛玻璃介面、貸款與分期期數、每日預算） |
 | 隱私權政策與使用條款 | https://zhi410.github.io/clearpath-legal/ |
 
 **完整功能與截圖**：[FEATURES.md](FEATURES.md)
@@ -125,7 +125,7 @@ ClearPath 沒有對外開放的伺服器 API；這一章說明 App 內部的模�
 
 ### 4.1 測試
 
-- **單元與畫面測試：158 項**，`flutter analyze` 必須零警告、測試全部通過才能打包
+- **單元與畫面測試：<!--v:tests-app-clearpath-->160<!--/v--> 項**，`flutter analyze` 必須零警告、測試全部通過才能打包
   - 還款引擎：月利息四捨五入、雪崩／雪球／自訂排序、零利率、預算低於或等於利息、超過試算上限；並驗證「總還款 ＝ 本金 ＋ 利息」與「餘額逐月不增加」兩個不變量，以及雪崩法總利息不高於雪球法
   - 多還試算：多還能提前上岸並省下利息、多還 0 元差異為 0、原本無法歸零的情境
   - 一句話記帳：16 個案例，涵蓋支出、收入、借入、借出、還款、收回、萬元單位、日圓、美元小數、分期、去除量詞與無效輸入

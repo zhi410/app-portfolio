@@ -127,6 +127,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px)}
 .pillars{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .pillars li{padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:15px;color:var(--soft)}
 .case .cta{margin-top:26px}
+.ver{margin-top:14px;font-size:14px;color:var(--mute)}
 /* gallery */
 .gal-wrap{position:relative;margin-top:40px}
 .gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
@@ -635,7 +636,7 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
  <div class="wrap">
   <span class="label"><span class="zh">獨立 App 開發者 · Flutter</span><span class="en">Independent app developer · Flutter</span></span>
   <h1><span class="zh">嗨，我是 Hazel。</span><span class="en">Hi, I'm Hazel.</span></h1>
-  <p class="lead"><span class="zh">專注 Flutter 跨平台開發的獨立 App 開發者，具資訊管理背景。獨立負責產品從需求研究、規格設計、開發測試到上架營運的完整週期；目前已完成六款 App（四款上架、兩款審核中），其中 LoveBank 上架首日即登上 App Store 生活風格排行榜第一名。</span><span class="en">An independent app developer specializing in cross-platform Flutter, with a background in information management. I own the full product lifecycle — research, specification, development, testing, release and operations — and have built six apps (four released, two in App Store review), including LoveBank, which reached #1 in the App Store Lifestyle chart on launch day.</span></p>
+  <p class="lead"><span class="zh">專注 Flutter 跨平台開發的獨立 App 開發者，具資訊管理背景。獨立負責產品從需求研究、規格設計、開發測試到上架營運的完整週期；目前已完成<!--v:lead-zh-->六款 App（四款上架、兩款審核中）<!--/v-->，其中 LoveBank 上架首日即登上 App Store 生活風格排行榜第一名。</span><span class="en">An independent app developer specializing in cross-platform Flutter, with a background in information management. I own the full product lifecycle — research, specification, development, testing, release and operations — and have built <!--v:lead-en-->six apps (four released, two in App Store review)<!--/v-->, including LoveBank, which reached #1 in the App Store Lifestyle chart on launch day.</span></p>
   <div class="apps">
    <a class="app lbk" href="#lovebank"><span class="edge"></span><span class="spot"></span>
     <div class="dev shot"><img src="img/lb-44_cozy_home.jpg" alt=""></div>
@@ -670,7 +671,7 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
     <div class="dev shot"><img src="img/fb-child_home.jpg" alt=""></div>
     <div class="ab">
     <img class="icon" src="img/icon-familybank.png" alt="FamilyBank App 圖示">
-    <span class="badge"><span class="zh">App Store 審核中</span><span class="en">In App Store review</span></span>
+    <span class="badge"><!--v:badge-familybank--><span class="zh">App Store 審核中</span><span class="en">In App Store review</span><!--/v--></span>
     <div><h2>FamilyBank</h2><span class="t"><span class="zh">家庭虛擬銀行</span><span class="en">A family bank for chores</span></span></div>
     <p><span class="zh">小孩做家務賺點數，爸媽審核入帳，存起來換獎勵。小孩不用帳號，輸入綁定碼就能開始。</span><span class="en">Kids earn points for chores, parents approve them, and points are saved for rewards. Kids need no account, just a link code.</span></p>
     <div class="go"><span><span class="zh">查看作品</span><span class="en">View project</span><br><span class="plat">iOS · Android</span></span><i>→</i></div>
@@ -690,7 +691,7 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
     <div class="dev shot"><img src="img/hhz-home.jpg" alt=""></div>
     <div class="ab">
     <img class="icon" src="img/icon-haohaozu.png" alt="好好租 App 圖示">
-    <span class="badge"><span class="zh">最新作品 · App Store 審核中</span><span class="en">Newest · In App Store review</span></span>
+    <span class="badge"><span class="zh">最新作品 ·</span><span class="en">Newest ·</span><!--v:badge-haohaozu--><span class="zh">App Store 審核中</span><span class="en">In App Store review</span><!--/v--></span>
     <div><h2><span class="zh">好好租</span><span class="en">Haohaozu</span></h2><span class="t"><span class="zh">租屋生存指南</span><span class="en">A renter’s survival guide</span></span></div>
     <p><span class="zh">房客用的租屋管家。拍電表就能試算電費有沒有可能多收，屋況一區一區拍照記錄，報修和退租都有紀錄可查。</span><span class="en">A rental companion for tenants. Photograph the meter to check your electricity charge, record the room area by area, and keep every repair and move-out detail on file.</span></p>
     <div class="go"><span><span class="zh">查看作品</span><span class="en">View project</span><br><span class="plat">iOS · iPadOS</span></span><i>→</i></div>
@@ -714,7 +715,7 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
    <h3 class="ttl">LoveBank</h3>
    <p class="tag"><span class="zh">情侶專屬虛擬網銀</span><span class="en">A private bank for two</span></p>
    <p class="pitch"><span class="zh">做家務賺寵愛幣，刷情侶卡兌換願望。兩支手機，即時同步。</span><span class="en">Earn Love Coins for chores, swipe for wishes. Two phones, always in sync.</span></p>
-   <div class="cta"><a class="btn pri" href="https://apps.apple.com/tw/app/id6835877857" target="_blank" rel="noopener">App Store ↗</a><a class="btn pri" href="https://play.google.com/store/apps/details?id=com.lovebank.couple.app" target="_blank" rel="noopener">Google Play ↗</a><a class="btn sec" href="https://zhi410.github.io/app-portfolio/interview.html" target="_blank" rel="noopener"><span class="zh">技術解析</span><span class="en">Tech deep dive</span> ↗</a><a class="btn sec" href="https://github.com/zhi410/app-portfolio/blob/main/lovebank/README.md" target="_blank" rel="noopener"><span class="zh">完整技術文件</span><span class="en">Full write-up</span> ↗</a></div>
+   <div class="cta"><a class="btn pri" href="https://apps.apple.com/tw/app/id6835877857" target="_blank" rel="noopener">App Store ↗</a><a class="btn pri" href="https://play.google.com/store/apps/details?id=com.lovebank.couple.app" target="_blank" rel="noopener">Google Play ↗</a><a class="btn sec" href="https://zhi410.github.io/app-portfolio/interview.html" target="_blank" rel="noopener"><span class="zh">技術解析</span><span class="en">Tech deep dive</span> ↗</a><a class="btn sec" href="https://github.com/zhi410/app-portfolio/blob/main/lovebank/README.md" target="_blank" rel="noopener"><span class="zh">完整技術文件</span><span class="en">Full write-up</span> ↗</a></div><!--v:ver-lovebank--><p class="ver"><span class="zh">App Store 目前版本 1.2.25・2026/12/13 更新</span><span class="en">App Store version 1.2.25 · updated Dec 13, 2026</span></p><!--/v-->
   </header>
   <div class="showcase" aria-hidden="true">
    <div class="dev s-l"><img src="img/lb-35_date_signature.jpg" alt=""></div>
@@ -750,14 +751,14 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
    <h3 class="ttl">暖薪 Warmwage</h3>
    <p class="tag"><span class="zh">你的薪水，真的算對了嗎？</span><span class="en">Is your paycheck actually right?</span></p>
    <p class="pitch"><span class="zh">依台灣勞基法，把薪資單逐項算清楚。不用註冊，資料只存在你的手機。</span><span class="en">Every line of your payslip, worked out under Taiwan labor law. No sign-up; data never leaves your phone.</span></p>
-   <div class="cta"><a class="btn pri" href="https://apps.apple.com/tw/app/id6833072790" target="_blank" rel="noopener">App Store ↗</a><a class="btn sec" href="https://zhi410.github.io/my_app_web/" target="_blank" rel="noopener"><span class="zh">網頁版</span><span class="en">Web app</span> ↗</a><a class="btn sec" href="https://github.com/zhi410/app-portfolio/blob/main/warmwage/README.md" target="_blank" rel="noopener"><span class="zh">完整技術文件</span><span class="en">Full write-up</span> ↗</a></div>
+   <div class="cta"><a class="btn pri" href="https://apps.apple.com/tw/app/id6833072790" target="_blank" rel="noopener">App Store ↗</a><a class="btn sec" href="https://zhi410.github.io/my_app_web/" target="_blank" rel="noopener"><span class="zh">網頁版</span><span class="en">Web app</span> ↗</a><a class="btn sec" href="https://github.com/zhi410/app-portfolio/blob/main/warmwage/README.md" target="_blank" rel="noopener"><span class="zh">完整技術文件</span><span class="en">Full write-up</span> ↗</a></div><!--v:ver-warmwage--><p class="ver"><span class="zh">App Store 目前版本 1.0.8・2026/12/10 更新</span><span class="en">App Store version 1.0.8 · updated Dec 10, 2026</span></p><!--/v-->
   </header>
   <div class="showcase" aria-hidden="true">
    <div class="dev s-l"><img src="img/ww-02_leave_calendar.jpg" alt=""></div>
    <div class="dev s-c"><img src="img/ww-24_space_theme.jpg" alt=""></div>
    <div class="dev s-r"><img src="img/ww-27_lucky_cat_light.jpg" alt=""></div>
   </div>
-  <div class="launch"><div><b>1,360+</b><span><span class="zh">項自動化測試</span><span class="en">automated tests</span></span></div><div><b>93%</b><span><span class="zh">測試覆蓋率</span><span class="en">test coverage</span></span></div><div><b>0</b><span><span class="zh">台伺服器，資料只在你手機</span><span class="en">servers — data stays on your phone</span></span></div></div>
+  <div class="launch"><div><b><!--v:tests-warmwage-->1,360+<!--/v--></b><span><span class="zh">項自動化測試</span><span class="en">automated tests</span></span></div><div><b>93%</b><span><span class="zh">測試覆蓋率</span><span class="en">test coverage</span></span></div><div><b>0</b><span><span class="zh">台伺服器，資料只在你手機</span><span class="en">servers — data stays on your phone</span></span></div></div>
   <div class="scenes">
    <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/ww-01_dashboard.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">薪資大盤</span><span class="en">Pay dashboard</span></span><h4><span class="zh">薪水，一眼看懂</span><span class="en">Your pay, at a glance</span></h4><p><span class="zh">底薪、加班、勞健保、所得稅逐項拆開，每個月自己就能對帳。</span><span class="en">Base pay, overtime, insurance and tax broken out line by line, so you can check every month.</span></p></div></article>
    <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/ww-04_violation.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">勞基法照妖鏡</span><span class="en">Labor-law alerts</span></span><h4><span class="zh">老闆違法，它會提醒你</span><span class="en">It flags when the law is broken</span></h4><p><span class="zh">連續出勤、超時加班即時警示，並附上法條和罰則。</span><span class="en">Instant warnings for too many workdays or overtime, with the law and the penalty attached.</span></p></div></article>
@@ -785,14 +786,14 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
    <h3 class="ttl">ClearPath 輕帳</h3>
    <p class="tag"><span class="zh">看清歸零的那一天</span><span class="en">See the day your debt hits zero</span></p>
    <p class="pitch"><span class="zh">每月多還一點，能早幾個月上岸？拖一下滑桿就知道。收入先扣掉還債和房租水電，再告訴你今天還可以花多少。不用註冊、不綁銀行，資料只存在你的手機。</span><span class="en">How much sooner are you debt-free if you pay a little more? Drag a slider to find out. Your income, minus debt payments and bills, becomes a daily spending limit. No sign-up, no bank link, and your data stays on your phone.</span></p>
-   <div class="cta"><a class="btn pri" href="https://apps.apple.com/tw/app/id6839629868" target="_blank" rel="noopener">App Store ↗</a><a class="btn sec" href="https://zhi410.github.io/clearpath-legal/" target="_blank" rel="noopener"><span class="zh">隱私權與條款</span><span class="en">Privacy &amp; terms</span> ↗</a></div>
+   <div class="cta"><a class="btn pri" href="https://apps.apple.com/tw/app/id6839629868" target="_blank" rel="noopener">App Store ↗</a><a class="btn sec" href="https://zhi410.github.io/clearpath-legal/" target="_blank" rel="noopener"><span class="zh">隱私權與條款</span><span class="en">Privacy &amp; terms</span> ↗</a></div><!--v:ver-clearpath--><p class="ver"><span class="zh">App Store 目前版本 1.4.1・2026/12/13 更新</span><span class="en">App Store version 1.4.1 · updated Dec 13, 2026</span></p><!--/v-->
   </header>
   <div class="showcase" aria-hidden="true">
    <div class="dev s-l"><img src="img/cp-03_slider.jpg" alt=""></div>
    <div class="dev s-c"><img src="img/cp-01_payoff_date.jpg" alt=""></div>
    <div class="dev s-r"><img src="img/cp-05_certificate.jpg" alt=""></div>
   </div>
-  <div class="launch"><div><b>158</b><span><span class="zh">項自動化測試，全數通過</span><span class="en">automated tests, all passing</span></span></div><div><b>3</b><span><span class="zh">種還款策略：雪崩、雪球、自訂</span><span class="en">payoff strategies: avalanche, snowball, custom</span></span></div><div><b>0</b><span><span class="zh">台伺服器存放你的債務資料</span><span class="en">servers holding your debt data</span></span></div></div>
+  <div class="launch"><div><b><!--v:tests-clearpath-->160<!--/v--></b><span><span class="zh">項自動化測試，全數通過</span><span class="en">automated tests, all passing</span></span></div><div><b>3</b><span><span class="zh">種還款策略：雪崩、雪球、自訂</span><span class="en">payoff strategies: avalanche, snowball, custom</span></span></div><div><b>0</b><span><span class="zh">台伺服器存放你的債務資料</span><span class="en">servers holding your debt data</span></span></div></div>
   <div class="scenes">
    <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/cp-01_payoff_date.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">債務總覽</span><span class="en">All debts</span></span><h4><span class="zh">欠人的、別人欠的，分開記</span><span class="en">What you owe and what you’re owed, kept apart</span></h4><p><span class="zh">新台幣、美元、日圓各自加總，不同幣別絕不混在一起。</span><span class="en">Each currency is totalled on its own and never mixed with another.</span></p></div></article>
    <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/cp-02_step_chart.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">還款計畫</span><span class="en">Payoff plan</span></span><h4><span class="zh">餘額只在還款那天往下跳</span><span class="en">The balance drops only when you pay</span></h4><p><span class="zh">用階梯圖畫出真實的還款節奏，不用平滑曲線美化進度。</span><span class="en">A step chart shows the real rhythm of repayment instead of a smoothed-over curve.</span></p></div></article>
@@ -821,14 +822,14 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
    <h3 class="ttl">FamilyBank</h3>
    <p class="tag"><span class="zh">家庭虛擬銀行</span><span class="en">A family bank for chores</span></p>
    <p class="pitch"><span class="zh">做家務賺點數、存起來換獎勵。爸媽審核入帳，小孩從小練習努力、等待和存錢。</span><span class="en">Do chores, earn points, save up for rewards. Parents approve every deposit while kids learn effort, patience and saving.</span></p>
-   <div class="cta"><span class="btn off">App Store · <span class="zh">審核中</span><span class="en">in review</span></span></div>
+   <div class="cta"><!--v:cta-familybank--><span class="btn off">App Store · <span class="zh">審核中</span><span class="en">in review</span></span><!--/v--></div><!--v:ver-familybank--><!--/v-->
   </header>
   <div class="showcase" aria-hidden="true">
    <div class="dev s-l"><img src="img/fb-parent_review.jpg" alt=""></div>
    <div class="dev s-c"><img src="img/fb-child_home.jpg" alt=""></div>
    <div class="dev s-r"><img src="img/fb-badge_wall.jpg" alt=""></div>
   </div>
-  <div class="launch"><div><b>72</b><span><span class="zh">項 App 自動化測試，全數通過</span><span class="en">app tests, all passing</span></span></div><div><b>18</b><span><span class="zh">個成就徽章，讓好習慣看得見</span><span class="en">badges that make good habits visible</span></span></div><div><b>0</b><span><span class="zh">個小孩需要註冊帳號</span><span class="en">kids who need to sign up</span></span></div></div>
+  <div class="launch"><div><b><!--v:tests-familybank-->72<!--/v--></b><span><span class="zh">項 App 自動化測試，全數通過</span><span class="en">app tests, all passing</span></span></div><div><b>18</b><span><span class="zh">個成就徽章，讓好習慣看得見</span><span class="en">badges that make good habits visible</span></span></div><div><b>0</b><span><span class="zh">個小孩需要註冊帳號</span><span class="en">kids who need to sign up</span></span></div></div>
   <div class="scenes">
    <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/fb-child_home.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">小孩首頁</span><span class="en">Kid’s home</span></span><h4><span class="zh">今天能做什麼，一眼就懂</span><span class="en">Today’s chores at a glance</span></h4><p><span class="zh">做完按一下就送出，點數和存錢目標的進度一起長大。</span><span class="en">Tap Done when finished and watch points and savings goals grow.</span></p></div></article>
    <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/fb-parent_review.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">家長審核</span><span class="en">Parent review</span></span><h4><span class="zh">爸媽一鍵核准</span><span class="en">Approve with one tap</span></h4><p><span class="zh">小孩一送出就推播通知，可以核准、退回並附上原因，也能一次全部核准。</span><span class="en">A push arrives the moment a chore is sent. Approve, decline with a note, or approve everything at once.</span></p></div></article>
@@ -855,14 +856,14 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
    <h3 class="ttl">CoupleBudget</h3>
    <p class="tag"><span class="zh">雙人預算</span><span class="en">Budget for two</span></p>
    <p class="pitch"><span class="zh">今天還能花多少？兩人共用一個月預算，每天自動算好，月底一鍵拆帳。</span><span class="en">What can we still spend today? One monthly budget for two, worked out every day and settled with one tap.</span></p>
-   <div class="cta"><a class="btn pri" href="https://apps.apple.com/tw/app/id6843980100" target="_blank" rel="noopener">App Store ↗</a><a class="btn sec" href="https://zhi410.github.io/couplebudget-legal/" target="_blank" rel="noopener"><span class="zh">隱私權與條款</span><span class="en">Privacy &amp; terms</span> ↗</a></div>
+   <div class="cta"><a class="btn pri" href="https://apps.apple.com/tw/app/id6843980100" target="_blank" rel="noopener">App Store ↗</a><a class="btn sec" href="https://zhi410.github.io/couplebudget-legal/" target="_blank" rel="noopener"><span class="zh">隱私權與條款</span><span class="en">Privacy &amp; terms</span> ↗</a></div><!--v:ver-couplebudget--><p class="ver"><span class="zh">App Store 目前版本 1.1.0・2026/12/12 更新</span><span class="en">App Store version 1.1.0 · updated Dec 12, 2026</span></p><!--/v-->
   </header>
   <div class="showcase" aria-hidden="true">
    <div class="dev s-l"><img src="img/cbd-settlement.jpg" alt=""></div>
    <div class="dev s-c"><img src="img/cbd-home.jpg" alt=""></div>
    <div class="dev s-r"><img src="img/cbd-automation.jpg" alt=""></div>
   </div>
-  <div class="launch"><div><b>95</b><span><span class="zh">項 App 與伺服器自動化測試，全數通過</span><span class="en">app and server tests, all passing</span></span></div><div><b>3</b><span><span class="zh">種花費歸屬：公費、代墊、私房錢</span><span class="en">kinds of spending: shared, covered, private</span></span></div><div><b>0</b><span><span class="zh">筆私房錢會被另一半看到</span><span class="en">private expenses your partner can see</span></span></div></div>
+  <div class="launch"><div><b><!--v:tests-couplebudget-->95<!--/v--></b><span><span class="zh">項 App 與伺服器自動化測試，全數通過</span><span class="en">app and server tests, all passing</span></span></div><div><b>3</b><span><span class="zh">種花費歸屬：公費、代墊、私房錢</span><span class="en">kinds of spending: shared, covered, private</span></span></div><div><b>0</b><span><span class="zh">筆私房錢會被另一半看到</span><span class="en">private expenses your partner can see</span></span></div></div>
   <div class="scenes">
    <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/cbd-home.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">今日剩餘</span><span class="en">Left today</span></span><h4><span class="zh">今天還能花多少，一打開就知道</span><span class="en">Open the app, see what’s left</span></h4><p><span class="zh">昨天省下的錢平均分到剩下的日子，超支也一樣。額度用完就進入赤字保護模式，清楚顯示本月超支多少。</span><span class="en">Yesterday’s savings are spread over the rest of the month, and so is overspending. When the money runs out, deficit mode shows exactly how far over you are.</span></p></div></article>
    <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/cbd-settlement.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">一鍵拆帳</span><span class="en">Settle up</span></span><h4><span class="zh">月底誰給誰，一次算清</span><span class="en">Who owes whom, worked out for you</span></h4><p><span class="zh">公費依兩人比例分攤，代墊全額歸還，一鍵複製明細傳給對方。每天省下的錢還能存進夢想存錢筒。</span><span class="en">Shared costs are split by your ratio and anything covered is paid back in full. Copy the breakdown in one tap, and put daily savings into a dream jar.</span></p></div></article>
@@ -889,14 +890,14 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
    <h3 class="ttl"><span class="zh">好好租</span><span class="en">Haohaozu</span></h3>
    <p class="tag"><span class="zh">租屋生存指南</span><span class="en">A renter’s survival guide</span></p>
    <p class="pitch"><span class="zh">從搬進去到搬出來，該記的都幫你記好。電費、屋況、報修，樣樣有紀錄。</span><span class="en">From move-in to move-out, everything worth keeping is on record.</span></p>
-   <div class="cta"><span class="btn off">App Store · <span class="zh">審核中</span><span class="en">in review</span></span><a class="btn sec" href="https://zhi410.github.io/haohaozu-legal/" target="_blank" rel="noopener"><span class="zh">隱私權與支援</span><span class="en">Privacy &amp; support</span> ↗</a></div>
+   <div class="cta"><!--v:cta-haohaozu--><span class="btn off">App Store · <span class="zh">審核中</span><span class="en">in review</span></span><!--/v--><a class="btn sec" href="https://zhi410.github.io/haohaozu-legal/" target="_blank" rel="noopener"><span class="zh">隱私權與支援</span><span class="en">Privacy &amp; support</span> ↗</a></div><!--v:ver-haohaozu--><!--/v-->
   </header>
   <div class="showcase" aria-hidden="true">
    <div class="dev s-l"><img src="img/hhz-power.jpg" alt=""></div>
    <div class="dev s-c"><img src="img/hhz-home.jpg" alt=""></div>
    <div class="dev s-r"><img src="img/hhz-mates.jpg" alt=""></div>
   </div>
-  <div class="launch"><div><b>99</b><span><span class="zh">項 App 與伺服器自動化測試，全數通過</span><span class="en">app and server tests, all passing</span></span></div><div><b>8</b><span><span class="zh">個房間分區，記好就亮燈</span><span class="en">room areas that light up once recorded</span></span></div><div><b>0</b><span><span class="zh">張屋況照片會上傳到伺服器</span><span class="en">room photos uploaded to a server</span></span></div></div>
+  <div class="launch"><div><b><!--v:tests-haohaozu-->99<!--/v--></b><span><span class="zh">項 App 與伺服器自動化測試，全數通過</span><span class="en">app and server tests, all passing</span></span></div><div><b>8</b><span><span class="zh">個房間分區，記好就亮燈</span><span class="en">room areas that light up once recorded</span></span></div><div><b>0</b><span><span class="zh">張屋況照片會上傳到伺服器</span><span class="en">room photos uploaded to a server</span></span></div></div>
   <div class="scenes">
    <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/hhz-power.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">電費健檢</span><span class="en">Electricity check</span></span><h4><span class="zh">房東的電費，算對了嗎？</span><span class="en">Is the power bill right?</span></h4><p><span class="zh">拍電表帶入讀數，對照台電帳單的每度平均電價，馬上試算這期有沒有可能多收。需要確認時，App 會寫好一段客氣的訊息。</span><span class="en">Photograph the meter, compare it with the average price on the Taipower bill, and see whether you may have been overcharged. If you need to ask, the app drafts a polite message.</span></p></div></article>
    <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/hhz-home.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">屋況紀錄</span><span class="en">Room records</span></span><h4><span class="zh">記好一區，就亮一盞燈</span><span class="en">Every area you record lights up</span></h4><p><span class="zh">大門、牆面、冷氣、浴室一區一區拍照。房間剖面圖就是進度表，哪裡還沒記一眼就看到。拍照免費，也不限張數。</span><span class="en">Photograph the door, walls, air conditioner, bathroom and more. The room itself is the checklist, so you can see what’s left. Photos are free and unlimited.</span></p></div></article>

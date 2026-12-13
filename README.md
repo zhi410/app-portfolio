@@ -1,6 +1,6 @@
 # App 作品集｜Flutter 全端獨立開發
 
-一個人從需求訪談、法規或規則查證、設計、開發、測試，一路做到上架、營運監控與回應使用者回饋的六個 Flutter App。四個已上架 App Store，兩個審核中。
+一個人從需求訪談、法規或規則查證、設計、開發、測試，一路做到上架、營運監控與回應使用者回饋的<!--v:count-md-->六個 Flutter App。四個已上架 App Store，兩個審核中。<!--/v-->
 
 本 repo 是作品集展示用，**不包含原始碼**。本頁依五個面向橫向比較六個作品，每個作品的技術說明也依同樣的五章撰寫（完整功能與截圖另放在各作品的 FEATURES.md）：**一、專案背景與系統架構　二、資料庫設計　三、API 設計與安全機制　四、測試、部署與維運　五、開發難點與效能優化**。
 
@@ -13,11 +13,11 @@
 | 作品 | 一句話 | 狀態與規模 | 架構類型 | 最能看出什麼 |
 |---|---|---|---|---|
 | **[LoveBank](lovebank/README.md)** 情侶虛擬網銀 | 做家務賺點數、伴侶核卡兌換願望的雙人即時 App | App Store 上架（首日 2026/11/24 生活風格第 1 名）・Google Play 正式版（2026/12/10）・**9,000+ 使用者（截至 2026/12/12）、2,600+ 對情侶**・16 天上架 13 個版本 | 雲端即時同步（Supabase） | 後端權限設計、多人即時、爆量後的效能調校、線上營運 |
-| **[暖薪 Warmwage](warmwage/README.md)** | 依《勞動基準法》試算實領薪資、加班費與請假扣款 | App Store 上架・iOS／網頁 | 本機優先、端對端加密 | 複雜規則建模、資料絕不遺失、1,360+ 項測試 |
+| **[暖薪 Warmwage](warmwage/README.md)** | 依《勞動基準法》試算實領薪資、加班費與請假扣款 | App Store 上架・iOS／網頁 | 本機優先、端對端加密 | 複雜規則建模、資料絕不遺失、<!--v:tests-app-warmwage-->1,360+<!--/v--> 項測試 |
 | **[ClearPath 輕帳](clearpath/README.md)** | 債務還款試算＋記帳，算出無債日期與每日可花預算 | App Store 上架（iPhone／iPad） | 本機 SQLite（Drift） | 金額精度、純函式引擎與不變量測試、schema 遷移 |
-| **[FamilyBank](familybank/README.md)** 家庭虛擬銀行 | 小孩做家務賺點數、家長一鍵審核 | App Store 審核中 | 雲端即時同步（多角色） | 角色權限、匿名登入綁定、資料庫突變測試 |
+| **[FamilyBank](familybank/README.md)** 家庭虛擬銀行 | 小孩做家務賺點數、家長一鍵審核 | <!--v:status-familybank-->App Store 審核中<!--/v--> | 雲端即時同步（多角色） | 角色權限、匿名登入綁定、資料庫突變測試 |
 | **[CoupleBudget](couplebudget/README.md)** 雙人預算 | 情侶共用月預算，每天算出「今天還能花多少」、月底一鍵拆帳 | App Store 上架・Google Play 封閉測試 | 雲端即時同步＋原生自動記帳 | 預算公式建模、RLS 隔離私房錢、捷徑與電子發票自動入帳 |
-| **[好好租](haohaozu/README.md)** 租屋生存指南 | 房客用的租屋管家：電費健檢、屋況拍照、報修與退租對比 | App Store 審核中（iPhone／iPad） | 本機 SQLite（Drift）＋選用的雲端共享帳本 | 裝置端文字辨識、法規試算、加密備份、資料最小化 |
+| **[好好租](haohaozu/README.md)** 租屋生存指南 | 房客用的租屋管家：電費健檢、屋況拍照、報修與退租對比 | <!--v:status-haohaozu-->App Store 審核中<!--/v-->（iPhone／iPad） | 本機 SQLite（Drift）＋選用的雲端共享帳本 | 裝置端文字辨識、法規試算、加密備份、資料最小化 |
 
 **我的角色**：六個作品都是獨立開發——產品規劃、UI、Flutter（Dart）、Supabase／PostgreSQL、Edge Functions（Deno）、iOS 原生小工具與 App Intents（Swift）、內購、推播、CI、上架自動化與上線後營運。
 
@@ -97,11 +97,11 @@ flowchart LR
 | 作品 | 測試 | 部署與維運 |
 |---|---|---|
 | LoveBank | 419 項 Flutter 測試；每個伺服器模組都有 **SQL 回滾測試**（建立假使用者、切換身分、驗證直接改表會被擋，最後拋例外讓一切回滾）；原始碼掃描測試防止重複犯錯 | 「先上 migration、再發 App」；App Store Connect／Google Play API 腳本送審；Discord 即時訂閱通知、每日日報、每 5 分鐘負載告警、使用者回饋管理台 |
-| 暖薪 | **1,360+ 項**、覆蓋率約 93%；30 組設定 112 筆特性測試、31 張 golden test（Mac／Linux 兩套）；Swift 小工具邏輯與 Edge Function 各自有測試 | GitHub Actions 跑分析、測試、golden，通過才部署網頁版；送審前 TestFlight 實機清單 |
-| ClearPath | 158 項；還款引擎驗證「總還款＝本金＋利息」「餘額逐月不增加」等不變量 | App Store Connect API 腳本建立訂閱、定價、174 區上架與 `--release` 更新模式 |
-| FamilyBank | 72 項 Flutter 測試；3 組資料庫回滾測試在本機 PGlite 與雲端都跑，並以**突變測試**證明測試有效；雲端端到端冒煙測試 | Playwright 自動操作沒有 API 的後台；`integration_test` 自動示範＋錄影產生 App 預覽影片 |
-| CoupleBudget | 51 項 Flutter 測試（預算公式跨月、閏年、赤字、自訂起始日；拆帳比例與餘數）＋34 項 Deno 測試（發票合併、私房錢不推播、訂閱事件）；SQL 回滾測試驗證另一半讀不到私房錢 | 一條龍腳本以 App Store Connect、Google Play、RevenueCat API 建立訂閱與商品；Playwright 補完沒有 API 的後台；iOS 與 Google Play 同日送審 |
-| 好好租 | 92 項 Flutter 測試（內政部官方例子、隨機 500 組分帳、舊版資料庫升級、備份還原失敗）＋7 項 Deno 測試；給房東的訊息不得指控違規，也有測試把關 | App Store Connect API 腳本建立商品、上傳文案與截圖；資料庫回滾測試可在本機 PGlite 執行；Discord 訂閱通知與每日日報 |
+| 暖薪 | **<!--v:tests-app-warmwage-->1,360+<!--/v--> 項**、覆蓋率約 93%；30 組設定 112 筆特性測試、31 張 golden test（Mac／Linux 兩套）；Swift 小工具邏輯與 Edge Function 各自有測試 | GitHub Actions 跑分析、測試、golden，通過才部署網頁版；送審前 TestFlight 實機清單 |
+| ClearPath | <!--v:tests-app-clearpath-->160<!--/v--> 項；還款引擎驗證「總還款＝本金＋利息」「餘額逐月不增加」等不變量 | App Store Connect API 腳本建立訂閱、定價、174 區上架與 `--release` 更新模式 |
+| FamilyBank | <!--v:tests-app-familybank-->72<!--/v--> 項 Flutter 測試；3 組資料庫回滾測試在本機 PGlite 與雲端都跑，並以**突變測試**證明測試有效；雲端端到端冒煙測試 | Playwright 自動操作沒有 API 的後台；`integration_test` 自動示範＋錄影產生 App 預覽影片 |
+| CoupleBudget | <!--v:tests-app-couplebudget-->61<!--/v--> 項 Flutter 測試（預算公式跨月、閏年、赤字、自訂起始日；拆帳比例與餘數）＋<!--v:tests-server-couplebudget-->34<!--/v--> 項 Deno 測試（發票合併、私房錢不推播、訂閱事件）；SQL 回滾測試驗證另一半讀不到私房錢 | 一條龍腳本以 App Store Connect、Google Play、RevenueCat API 建立訂閱與商品；Playwright 補完沒有 API 的後台；iOS 與 Google Play 同日送審 |
+| 好好租 | <!--v:tests-app-haohaozu-->92<!--/v--> 項 Flutter 測試（內政部官方例子、隨機 500 組分帳、舊版資料庫升級、備份還原失敗）＋<!--v:tests-server-haohaozu-->7<!--/v--> 項 Deno 測試；給房東的訊息不得指控違規，也有測試把關 | App Store Connect API 腳本建立商品、上傳文案與截圖；資料庫回滾測試可在本機 PGlite 執行；Discord 訂閱通知與每日日報 |
 
 ---
 
@@ -158,7 +158,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![FamilyBank](familybank/screenshots/01_store_chores.jpg) | **類型**：多家長＋多小孩即時同步的親子家務 App（iOS＋Android，中英雙語）・**App Store 審核中**<br><br>**代表功能**：小孩免註冊綁定、家務審核中心、兌換保留點數、存錢筒定存、伺服器判定的成就徽章、一人訂閱全家共享<br><br>**技術**：Flutter · Riverpod 3 · Supabase（RLS、RPC、deferred trigger、Realtime、pg_cron、pg_net、Edge Functions）· PGlite · Playwright<br><br>👉 [技術說明](familybank/README.md)　🖼️ [完整功能與截圖](familybank/FEATURES.md) |
+| ![FamilyBank](familybank/screenshots/01_store_chores.jpg) | **類型**：多家長＋多小孩即時同步的親子家務 App（iOS＋Android，中英雙語）・**<!--v:statuslong-familybank-->App Store 審核中<!--/v-->**<br><br>**代表功能**：小孩免註冊綁定、家務審核中心、兌換保留點數、存錢筒定存、伺服器判定的成就徽章、一人訂閱全家共享<br><br>**技術**：Flutter · Riverpod 3 · Supabase（RLS、RPC、deferred trigger、Realtime、pg_cron、pg_net、Edge Functions）· PGlite · Playwright<br><br>👉 [技術說明](familybank/README.md)　🖼️ [完整功能與截圖](familybank/FEATURES.md) |
 
 ### CoupleBudget 雙人預算
 
@@ -174,7 +174,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![好好租](haohaozu/screenshots/01_store_home.jpg) | **類型**：房客用的租屋管家（iPhone／iPad，中英雙語）・**App Store 審核中**<br><br>**代表功能**：電費健檢（拍電表帶入讀數，對照帳單試算有沒有可能多收）、點亮房間的屋況拍照、報修時間軸、退租對比、累計繳費、室友分帳、提醒與小工具、加密備份<br><br>**技術**：Flutter · Riverpod 3 · Drift（SQLite）· Swift（Vision、CryptoKit、WidgetKit）· Supabase（RLS、RPC、Realtime、Edge Functions）· RevenueCat<br><br>👉 [技術說明](haohaozu/README.md)　🖼️ [完整功能與截圖](haohaozu/FEATURES.md) |
+| ![好好租](haohaozu/screenshots/01_store_home.jpg) | **類型**：房客用的租屋管家（iPhone／iPad，中英雙語）・**<!--v:statuslong-haohaozu-->App Store 審核中<!--/v-->**<br><br>**代表功能**：電費健檢（拍電表帶入讀數，對照帳單試算有沒有可能多收）、點亮房間的屋況拍照、報修時間軸、退租對比、累計繳費、室友分帳、提醒與小工具、加密備份<br><br>**技術**：Flutter · Riverpod 3 · Drift（SQLite）· Swift（Vision、CryptoKit、WidgetKit）· Supabase（RLS、RPC、Realtime、Edge Functions）· RevenueCat<br><br>👉 [技術說明](haohaozu/README.md)　🖼️ [完整功能與截圖](haohaozu/FEATURES.md) |
 
 ---
 
