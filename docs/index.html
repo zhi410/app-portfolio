@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hazel — App 作品集</title>
-<meta name="description" content="Hazel，獨立 App 開發者。以 Flutter 打造 LoveBank 情侶專屬虛擬網銀、暖薪 Warmwage、ClearPath 輕帳、FamilyBank 家庭虛擬銀行與 CoupleBudget 雙人預算。">
+<meta name="description" content="Hazel，獨立 App 開發者。以 Flutter 打造 LoveBank 情侶專屬虛擬網銀、暖薪 Warmwage、ClearPath 輕帳、FamilyBank 家庭虛擬銀行、CoupleBudget 雙人預算與好好租。">
 <meta property="og:title" content="Hazel — App 作品集">
-<meta property="og:description" content="獨立 App 開發者，以 Flutter 打造 LoveBank、暖薪 Warmwage、ClearPath 輕帳、FamilyBank 與 CoupleBudget。">
+<meta property="og:description" content="獨立 App 開發者，以 Flutter 打造 LoveBank、暖薪 Warmwage、ClearPath 輕帳、FamilyBank、CoupleBudget 與好好租。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -604,6 +604,13 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
 .case.cbd,.app.cbk{--acc:#3d74b8;--edge:rgba(61,116,184,.38)}
 .cbd .showcase::before{background:radial-gradient(closest-side,rgba(61,116,184,.28),transparent)}
 .app.cbk .badge{background:rgba(61,116,184,.1);border-color:rgba(61,116,184,.3);color:#2c5a92}
+/* 六個作品：中等寬度放不下導覽連結時收起來 */
+.dot{flex:none}
+@media(max-width:900px){.links{display:none}}
+/* ===== 好好租 Haohaozu ===== */
+.case.hhz,.app.hhk{--acc:#1d5b6b;--edge:rgba(29,91,107,.38)}
+.hhz .showcase::before{background:radial-gradient(closest-side,rgba(255,198,92,.34),transparent)}
+.app.hhk .badge{background:rgba(29,91,107,.1);border-color:rgba(29,91,107,.3);color:#174a57}
 </style>
 </head>
 <body>
@@ -617,6 +624,7 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
    <a href="#clearpath" data-nav="clearpath">ClearPath</a>
    <a href="#familybank" data-nav="familybank">FamilyBank</a>
    <a href="#couplebudget" data-nav="couplebudget">CoupleBudget</a>
+   <a href="#haohaozu" data-nav="haohaozu"><span class="zh">好好租</span><span class="en">Haohaozu</span></a>
   </div>
   <button class="lang" id="lang" type="button" aria-label="切換語言 / Switch language"><span class="zh">EN</span><span class="en">中文</span></button>
  </div>
@@ -627,7 +635,7 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
  <div class="wrap">
   <span class="label"><span class="zh">獨立 App 開發者 · Flutter</span><span class="en">Independent app developer · Flutter</span></span>
   <h1><span class="zh">嗨，我是 Hazel。</span><span class="en">Hi, I'm Hazel.</span></h1>
-  <p class="lead"><span class="zh">專注 Flutter 跨平台開發的獨立 App 開發者，具資訊管理背景。獨立負責產品從需求研究、規格設計、開發測試到上架營運的完整週期；目前已發表五款 App，其中 LoveBank 上架首日即登上 App Store 生活風格排行榜第一名。</span><span class="en">An independent app developer specializing in cross-platform Flutter, with a background in information management. I own the full product lifecycle — research, specification, development, testing, release and operations — and have released five apps, including LoveBank, which reached #1 in the App Store Lifestyle chart on launch day.</span></p>
+  <p class="lead"><span class="zh">專注 Flutter 跨平台開發的獨立 App 開發者，具資訊管理背景。獨立負責產品從需求研究、規格設計、開發測試到上架營運的完整週期；目前已完成六款 App（四款上架、兩款審核中），其中 LoveBank 上架首日即登上 App Store 生活風格排行榜第一名。</span><span class="en">An independent app developer specializing in cross-platform Flutter, with a background in information management. I own the full product lifecycle — research, specification, development, testing, release and operations — and have built six apps (four released, two in App Store review), including LoveBank, which reached #1 in the App Store Lifestyle chart on launch day.</span></p>
   <div class="apps">
    <a class="app lbk" href="#lovebank"><span class="edge"></span><span class="spot"></span>
     <div class="dev shot"><img src="img/lb-44_cozy_home.jpg" alt=""></div>
@@ -667,14 +675,25 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
     <p><span class="zh">小孩做家務賺點數，爸媽審核入帳，存起來換獎勵。小孩不用帳號，輸入綁定碼就能開始。</span><span class="en">Kids earn points for chores, parents approve them, and points are saved for rewards. Kids need no account, just a link code.</span></p>
     <div class="go"><span><span class="zh">查看作品</span><span class="en">View project</span><br><span class="plat">iOS · Android</span></span><i>→</i></div>
     </div>
-   <a class="app cbk wide" href="#couplebudget"><span class="edge"></span><span class="spot"></span>
+   </a>
+   <a class="app cbk" href="#couplebudget"><span class="edge"></span><span class="spot"></span>
     <div class="dev shot"><img src="img/cbd-home.jpg" alt=""></div>
     <div class="ab">
     <img class="icon" src="img/icon-couplebudget.png" alt="CoupleBudget App 圖示">
-    <span class="badge"><span class="zh">最新作品 · 2026 年 12 月上架 App Store</span><span class="en">Newest · On the App Store since Dec 2026</span></span>
+    <span class="badge"><span class="zh">2026 年 12 月上架 App Store</span><span class="en">On the App Store since Dec 2026</span></span>
     <div><h2>CoupleBudget</h2><span class="t"><span class="zh">雙人預算：今天還能花多少？</span><span class="en">Budget for two: what’s left today?</span></span></div>
     <p><span class="zh">情侶共用一個月預算，App 每天算出兩人今天還能花多少，昨天省下或超支自動攤到剩下的日子。花費分成公費、代墊和私房錢，月底一鍵拆帳；iPhone 付款後自動記帳，電子發票掃描就入帳。</span><span class="en">A shared monthly budget for couples. It works out what you can both still spend today and spreads yesterday’s savings or overspending over the rest of the month. Spending is shared, covered for your partner, or private, and settling up takes one tap. Phone payments log themselves and e-invoices go in with a scan.</span></p>
     <div class="go"><span><span class="zh">查看作品</span><span class="en">View project</span><br><span class="plat">iOS · Android</span></span><i>→</i></div>
+    </div>
+   </a>
+   <a class="app hhk" href="#haohaozu"><span class="edge"></span><span class="spot"></span>
+    <div class="dev shot"><img src="img/hhz-home.jpg" alt=""></div>
+    <div class="ab">
+    <img class="icon" src="img/icon-haohaozu.png" alt="好好租 App 圖示">
+    <span class="badge"><span class="zh">最新作品 · App Store 審核中</span><span class="en">Newest · In App Store review</span></span>
+    <div><h2><span class="zh">好好租</span><span class="en">Haohaozu</span></h2><span class="t"><span class="zh">租屋生存指南</span><span class="en">A renter’s survival guide</span></span></div>
+    <p><span class="zh">房客用的租屋管家。拍電表就能試算電費有沒有可能多收，屋況一區一區拍照記錄，報修和退租都有紀錄可查。</span><span class="en">A rental companion for tenants. Photograph the meter to check your electricity charge, record the room area by area, and keep every repair and move-out detail on file.</span></p>
+    <div class="go"><span><span class="zh">查看作品</span><span class="en">View project</span><br><span class="plat">iOS · iPadOS</span></span><i>→</i></div>
     </div>
    </a>
   </div>
@@ -857,11 +876,46 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
   <div class="tech"><div><b><span class="zh">私房錢隔離</span><span class="en">Privacy on the server</span></b><p><span class="zh">資料庫規則直接擋下，另一半的 App 連 API 都查不到，推播和小工具也不會出現。</span><span class="en">Database rules block it, so your partner’s app can’t even query it, and it never shows up in pushes or widgets.</span></p></div><div><b><span class="zh">離線也記得到</span><span class="en">Works offline</span></b><p><span class="zh">捷徑先把消費存在手機，連上網路再送出；每筆都有唯一編號，重送也不會重複扣。</span><span class="en">Shortcut payments wait on the phone until there’s a connection, and each one has a unique ID so resending never double-counts.</span></p></div><div><b><span class="zh">共同時區</span><span class="en">One shared clock</span></b><p><span class="zh">「今天」以兩人設定的時區計算，不看手機時間，每晚 23:59 自動結算。</span><span class="en">“Today” follows the couple’s time zone rather than each phone’s clock, and closes automatically at 23:59.</span></p></div></div>
   <div class="story2"><span class="label"><span class="zh">除錯實錄</span><span class="en">Debugging story</span></span><h4><span class="zh">同一杯咖啡被記了兩次</span><span class="en">The same coffee, logged twice</span></h4><ol><li><small><span class="zh">線索</span><span class="en">Clue</span></small><p><span class="zh">付款時記了一筆，掃描發票又多一筆</span><span class="en">One entry at payment, another when the e-invoice was scanned</span></p></li><li><small><span class="zh">原因</span><span class="en">Cause</span></small><p><span class="zh">兩個來源各自入帳，彼此不知道對方</span><span class="en">Two sources logged it without knowing about each other</span></p></li><li><small><span class="zh">修法</span><span class="en">Fix</span></small><p><span class="zh">同日同金額的自動記帳只合併品項</span><span class="en">Same-day, same-amount auto entries now just gain the items</span></p></li><li><small><span class="zh">防範</span><span class="en">Prevent</span></small><p><span class="zh">合併規則抽成純函式，邊界情況都有測試</span><span class="en">The merge rule is a pure function with edge-case tests</span></p></li></ol></div>
   <div class="chips stackline"><span>Flutter</span><span>Riverpod</span><span>Supabase</span><span>PostgreSQL RLS</span><span>App Intents</span><span>WidgetKit</span><span>RevenueCat</span></div>
+  <a class="next" href="#haohaozu"><img src="img/icon-haohaozu.png" alt=""><span><small><span class="zh">看下一個作品</span><span class="en">Next project</span></small><b><span class="zh">好好租</span><span class="en">Haohaozu</span></b></span><i>→</i></a>
+ </div>
+</section>
+
+<section class="band case hhz" data-show="haohaozu">
+ <div class="wrap">
+  <a class="back" href="#home">← <span class="zh">所有作品</span><span class="en">All projects</span></a>
+  <header class="hero2">
+   <span class="label"><span class="zh">作品 6 · 房客的租屋管家</span><span class="en">Project 6 · A companion for tenants</span></span>
+   <img class="hicon" src="img/icon-haohaozu.png" alt="">
+   <h3 class="ttl"><span class="zh">好好租</span><span class="en">Haohaozu</span></h3>
+   <p class="tag"><span class="zh">租屋生存指南</span><span class="en">A renter’s survival guide</span></p>
+   <p class="pitch"><span class="zh">從搬進去到搬出來，該記的都幫你記好。電費、屋況、報修，樣樣有紀錄。</span><span class="en">From move-in to move-out, everything worth keeping is on record.</span></p>
+   <div class="cta"><span class="btn off">App Store · <span class="zh">審核中</span><span class="en">in review</span></span><a class="btn sec" href="https://zhi410.github.io/haohaozu-legal/" target="_blank" rel="noopener"><span class="zh">隱私權與支援</span><span class="en">Privacy &amp; support</span> ↗</a></div>
+  </header>
+  <div class="showcase" aria-hidden="true">
+   <div class="dev s-l"><img src="img/hhz-power.jpg" alt=""></div>
+   <div class="dev s-c"><img src="img/hhz-home.jpg" alt=""></div>
+   <div class="dev s-r"><img src="img/hhz-mates.jpg" alt=""></div>
+  </div>
+  <div class="launch"><div><b>99</b><span><span class="zh">項 App 與伺服器自動化測試，全數通過</span><span class="en">app and server tests, all passing</span></span></div><div><b>8</b><span><span class="zh">個房間分區，記好就亮燈</span><span class="en">room areas that light up once recorded</span></span></div><div><b>0</b><span><span class="zh">張屋況照片會上傳到伺服器</span><span class="en">room photos uploaded to a server</span></span></div></div>
+  <div class="scenes">
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/hhz-power.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">電費健檢</span><span class="en">Electricity check</span></span><h4><span class="zh">房東的電費，算對了嗎？</span><span class="en">Is the power bill right?</span></h4><p><span class="zh">拍電表帶入讀數，對照台電帳單的每度平均電價，馬上試算這期有沒有可能多收。需要確認時，App 會寫好一段客氣的訊息。</span><span class="en">Photograph the meter, compare it with the average price on the Taipower bill, and see whether you may have been overcharged. If you need to ask, the app drafts a polite message.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/hhz-home.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">屋況紀錄</span><span class="en">Room records</span></span><h4><span class="zh">記好一區，就亮一盞燈</span><span class="en">Every area you record lights up</span></h4><p><span class="zh">大門、牆面、冷氣、浴室一區一區拍照。房間剖面圖就是進度表，哪裡還沒記一眼就看到。拍照免費，也不限張數。</span><span class="en">Photograph the door, walls, air conditioner, bathroom and more. The room itself is the checklist, so you can see what’s left. Photos are free and unlimited.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/hhz-compare.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">退租對比</span><span class="en">Move-out comparison</span></span><h4><span class="zh">入住和退租，左右對照</span><span class="en">Move-in and move-out, side by side</span></h4><p><span class="zh">同一個地方前後差在哪裡，一看就知道，還能做成 PDF 跟房東一起核對。</span><span class="en">See what changed in each spot, and export a PDF to go through with your landlord.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/hhz-repair.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">報修時間軸</span><span class="en">Repair timeline</span></span><h4><span class="zh">什麼時候說的，都查得到</span><span class="en">Know exactly when you reported it</span></h4><p><span class="zh">發現、告知、回覆、約好維修，全部排在同一條時間軸，還會提醒你追蹤進度。</span><span class="en">Found, reported, answered, scheduled: it’s all on one timeline, with reminders to follow up.</span></p></div></article>
+   <article class="scene"><div class="media"><div class="dev"><img loading="eager" src="img/hhz-mates.jpg" alt=""></div></div><div class="copy"><span class="label"><span class="zh">室友分帳</span><span class="en">Roommate ledger</span></span><h4><span class="zh">誰該給誰，自動算好</span><span class="en">Who owes whom, worked out</span></h4><p><span class="zh">電費、水費、網路費記一次，依份數分攤，直接告訴你怎麼付就結清。</span><span class="en">Add each bill once and split it by shares. The app shows the payments that settle everything.</span></p></div></article>
+  </div>
+ </div>
+ <div class="mq" aria-hidden="true"><div class="mq-track"><div class="dev"><img src="img/hhz-payments.jpg" alt=""></div><div class="dev"><img src="img/hhz-mates.jpg" alt=""></div><div class="dev"><img src="img/hhz-repair.jpg" alt=""></div><div class="dev"><img src="img/hhz-compare.jpg" alt=""></div><div class="dev"><img src="img/hhz-power.jpg" alt=""></div><div class="dev"><img src="img/hhz-home.jpg" alt=""></div><div class="dev"><img src="img/hhz-payments.jpg" alt=""></div><div class="dev"><img src="img/hhz-mates.jpg" alt=""></div><div class="dev"><img src="img/hhz-repair.jpg" alt=""></div><div class="dev"><img src="img/hhz-compare.jpg" alt=""></div><div class="dev"><img src="img/hhz-power.jpg" alt=""></div><div class="dev"><img src="img/hhz-home.jpg" alt=""></div></div></div>
+ <div class="wrap">
+  <h4 class="kicker"><span class="zh">幕後工程</span><span class="en">Under the hood</span></h4>
+  <div class="tech"><div><b><span class="zh">都在手機上處理</span><span class="en">Done on the phone</span></b><p><span class="zh">電表辨識、PDF 和備份加密都用 Apple 內建功能，不用連網。只有室友共享的帳本會上雲端。</span><span class="en">Meter reading, PDFs and backup encryption use Apple’s built-in frameworks, offline. Only a shared roommate ledger goes to the cloud.</span></p></div><div><b><span class="zh">照著官方規則算</span><span class="en">Built on official guidance</span></b><p><span class="zh">依內政部的租屋電費問答試算，官方例子直接寫進測試。全部用整數計算，沒有小數誤差。</span><span class="en">Follows the Ministry of the Interior’s rental electricity Q&amp;A, with its examples written into the tests. All integer maths, so no rounding drift.</span></p></div><div><b><span class="zh">入住紀錄不覆蓋</span><span class="en">Move-in records stay put</span></b><p><span class="zh">入住和退租分開存，照片原檔不再改寫，並記下檔案指紋，之後可以檢查有沒有變動。</span><span class="en">Move-in and move-out are stored separately. Original photos are never rewritten, and a file fingerprint shows if one has changed.</span></p></div></div>
+  <div class="story2"><span class="label"><span class="zh">除錯實錄</span><span class="en">Debugging story</span></span><h4><span class="zh">電表第一次就讀錯</span><span class="en">The first meter reading was wrong</span></h4><ol><li><small><span class="zh">線索</span><span class="en">Clue</span></small><p><span class="zh">在真的電表前拍照，帶入的數字不對</span><span class="en">Photographing a real meter filled in the wrong number</span></p></li><li><small><span class="zh">原因</span><span class="en">Cause</span></small><p><span class="zh">機械電表的數字一格一格，被拆成好幾段</span><span class="en">Each digit sits in its own window, so the reading was split apart</span></p></li><li><small><span class="zh">修法</span><span class="en">Fix</span></small><p><span class="zh">接回同一排數字，用四種影像各讀一次再比對</span><span class="en">Rejoin digits on the same row and compare four passes over the image</span></p></li><li><small><span class="zh">防範</span><span class="en">Prevent</span></small><p><span class="zh">一定請使用者核對，並列出其他可能的讀數</span><span class="en">Always ask the user to confirm, with other likely readings to pick from</span></p></li></ol></div>
+  <div class="chips stackline"><span>Flutter</span><span>Riverpod</span><span>Drift (SQLite)</span><span>Apple Vision</span><span>CryptoKit</span><span>WidgetKit</span><span>Supabase</span><span>RevenueCat</span></div>
   <a class="next" href="#lovebank"><img src="img/icon-lovebank.png" alt=""><span><small><span class="zh">看下一個作品</span><span class="en">Next project</span></small><b>LoveBank</b></span><i>→</i></a>
  </div>
 </section>
 
-<section class="band contact" id="contact" data-show="warmwage lovebank clearpath familybank couplebudget">
+<section class="band contact" id="contact" data-show="warmwage lovebank clearpath familybank couplebudget haohaozu">
  <div class="wrap">
   <h2><span class="zh">一起聊聊？</span><span class="en">Let's talk.</span></h2>
   <p class="lead"><span class="zh">歡迎合作、工作機會，或單純想交流 Flutter 與獨立開發。</span><span class="en">Open to collaborations, roles, or just a chat about Flutter and indie development.</span></p>
@@ -894,7 +948,7 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
   const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');count(e.target);io.unobserve(e.target)}},{rootMargin:'0px 0px -8% 0px',threshold:.08});
   for(const el of document.querySelectorAll('.rv'))io.observe(el);
  }
- const views=['home','warmwage','lovebank','clearpath','familybank','couplebudget'];
+ const views=['home','warmwage','lovebank','clearpath','familybank','couplebudget','haohaozu'];
  const route=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:'home';for(const a of document.querySelectorAll('[data-nav]'))a.classList.toggle('on',a.dataset.nav===v);for(const el of document.querySelectorAll('[data-show]')){const on=el.dataset.show.split(' ').includes(v);el.hidden=!on;if(on){el.classList.remove('view-in');void el.offsetWidth;el.classList.add('view-in')}}window.scrollTo({top:0,left:0,behavior:'instant'})};
  try{history.scrollRestoration='manual'}catch(e){}
  window.addEventListener('hashchange',route);route();
