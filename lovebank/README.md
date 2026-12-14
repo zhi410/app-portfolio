@@ -1,6 +1,6 @@
 [← 回作品集](../README.md)
 
-<!-- lovebank-synced: 1.2.26 -->
+<!-- lovebank-synced: 1.2.27 -->
 <!-- 已同步到 LoveBank 的哪一版：由 love_bank/tool/release.py 檢查，更新完本作品集所有 LoveBank 內容後改成新版號 -->
 
 # LoveBank 情侶專屬虛擬網銀｜技術說明
@@ -12,8 +12,8 @@
 | 上架狀態 | [App Store](https://apps.apple.com/tw/app/id6835877857)（上架首日 2026/11/24 登上生活風格排行榜第一名）・[Google Play](https://play.google.com/store/apps/details?id=com.lovebank.couple.app)（2026/12/10 正式上架） |
 | 規模 | 9,300+ 位使用者（截至 2026/12/14）、2,600+ 對已配對情侶；上架兩週內發布 11 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
-| 程式量 | App 128 個 Dart 檔、約 5.1 萬行；92 個資料庫 migration；11 個 Edge Functions |
-| 測試 | 419 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
+| 程式量 | App 131 個 Dart 檔、約 5.2 萬行；95 個資料庫 migration；12 個 Edge Functions |
+| 測試 | 439 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
 | 其他 | [完整功能與 90+ 張畫面截圖](FEATURES.md)・[隱私權政策](https://zhi410.github.io/lovebank-legal/privacy.html)・本頁為作品展示，不含原始碼 |
 
 **目錄**：[一、專案背景與系統架構](#一專案背景與系統架構) ・ [二、資料庫設計](#二資料庫設計) ・ [三、API 設計與安全機制](#三api-設計與安全機制) ・ [四、測試、部署與維運](#四測試部署與維運) ・ [五、開發難點與效能優化](#五開發難點與效能優化)
@@ -46,10 +46,10 @@ flowchart LR
     Auth["Auth<br/>Email／Sign in with Apple"]
     PostgREST["PostgREST<br/>RPC"]
     RT["Realtime<br/>WAL → WebSocket"]
-    PG[("PostgreSQL<br/>74 張表・RLS・36 個觸發器")]
-    Cron["pg_cron<br/>19 個排程"]
+    PG[("PostgreSQL<br/>78 張表・RLS・37 個觸發器")]
+    Cron["pg_cron<br/>20 個排程"]
     Net["pg_net<br/>非同步 HTTP"]
-    Edge["Edge Functions × 11<br/>（Deno / TypeScript）"]
+    Edge["Edge Functions × 12<br/>（Deno / TypeScript）"]
     Storage["Storage<br/>照片／塗鴉"]
   end
 
@@ -105,7 +105,7 @@ sequenceDiagram
 | 樂觀更新 | 審核卡片按下立即從清單隱藏、失敗再放回（`decidingApprovalsProvider`），避免使用者以為沒按到而重複送出 |
 | 繪圖 | 寵物、小家家具、刮刮樂、彩帶全部 `CustomPainter` 自繪，App 內沒有任何圖片或動畫檔 |
 | 雙語 | 每位使用者各自選語言；伺服器產生的文字（判決書、推播）依操作者或收件人語言輸出 |
-| 原生 | SwiftUI WidgetKit 三款小工具（餘額與倒數、塗鴉、在一起天數；含鎖定畫面）：App Group 共享資料、App 沒開時以 token 自行向 Edge Function 取資料、天數由小工具每天自己計算；Android 端 Kotlin 實作與 iOS 相同的推播 MethodChannel，並有塗鴉便利貼桌面小工具（`HomeWidgetProvider`＋RemoteViews，和 iOS 共用資料 key 與 Edge Function，底色表由測試比對三方一致） |
+| 原生 | SwiftUI WidgetKit 四款小工具（餘額與倒數、塗鴉、在一起天數、待審核件數；含鎖定畫面）：App Group 共享資料、App 沒開時以 token 自行向 Edge Function 取資料、天數由小工具每天自己計算；Android 端 Kotlin 實作與 iOS 相同的推播 MethodChannel，並有塗鴉便利貼與待審核桌面小工具（`HomeWidgetProvider`＋RemoteViews，和 iOS 共用資料 key 與 Edge Function，底色表由測試比對三方一致） |
 
 ---
 
@@ -115,7 +115,7 @@ sequenceDiagram
 
 - **以「金庫（couple）」為租戶**：幾乎每張表都有 `couple_id`，RLS 一律以 `couple_id = my_couple_id()` 隔離，兩人共用、其他人完全看不到。
 - **表只讀、寫入走函式**：資料表只對 `authenticated` 開放 `select`；所有寫入都是 `SECURITY DEFINER` 的 RPC，在函式內驗證身分與規則。
-- **用 migration 管理所有變更**：92 個依時間戳命名的 SQL，從不修改已推送的 migration；每次改版先上資料庫、再發 App。
+- **用 migration 管理所有變更**：95 個依時間戳命名的 SQL，從不修改已推送的 migration；每次改版先上資料庫、再發 App。
 - **為舊版相容而設計**：新欄位一律有預設值、不改舊欄位語意；需要新行為時新增欄位（例如節日倒數另加 `days_to_day`，原本的 `days_left` 語意不變）。
 
 ### 2.2 核心資料模型（節錄）
@@ -198,6 +198,7 @@ erDiagram
 | 隱私由資料庫保證 | 心情日記的 RLS 是 `作者本人 or shared_at is not null`；另一半連列都讀不到，只能經 definer 函式取得「還有幾篇沒公開」的數字。每日一問的答案同理：自己答了才讀得到對方的答案（policy 內查同一張表會遞迴，改用 definer 函式 `_i_answered()` 判斷） |
 | 多幣別記帳 | 每筆保存原幣金額與匯率，並換算成「帳本幣別」；`_expense_base(couple, project)` 決定帳本幣別，新增、結清、部分還款的觸發器都依它計算；帳目不能搬到幣別不同的帳本 |
 | 狀態不擴張 | 法庭上訴不新增狀態：一審結果存到 `first_*` 欄位、案件退回原本的「等待宣判」，舊版 App 看得懂也不會壞 |
+| 健康資料更嚴格一級 | 生理期紀錄的三張表對 App 完全不開放讀取、不進 Realtime，本人也只能走 RPC；「沒分享」與「沒在用」對另一半回傳相同的空值，看不出差別；只分享提醒時日期不離開伺服器；配對改變時觸發器自動停止分享；測試掃描推播文字，禁止出現敏感字眼 |
 | 封存而非刪除 | 結束配對只清空兩人的 `couple_id` 並標記 `ended_at`；RLS 自然看不到，30 天內重新配對彼此即可還原，之後由排程連同 Storage 檔案一併清除 |
 | 去重與冪等 | `UNIQUE(couple_id, achievement_key)`＋`on conflict do nothing` 防重複解鎖；推播提醒以去重表確保同一則只發一次；migration 皆可重複執行 |
 | 固定卡兩種做法 | 盲盒的卡就是之後兌現的那張票，固定卡抽中後「補一張相同的」；每日刮刮樂抽中時已把內容複製進當天紀錄，固定卡直接「不下架＋3 天冷卻」。判斷依據是後續流程依賴原始列還是快照 |
@@ -218,7 +219,7 @@ erDiagram
 
 | 類型 | 數量 | 用途 |
 |---|---|---|
-| PostgreSQL RPC（`SECURITY DEFINER`） | 190 個開放給已登入使用者 | 所有業務寫入：交易、審核、法庭、記帳、日記、寵物… |
+| PostgreSQL RPC（`SECURITY DEFINER`） | 196 個開放給已登入使用者 | 所有業務寫入：交易、審核、法庭、記帳、日記、寵物… |
 | Realtime 訂閱 | 45 張表 | 讀取；伴侶的變動即時推送 |
 | Edge Functions | 9 個 | 推播（APNs／FCM）、RevenueCat Webhook、訂閱驗證、刪除帳號、塗鴉小工具、排程清理、營運報表、負載告警、意見回饋轉 Discord |
 
@@ -267,7 +268,7 @@ grant execute on function public.share_diary_entry(uuid) to authenticated;
 | 層 | 做法 |
 |---|---|
 | **資料庫回滾測試** | 每個伺服器模組一份 SQL：在 `do $$ … $$` 內建立假的使用者與情侶、用 `set_config('request.jwt.claims', …)` 切換身分走完整流程，最後一定 `raise exception 'ALL_TESTS_PASSED'` 讓所有變更回滾——**直接在正式資料庫驗證、不留痕跡**。涵蓋權限（另一半讀不到未公開日記）、金流（轉帳、賠償、部分還款）、規則（每日上限、冷卻、上訴期）與舊版相容 |
-| **Flutter 測試（419 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
+| **Flutter 測試（439 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
 | **模擬器截圖檢查** | 預覽 harness 覆寫資料來源，在模擬器批次截圖中英文、免費／VIP 各版本，並掃描執行紀錄確認沒有例外或版面溢位 |
 | **實機** | 內購、推播、Sign in with Apple、桌面小工具以 TestFlight 確認 |
 
@@ -336,6 +337,8 @@ flowchart LR
 | **「最近一堆人取消自動續訂」** | 先查而不是猜：45 天內 61 人關閉續訂、53 人還在 VIP 期間，約一半在購買 3 天內就關（怕忘記被扣款）；挽留彈窗 25 人看了 81 次只成交 1 筆，舊版 App 按優惠還會被防呆擋下。對舊版群發更新提醒、到期推播依版本改文字；訂閱成功說明「續訂前會先通知」並用排程兌現（`vip_renewing`）；彈窗改成「取消時問一次原因＋到期前一次」，原因寫進購買日誌再分析；問卷多數填「怕忘記」，於是把通知承諾提前到付費牆的年訂方案卡（1.2.26） |
 | **「付費牆開很多次卻很少人買」** | 營運分析把付費牆依來源拆開：首頁 14 天開 3,323 次只成交 30 筆、今日一問點主題 438 次只成交 3 筆——使用者還沒看到付費內容就被要求付錢。改成先預覽、主動才開（本週任務用自己的家務做預覽卡），今日一問讓免費版每週實際試換 1 次主題（伺服器 `question_theme_trials` 控額度、舊版 App 不受影響）；來源拆細、說明文字不變，才能比較改版前後。同時發現 RevenueCat 事件是上線一週後才開始記，續訂漏斗改用「事件＋App 購買紀錄＋訂閱表」三者聯集 |
 | **塗鴉付費牆開了 499 次只成交 1 筆** | 用 `purchase_logs` 的來源與說明文字算各入口轉換率：「畫筆粗細」一項就開了 247 次，是探索時誤觸而不是想付費。改成「先試再買」——細／中粗細免費、VIP 工具先跳預覽小卡、VIP 房型先試住；說明文字維持不變，改版前後直接比較。順手查明 14 次購買錯誤全來自沙盒測試帳號，不需修改 |
+| **使用者三次回報「申請單對方看不到」** | 前一次以為是對方版本太舊，重查資料庫才發現申請書根本沒寄出，停在預覽頁。按鈕改成「下一步：預覽」、預覽頁標明還沒寄出、離開時可存草稿；之後這類回報一律先查資料是否存在，再看版本 |
+| **提醒排程讓資料庫出現 9 秒慢查詢** | 原本逐人重算節日，改成一次查出要通知的人、每分鐘最多送 500 則並去重；8 個日期新舊結果逐筆比對一致，每批降到 0.6 秒以內 |
 | **部分 iPhone 粗體中文個別字字型不同** | 字元正確，是 Flutter 在 iOS 逐字挑後備字型；全域指定中文優先使用蘋方繁中 |
 | **程式繪製的角色要能換裝** | 7 種寵物的頭都是自繪路徑，沒有現成座標；為每種寵物定義頭頂、眼睛、脖子的比例錨點，8 件裝扮依錨點對齊，排成 7 × 8 總覽圖逐一檢查 |
 | **Threads 爆紅帶來 6,000 人** | 兩天內新增 6,000+ 使用者；用 SQL 比較這批人與原本使用者的配對率、一週留存與付費轉換，三項相當，確認不是一次性流量，再以模擬器截圖自動合成宣傳圖接續曝光 |
