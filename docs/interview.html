@@ -315,13 +315,13 @@ footer a { text-decoration: none; color: var(--ink); }
 
     <div class="wrap">
       <div class="facts" aria-label="專案規模">
-        <div><b>81</b><span>資料表</span></div>
-        <div><b>199</b><span>對外資料庫函式（RPC）</span></div>
-        <div><b>91</b><span>索引（不含主鍵）</span></div>
-        <div><b>96</b><span>版 migration</span></div>
+        <div><b>87</b><span>資料表</span></div>
+        <div><b>218</b><span>對外資料庫函式（RPC）</span></div>
+        <div><b>101</b><span>索引（不含主鍵）</span></div>
+        <div><b>101</b><span>版 migration</span></div>
         <div><b>12</b><span>Edge Functions</span></div>
         <div><b>20</b><span>pg_cron 排程</span></div>
-        <div><b>446</b><span>項自動化測試，全數通過</span></div>
+        <div><b>470</b><span>項自動化測試，全數通過</span></div>
         <div><b>No.1</b><span>App Store 生活風格（上架首日 2026/11/24）</span></div>
       </div>
 
@@ -370,6 +370,8 @@ footer a { text-decoration: none; color: var(--ink); }
           <div class="feat"><b>即時推播</b><p>iOS 直連 APNs、Android 走 FCM，依收件人時區在 23:00–07:00 改為靜音。</p></div>
           <div class="feat"><b>伺服器排程</b><p>20 個 pg_cron 工作：每日帳單、定存到期、時光膠囊解鎖、VIP 到期提醒、訂閱日報、作品集公開統計等。</p></div>
           <div class="feat"><b>使用者回饋閉環</b><p>App 內回饋即時轉 Discord；開發者在管理台以正式回函寄回使用者的 App 信箱；許願整理成提案讓大家一人一票，功能上線時推播給投過票的人（見案例三）。</p></div>
+          <div class="feat"><b>真錢買的虛擬幣</b><p>星願幣儲值由 App 與商店通知兩條路入帳、只入一次；退款時連同「儲值之後用它買的東西」一起收回（見案例五）。</p></div>
+          <div class="feat"><b>對自己保密的資料</b><p>秘密心願單：另一半可以偷偷認領，許願的人永遠看不到。保密靠資料庫讀不到，不是靠 App 不顯示。</p></div>
           <div class="feat"><b>一鍵發版</b><p>一個指令完成事前檢查、版號、更新說明、測試、雙平台打包送審、統計數字與文件同步（見第 04 章）。</p></div>
         </div>
 
@@ -493,7 +495,7 @@ footer a { text-decoration: none; color: var(--ink); }
             <tbody>
               <tr><td class="k">Load Balancer</td><td><span class="st host">平台託管</span></td><td>流量入口由 Supabase 的 API Gateway 處理，不自行架設。</td></tr>
               <tr><td class="k">Redis 快取</td><td><span class="st no">未使用</span></td><td>讀取是「訂閱後由伺服器推送」，不是反覆查詢同一份熱門資料，快取效益低；查詢效能靠索引解決。唯一需要跨執行個體共用的 APNs JWT 存在 PostgreSQL 設定表（見案例二）。</td></tr>
-              <tr><td class="k">Docker</td><td><span class="st no">未使用</span></td><td>後端全部託管，資料庫變更以 migration 檔用 Supabase CLI 推送，環境可由 96 個 migration 依序重建。</td></tr>
+              <tr><td class="k">Docker</td><td><span class="st no">未使用</span></td><td>後端全部託管，資料庫變更以 migration 檔用 Supabase CLI 推送，環境可由 101 個 migration 依序重建。</td></tr>
               <tr><td class="k">Swagger</td><td><span class="st alt">本頁表格</span></td><td>API 是資料庫函式，不是自寫的 REST 路由。主要介面與錯誤碼整理在第 03 章。</td></tr>
               <tr><td class="k">CI/CD</td><td><span class="st alt">本機流水線</span></td><td>發版由本機的一鍵腳本串起檢查、測試、打包、送審與 Git 標記（第 04 章）；iOS 簽署憑證與商店金鑰都在這台 Mac 上，個人開發先不搬到雲端。雲端 CI（GitHub Actions 跑 analyze／test）是下一步。</td></tr>
             </tbody>
@@ -511,7 +513,7 @@ footer a { text-decoration: none; color: var(--ink); }
       </div>
       <div class="chap-b">
         <h3>實體關聯圖（核心帳務表）</h3>
-        <p>全部 81 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</p>
+        <p>全部 87 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</p>
         <figure class="panel">
           <div class="scroll">
             <svg viewBox="0 0 1040 640" role="img" aria-label="核心帳務表的實體關聯圖：auth.users 與 couples 為兩個中心，profiles、accounts、transactions 同時參照兩者；accounts 是使用者與情侶間的關聯表；menu_items、limit_requests 屬於 couples；subscriptions、device_push_tokens 屬於使用者。">
@@ -660,7 +662,7 @@ footer a { text-decoration: none; color: var(--ink); }
         </ul>
 
         <h3>索引設計</h3>
-        <p>全專案共 91 個索引（不含主鍵與唯一約束），集中在 <code>performance_indexes</code> 這份 migration 整理，原則是依實際查詢建立。</p>
+        <p>全專案共 101 個索引（不含主鍵與唯一約束），集中在 <code>performance_indexes</code> 這份 migration 整理，原則是依實際查詢建立。</p>
         <div class="tbl">
           <table>
             <thead><tr><th>索引</th><th>對應的查詢</th></tr></thead>
@@ -668,11 +670,14 @@ footer a { text-decoration: none; color: var(--ink); }
               <tr><td class="k"><code>transactions (couple_id, created_at desc, id desc)</code></td><td>交易明細「最新 20 筆」與往下捲的 keyset 分頁；同一時間多筆時用 <code>id</code> 排第二順位，不漏不重。</td></tr>
               <tr><td class="k"><code>transactions (couple_id) where status = 'pending'</code></td><td>部分索引：審核中心只查待審項目，資料量遠小於全部明細。</td></tr>
               <tr><td class="k"><code>bingo_cells (couple_id, completed_at) where is_completed</code></td><td>「今天已經打卡幾格」的防刷點檢查，每次打卡都會查。</td></tr>
+              <tr><td class="k"><code>secret_wishes (couple_id, owner_id, created_at desc)</code></td><td>「我的心願」與「另一半的心願」都用這個索引；另一半的清單要連已刪除（已被認領）的一起查，所以刻意不做成部分索引。</td></tr>
+              <tr><td class="k"><code>couple_todos (couple_id, done_at) where reward &gt; 0</code></td><td>「今天已經領了幾件待辦的點數」，每次確認完成都會查，部分索引只包含有給點的列。</td></tr>
               <tr><td class="k">各外鍵欄位</td><td>刪除帳號時 cascade 要依外鍵找子資料，沒有索引會全表掃描；可為空的欄位用 <code>where … is not null</code> 縮小索引。</td></tr>
             </tbody>
           </table>
         </div>
         <p>同一份 migration 把 RLS 條件從 <code>couple_id = my_couple_id()</code> 改成 <code>couple_id = (select my_couple_id())</code>。PostgreSQL 會把子查詢當成 InitPlan，每次查詢只算一次，再直接走 <code>couple_id</code> 索引；原寫法在資料量大時可能逐列呼叫函式。</p>
+        <p><strong>新功能先驗索引：</strong>1.3.1 的願望清單在回滾測試裡 <code>set local enable_seqscan = off</code>，對每個 RPC 會跑的查詢做 <code>EXPLAIN</code>，計畫裡出現 Seq Scan 就讓測試失敗，共 12 個查詢；上線前就確定不會變成慢查詢。</p>
 
         <h3 id="consistency">資料一致性：交易與鎖</h3>
         <p>兩個人用兩支手機操作同一個帳本，最常見的競態是「兩人同時按核准」和「兩人同時互轉點數」。每個寫入 RPC 本身就是一個交易，再搭配列鎖處理。</p>
@@ -721,11 +726,14 @@ footer a { text-decoration: none; color: var(--ink); }
               <tr><td class="k"><span class="verb">RPC</span>join_couple</td><td>6 位數邀請碼</td><td>配對，鎖定該情侶列避免第三人同時加入</td><td>未登入、已在其他金庫、邀請碼不存在、已滿兩人</td></tr>
               <tr><td class="k"><span class="verb">RPC</span>register_push_token</td><td>token、environment、platform</td><td>登記裝置推播 token</td><td>token 長度不符（32–200 字）</td></tr>
               <tr><td class="k"><span class="verb">RPC</span>toggle_dev_vote</td><td>post_id</td><td>開發者小站投票／取消，回傳是否已投與最新票數</td><td>提案不存在、已上線或不採納（投票已結束）；一人一票由主鍵 <code>(post_id, user_id)</code> 保證</td></tr>
+              <tr><td class="k"><span class="verb">RPC</span>partner_secret_wishes</td><td>（無）</td><td>回傳另一半的心願；依提示等級遮掉說明與連結，認領資訊只回給認領人自己</td><td>未配對；兩張資料表 revoke 全部、不進 Realtime，只能經這個函式讀</td></tr>
+              <tr><td class="k"><span class="verb">RPC</span>save_home_layout</td><td>placements（jsonb 陣列）</td><td>儲存小家擺設，並把每區最前面的一件寫回舊欄位給舊版 App</td><td><code>LB028</code> 超過 20 件或同一件超過 3 個、擺了沒擁有的家具、格式錯誤</td></tr>
+              <tr><td class="k"><span class="verb">RPC</span>refund_star_purchase</td><td>商店交易編號</td><td>只開 <code>service_role</code>：扣回儲值與加送，收回儲值之後用星願幣買的商品</td><td>找不到原交易；同一筆消費以 <code>revoke:&lt;id&gt;</code> 去重，不會收回兩次</td></tr>
               <tr><td class="k"><span class="verb p">POST</span>revenuecat-webhook</td><td>RevenueCat 事件 JSON</td><td>更新雙人共享的 VIP 狀態</td><td><code>400</code> 格式錯誤 · <code>401</code> 密鑰不符 · <code>405</code> 非 POST · <code>500</code> 寫入失敗（RevenueCat 自動重送）</td></tr>
             </tbody>
           </table>
         </div>
-        <p><strong>錯誤碼規範：</strong>商業規則錯誤使用自訂 SQLSTATE <code>LB001</code>～<code>LB016</code>（例如 <code>LB013</code>＝7 天內只能結束一次配對）。App 的 <code>friendlyError</code> 把錯誤碼對應成中英文提示，伺服器改訊息不必改 App。</p>
+        <p><strong>錯誤碼規範：</strong>商業規則錯誤使用自訂 SQLSTATE <code>LB001</code>～<code>LB030</code>（例如 <code>LB013</code>＝7 天內只能結束一次配對、<code>LB029</code>＝今日一問揭曉後不能改答案）。App 的 <code>friendlyError</code> 把錯誤碼對應成中英文提示，伺服器改訊息不必改 App。</p>
 
         <h3>身分驗證與授權</h3>
         <ul class="list">
@@ -734,6 +742,7 @@ footer a { text-decoration: none; color: var(--ink); }
           <li><b>JWT</b><span>每個請求帶 access token，資料庫用 <code>auth.uid()</code> 取得身分，RLS 與所有 RPC 都以它判斷權限。</span></li>
           <li><b>角色分層</b><span><code>anon</code> 沒有任何資料表權限；<code>authenticated</code> 只能讀自己情侶的資料，寫入只能呼叫開放的 RPC；<code>service_role</code> 只給 Edge Function，例如 <code>apply_subscription_event</code> 對其他角色全部 <code>revoke</code>。</span></li>
           <li><b>資料範圍</b><span>每個 RPC 開頭呼叫 <code>require_couple()</code> 或 <code>require_partner()</code>，確認呼叫者屬於該情侶，且對方已加入。</span></li>
+          <li><b>對自己保密</b><span>秘密心願的認領紀錄另存 <code>secret_wish_claims</code>，和心願表一樣對 <code>authenticated</code> 全部 revoke；App 只能呼叫兩個 <code>SECURITY DEFINER</code> 函式讀取，許願者那邊根本不回傳認領欄位。</span></li>
           <li><b>付費權限</b><span>VIP 功能在伺服器以 <code>couple_has_vip()</code> 判斷，App 上的鎖頭只是介面提示；訂閱狀態由伺服器自己向 RevenueCat 查詢，不採信 App 傳來的結果。</span></li>
         </ul>
 
@@ -743,7 +752,8 @@ footer a { text-decoration: none; color: var(--ink); }
           <li><b>SQL Injection</b><span>App 不組 SQL 字串，參數以具型別的函式參數傳入。商業邏輯沒有動態 SQL；只有 migration 批次設定權限時用 <code>execute format()</code>，且只代入寫死的函式名稱。</span></li>
           <li><b>search_path 劫持</b><span>所有 <code>SECURITY DEFINER</code> 函式都設定 <code>set search_path = public</code>，避免被同名物件替換。</span></li>
           <li><b>XSS</b><span>App 以 Flutter 原生元件繪製文字，不渲染使用者輸入的 HTML。</span></li>
-          <li><b>限流與防刷</b><span>在商業邏輯層實作次數上限：賓果每天最多打卡 3 格、連線獎勵上限 300 點、集點卡每張每天 1 次、約會申請書免費每月 3 張。</span></li>
+          <li><b>限流與防刷</b><span>在商業邏輯層實作次數上限：賓果每天最多打卡 3 格、連線獎勵上限 300 點、集點卡每張每天 1 次、約會申請書免費每月 3 張、兩人待辦每天前 3 件給點、秘密心願猜中每月 5 次。</span></li>
+          <li><b>防重複領取</b><span>開幕見面禮以登入身分（Apple／Google 的 sub、小寫 email）的 sha256 去重，刪帳號重註冊拿到新 user id 也領不到；只存雜湊，不存原始 email。</span></li>
           <li><b>Webhook 驗證</b><span>必須帶正確的 Bearer 密鑰，密鑰只存在 Supabase secrets。</span></li>
           <li><b>只寫不讀的紀錄表</b><span>內購錯誤紀錄 <code>purchase_logs</code> 讓使用者新增自己的紀錄，但不能讀取，只有後台能查。</span></li>
         </ul>
@@ -762,7 +772,7 @@ footer a { text-decoration: none; color: var(--ink); }
         <p>測試分兩層：App 端用 Flutter 測試，伺服器端的 SQL 邏輯用回滾測試。修 bug 時先寫一個會失敗的回歸測試，再修正。</p>
         <figure class="panel">
           <div class="covhead">
-            <div><b>446</b> <span class="ok">項全部通過</span></div>
+            <div><b>470</b> <span class="ok">項全部通過</span></div>
             <span><code>flutter test --coverage</code> · 2026-12-07 執行</span>
           </div>
           <div class="cov" role="img" aria-label="Flutter 行覆蓋率：整體 44.5%；core 61.7%、widgets 52.5%、features 44.6%、data 44.3%、services 23.9%">
@@ -779,7 +789,8 @@ footer a { text-decoration: none; color: var(--ink); }
           <li><b>單元與畫面測試</b><span>帳務計算、信用分數、日期與時區、錯誤訊息對應、各頁面互動（例如核准後畫面立即更新）。</span></li>
           <li><b>韌性測試</b><span>登入遇到暫時性錯誤（例如前兩次 504）會自動重試；帳密錯誤只呼叫一次就回報。</span></li>
           <li><b>規範掃描測試</b><span>測試直接掃描原始碼，例如每個底部面板都要開啟安全區域、每個付費牆呼叫都要帶來源參數，違反就失敗。</span></li>
-          <li><b>SQL 回滾測試</b><span>每個伺服器模組都有。在 <code>do $$ … $$</code> 內建立假使用者、切換 JWT 身分模擬兩人操作，並以 <code>authenticated</code> 角色確認直接改表會被拒絕；最後主動 <code>raise exception</code> 讓測試資料全部回滾，可在正式資料庫安全執行。</span></li>
+          <li><b>SQL 回滾測試</b><span>每個伺服器模組都有。在 <code>do $$ … $$</code> 內建立假使用者、切換 JWT 身分模擬兩人操作，並以 <code>authenticated</code> 角色確認直接改表會被拒絕；最後主動 <code>raise exception</code> 讓測試資料全部回滾，可在正式資料庫安全執行。新資料表另外用 <code>EXPLAIN</code> 檢查每個查詢都走索引。</span></li>
+          <li><b>版面測試</b><span>新頁面用測試實際畫一次每個分頁。1.3.1 曾因主題的按鈕預設滿版寬度，放進列表右側後整個分頁畫不出來，模擬器截圖才發現，之後補上 <code>wishlist_page_test.dart</code>。</span></li>
         </ul>
 
         <h3>部署</h3>
@@ -893,6 +904,25 @@ footer a { text-decoration: none; color: var(--ink); }
             <li><small>做法</small><p>依 <code>purchase_logs</code> 的來源與說明文字拆開：切到共同記帳分頁會自動跳付費牆、點本週任務直接開；今日一問 7 天有 926 對情侶在用，但連免費主題都要 VIP 才能換。共同點是使用者還沒看過付費內容，就被要求付錢。</p></li>
             <li class="fix"><small>解法</small><p>改成先預覽、主動才開：本週任務用自己的家務做預覽卡；今日一問讓免費情侶每週實際換 1 次主題，額度放在伺服器（<code>question_theme_trials</code> 以情侶＋週一日期當主鍵），舊版 App 在畫面上就擋下、不受影響，資料庫先上線再發 App。來源拆細、說明文字沿用舊版，才能比較改版前後的轉換率。</p></li>
             <li><small>踩到的坑</small><p>同時做的「到期續訂漏斗」日報，試算 12/24 只找到 11 人，訂閱表卻有 47 人：RevenueCat webhook 是上線一週後才開始記事件，更早的購買沒有首購事件。改成三個來源聯集後數字才對上。</p></li>
+          </ol>
+        </article>
+
+
+        <article class="case">
+          <div class="case-top">
+            <small>案例五 · 虛擬幣與退款</small>
+            <h3>儲值退款了，用它買的主題卻還留著</h3>
+          </div>
+          <div class="case-m">
+            <div><b>5 分鐘</b><span>儲值、買東西、申請退款可以在這麼短的時間內完成</span></div>
+            <div><b>1 次</b><span>同一筆消費最多收回一次（<code>revoke:&lt;消費 id&gt;</code> 唯一）</span></div>
+            <div><b>0 筆</b><span>另一半的錢包與他自己買的東西受影響</span></div>
+          </div>
+          <ol class="tl">
+            <li><small>現象</small><p>原本的 <code>refund_star_purchase()</code> 只扣回星願幣，餘額變負數。但如果 21:00 儲值、21:02 買主題、21:05 退款成功，主題已經寫進「已擁有」，退款後照樣能用。</p></li>
+            <li><small>做法</small><p>收支帳 <code>star_ledger</code> 每筆消費都記商品 key 與時間，退款時找出「儲值時間之後」的星願幣消費，逐筆呼叫 <code>_star_revoke_spend()</code>：刪掉擁有紀錄、清掉小家裡擺的那件家具、主題或卡面不能用了就改回預設，再退回那筆星願幣（kind <code>revoke</code>）。用寵愛幣買的、另一半買的都不動。</p></li>
+            <li class="fix"><small>驗證</small><p>回滾測試在同一個交易裡把 <code>created_at</code> 往前調，模擬「儲值 → 買 → 退款」的時間順序（交易內 <code>now()</code> 固定不變），涵蓋多件商品、重複退款、退款後重新購買、沒有消費的退款。</p></li>
+            <li><small>順手補的洞</small><p>開幕見面禮原本以 user id 判斷，刪帳號重註冊就能再領 300。改用登入身分的雜湊去重，並把已領過的人回填進去。</p></li>
           </ol>
         </article>
 
