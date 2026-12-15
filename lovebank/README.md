@@ -1,6 +1,6 @@
 [← 回作品集](../README.md)
 
-<!-- lovebank-synced: 1.2.27 -->
+<!-- lovebank-synced: 1.3.0 -->
 <!-- 已同步到 LoveBank 的哪一版：由 love_bank/tool/release.py 檢查，更新完本作品集所有 LoveBank 內容後改成新版號 -->
 
 # LoveBank 情侶專屬虛擬網銀｜技術說明
@@ -12,8 +12,8 @@
 | 上架狀態 | [App Store](https://apps.apple.com/tw/app/id6835877857)（上架首日 2026/11/24 登上生活風格排行榜第一名）・[Google Play](https://play.google.com/store/apps/details?id=com.lovebank.couple.app)（2026/12/10 正式上架） |
 | 規模 | 9,300+ 位使用者（截至 2026/12/14）、2,600+ 對已配對情侶；上架兩週內發布 11 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
-| 程式量 | App 131 個 Dart 檔、約 5.2 萬行；95 個資料庫 migration；12 個 Edge Functions |
-| 測試 | 439 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
+| 程式量 | App 140 個 Dart 檔、約 5.5 萬行；96 個資料庫 migration；12 個 Edge Functions |
+| 測試 | 446 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
 | 其他 | [完整功能與 90+ 張畫面截圖](FEATURES.md)・[隱私權政策](https://zhi410.github.io/lovebank-legal/privacy.html)・本頁為作品展示，不含原始碼 |
 
 **目錄**：[一、專案背景與系統架構](#一專案背景與系統架構) ・ [二、資料庫設計](#二資料庫設計) ・ [三、API 設計與安全機制](#三api-設計與安全機制) ・ [四、測試、部署與維運](#四測試部署與維運) ・ [五、開發難點與效能優化](#五開發難點與效能優化)
@@ -46,7 +46,7 @@ flowchart LR
     Auth["Auth<br/>Email／Sign in with Apple"]
     PostgREST["PostgREST<br/>RPC"]
     RT["Realtime<br/>WAL → WebSocket"]
-    PG[("PostgreSQL<br/>78 張表・RLS・37 個觸發器")]
+    PG[("PostgreSQL<br/>81 張表・RLS・39 個觸發器")]
     Cron["pg_cron<br/>20 個排程"]
     Net["pg_net<br/>非同步 HTTP"]
     Edge["Edge Functions × 12<br/>（Deno / TypeScript）"]
@@ -115,7 +115,7 @@ sequenceDiagram
 
 - **以「金庫（couple）」為租戶**：幾乎每張表都有 `couple_id`，RLS 一律以 `couple_id = my_couple_id()` 隔離，兩人共用、其他人完全看不到。
 - **表只讀、寫入走函式**：資料表只對 `authenticated` 開放 `select`；所有寫入都是 `SECURITY DEFINER` 的 RPC，在函式內驗證身分與規則。
-- **用 migration 管理所有變更**：95 個依時間戳命名的 SQL，從不修改已推送的 migration；每次改版先上資料庫、再發 App。
+- **用 migration 管理所有變更**：96 個依時間戳命名的 SQL，從不修改已推送的 migration；每次改版先上資料庫、再發 App。
 - **為舊版相容而設計**：新欄位一律有預設值、不改舊欄位語意；需要新行為時新增欄位（例如節日倒數另加 `days_to_day`，原本的 `days_left` 語意不變）。
 
 ### 2.2 核心資料模型（節錄）
@@ -208,6 +208,7 @@ erDiagram
 | 橡皮擦與自訂顏色不改伺服器 | 橡皮擦是一種筆畫：有橡皮擦時先 `saveLayer`，筆跡畫在獨立圖層、橡皮擦用 `BlendMode.clear` 只挖空這層，紙色與合照不受影響；自訂底色存 `#RRGGBB`，沿用原本 16 字上限的 `paper` 欄位，舊版讀不懂就退回預設色；Swift 小工具與 App 用同一張色表和亮度公式，測試直接讀 Swift 原始碼比對 |
 | 使用者回饋驅動的防呆 | 塗鴉「圖不見」追到三個原因（邊緣左滑返回、清空不確認、沒有草稿）：本機自動草稿（讀完舊草稿才開始寫，避免空白蓋掉）、`PopScope` 停用左滑並在返回時詢問、`Listener` 自己追蹤手指——只有第一指畫、雙指縮放、300ms 內的第二指取消誤畫；10 項回歸測試 |
 | 贈送 VIP 走同一條計算 | 邀請獎勵不另設「贈送旗標」：`couples.promo_vip_until`（贈送到期）與 `promo_bank_days`（VIP 存摺）交給唯一的 `refresh_couple_pro()`，和訂閱一起算出原本的 `is_pro`／`pro_expires_at`，所以幾十個 `couple_has_vip` 檢查與舊版 App 都不用改。有付費時獎勵存進存摺、付費結束才換成贈送期；贈送期間開始付費則把剩下天數存回存摺。獎勵在 `profiles.couple_id` 觸發器看到「金庫兩人都在」才發，同時擋掉另一半的碼與重複領取；每小時排程補做沒收到 webhook 的到期 |
+| 真錢買的虛擬幣 | 星願幣是消耗型商品，不綁 VIP 權益、不放付費牆方案組合；App 買完呼叫 `sync-subscription`、RevenueCat 也會打 webhook，兩條路都呼叫 `credit_star_purchase()`，以商店交易編號加 advisory lock 去重，誰先到都只入帳一次。餘額是 `star_ledger` 收支帳的結果（見面禮、儲值、首儲加送、退款、消費）；退款連首儲加送一起扣回，花掉了就讓餘額變負數。買到的主題與卡面整對情侶共用，寫進 profile 前由 `set_app_theme()` 與觸發器 `profiles_card_theme_guard` 檢查「有權使用」，所以 App 冷啟動時可以先樂觀假設已擁有、避免閃一下預設主題。購買紀錄用 `star_*` 事件名，避免續訂漏斗把儲值當成訂閱 |
 | 對外公開的統計 | 作品集網站以 anon key 呼叫 `public_stats()`：排程每小時把註冊總數寫進單列快取表（RLS 全擋），函式只回總數與更新時間，是唯一開給 anon 的 RPC |
 | 索引與 Realtime | 只有 App 真的訂閱的表才加入 Realtime publication（45 張），沒訂閱的表移出以降低 WAL 解讀成本 |
 
@@ -219,7 +220,7 @@ erDiagram
 
 | 類型 | 數量 | 用途 |
 |---|---|---|
-| PostgreSQL RPC（`SECURITY DEFINER`） | 196 個開放給已登入使用者 | 所有業務寫入：交易、審核、法庭、記帳、日記、寵物… |
+| PostgreSQL RPC（`SECURITY DEFINER`） | 199 個開放給已登入使用者 | 所有業務寫入：交易、審核、法庭、記帳、日記、寵物… |
 | Realtime 訂閱 | 45 張表 | 讀取；伴侶的變動即時推送 |
 | Edge Functions | 9 個 | 推播（APNs／FCM）、RevenueCat Webhook、訂閱驗證、刪除帳號、塗鴉小工具、排程清理、營運報表、負載告警、意見回饋轉 Discord |
 
@@ -243,7 +244,7 @@ grant execute on function public.share_diary_entry(uuid) to authenticated;
 ```
 
 - 開頭以 `require_couple()`／`require_partner()`／`my_couple_id()` 取得身分；`set search_path` 防止 search_path 劫持。
-- **錯誤碼設計**：自訂 SQLSTATE `LB001`～`LB016`（避開 PostgreSQL 內建的 `P0004 assert_failure`），App 依代碼對應中英文；新加的限制訊息本身就是雙語，舊版 App 直接顯示也看得懂。
+- **錯誤碼設計**：自訂 SQLSTATE `LB001`～`LB027`（避開 PostgreSQL 內建的 `P0004 assert_failure`），App 依代碼對應中英文；新加的限制訊息本身就是雙語，舊版 App 直接顯示也看得懂。
 - **舊版相容**：新參數一律給預設值；改函式簽名時先 `drop` 再建立，避免多載讓舊版呼叫時「無法判斷要用哪一個」。
 
 ### 3.2 安全機制
@@ -251,7 +252,7 @@ grant execute on function public.share_diary_entry(uuid) to authenticated;
 | 威脅 | 防護 |
 |---|---|
 | 改 App 或直接打 API 改餘額 | 資料表只開 `select`；63 條 RLS policy；寫入全走 RPC 並在函式內驗證。回滾測試以 `set local role authenticated` 直接 `update` 資料表，確認會被擋下 |
-| 自己指定勝負、自己開通 VIP | 法庭勝負由伺服器隨機；VIP 只能由 RevenueCat Webhook 與「伺服器自行向 RevenueCat 查詢」寫入，App 傳來的資料一律不採信 |
+| 自己指定勝負、自己開通 VIP、自己加星願幣 | 法庭勝負由伺服器隨機；VIP 與星願幣儲值只能由 RevenueCat Webhook 與「伺服器自行向 RevenueCat 查詢」寫入，App 傳來的資料一律不採信；沒買的主題與卡面寫不進 profile |
 | 點數被刷 | 獎勵上限、每日次數、冷卻時間都在伺服器（例：賓果每天 3 格、連線獎勵上限 300、陪玩每天 3 次、成就由伺服器依真實數據判斷） |
 | 併發造成重複扣款或死結 | 轉帳類操作以 `for update` 依固定順序鎖定雙方帳戶；「執行判決」重複點擊不會重複扣款 |
 | 看到不該看的內容 | 時光膠囊內文存在 App 無權限的表，到時間才寫回；心情日記未公開前 RLS 擋住；推播內容去除私密欄位 |
@@ -268,7 +269,7 @@ grant execute on function public.share_diary_entry(uuid) to authenticated;
 | 層 | 做法 |
 |---|---|
 | **資料庫回滾測試** | 每個伺服器模組一份 SQL：在 `do $$ … $$` 內建立假的使用者與情侶、用 `set_config('request.jwt.claims', …)` 切換身分走完整流程，最後一定 `raise exception 'ALL_TESTS_PASSED'` 讓所有變更回滾——**直接在正式資料庫驗證、不留痕跡**。涵蓋權限（另一半讀不到未公開日記）、金流（轉帳、賠償、部分還款）、規則（每日上限、冷卻、上訴期）與舊版相容 |
-| **Flutter 測試（439 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
+| **Flutter 測試（446 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
 | **模擬器截圖檢查** | 預覽 harness 覆寫資料來源，在模擬器批次截圖中英文、免費／VIP 各版本，並掃描執行紀錄確認沒有例外或版面溢位 |
 | **實機** | 內購、推播、Sign in with Apple、桌面小工具以 TestFlight 確認 |
 
