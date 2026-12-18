@@ -1,3 +1,4 @@
+<!-- clearpath-synced: 1.4.1 -->
 [← 回作品集](../README.md)
 
 # ClearPath 輕帳
