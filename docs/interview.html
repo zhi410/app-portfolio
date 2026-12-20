@@ -315,13 +315,13 @@ footer a { text-decoration: none; color: var(--ink); }
 
     <div class="wrap">
       <div class="facts" aria-label="專案規模">
-        <div><b>91</b><span>資料表</span></div>
-        <div><b>228</b><span>對外資料庫函式（RPC）</span></div>
-        <div><b>107</b><span>索引（不含主鍵）</span></div>
-        <div><b>113</b><span>版 migration</span></div>
+        <div><b>104</b><span>資料表</span></div>
+        <div><b>257</b><span>對外資料庫函式（RPC）</span></div>
+        <div><b>123</b><span>索引（不含主鍵）</span></div>
+        <div><b>118</b><span>版 migration</span></div>
         <div><b>13</b><span>Edge Functions</span></div>
-        <div><b>22</b><span>pg_cron 排程</span></div>
-        <div><b>536</b><span>項自動化測試，全數通過</span></div>
+        <div><b>23</b><span>pg_cron 排程</span></div>
+        <div><b>582</b><span>項自動化測試，全數通過</span></div>
         <div><b>No.1</b><span>App Store 生活風格（上架首日 2026/11/24）</span></div>
       </div>
 
@@ -368,9 +368,11 @@ footer a { text-decoration: none; color: var(--ink); }
           <div class="feat"><b>會員權限（VIP 雙人共享）</b><p>任一方訂閱，兩人一起解鎖。訂閱狀態只由伺服器寫入，App 無法偽造。</p></div>
           <div class="feat"><b>金流串接</b><p>App Store 與 Google Play 訂閱經 RevenueCat 統一，伺服器用 Webhook 接收狀態變更。</p></div>
           <div class="feat"><b>即時推播</b><p>iOS 直連 APNs、Android 走 FCM，依收件人時區在 23:00–07:00 改為靜音。</p></div>
-          <div class="feat"><b>伺服器排程</b><p>22 個 pg_cron 工作：每日帳單、定存到期、時光膠囊解鎖、VIP 到期提醒、訂閱日報、作品集公開統計等。</p></div>
+          <div class="feat"><b>伺服器排程</b><p>23 個 pg_cron 工作：每日帳單、定存到期、時光膠囊解鎖、VIP 到期提醒、訂閱日報、作品集公開統計等。</p></div>
           <div class="feat"><b>使用者回饋閉環</b><p>App 內回饋即時轉 Discord；開發者在管理台以正式回函寄回使用者的 App 信箱；許願整理成提案讓大家一人一票，功能上線時推播給投過票的人（見案例三）。</p></div>
           <div class="feat"><b>真錢買的虛擬幣</b><p>星願幣儲值由 App 與商店通知兩條路入帳、只入一次；退款時連同「儲值之後用它買的東西」一起收回（見案例五）。</p></div>
+          <div class="feat"><b>情侶之間的公開空間</b><p>情侶星空可以互相參觀小家。兩人都同意才公開，對外內容只有一個函式組出來，不含暱稱與頭貼；檢舉、雙向封鎖與自動隱藏都在伺服器。</p></div>
+          <div class="feat"><b>公平的投票活動</b><p>最佳情侶採二選一盲投，由伺服器出題、比勝率不比票數，管理員也改不了票（見案例六）。</p></div>
           <div class="feat"><b>對自己保密的資料</b><p>秘密心願單：另一半可以偷偷認領，許願的人永遠看不到。保密靠資料庫讀不到，不是靠 App 不顯示。</p></div>
           <div class="feat"><b>一鍵發版</b><p>一個指令完成事前檢查、版號、更新說明、測試、雙平台打包送審、統計數字與文件同步（見第 04 章）。</p></div>
         </div>
@@ -495,7 +497,7 @@ footer a { text-decoration: none; color: var(--ink); }
             <tbody>
               <tr><td class="k">Load Balancer</td><td><span class="st host">平台託管</span></td><td>流量入口由 Supabase 的 API Gateway 處理，不自行架設。</td></tr>
               <tr><td class="k">Redis 快取</td><td><span class="st no">未使用</span></td><td>讀取是「訂閱後由伺服器推送」，不是反覆查詢同一份熱門資料，快取效益低；查詢效能靠索引解決。唯一需要跨執行個體共用的 APNs JWT 存在 PostgreSQL 設定表（見案例二）。</td></tr>
-              <tr><td class="k">Docker</td><td><span class="st no">未使用</span></td><td>後端全部託管，資料庫變更以 migration 檔用 Supabase CLI 推送，環境可由 113 個 migration 依序重建。</td></tr>
+              <tr><td class="k">Docker</td><td><span class="st no">未使用</span></td><td>後端全部託管，資料庫變更以 migration 檔用 Supabase CLI 推送，環境可由 118 個 migration 依序重建。</td></tr>
               <tr><td class="k">Swagger</td><td><span class="st alt">本頁表格</span></td><td>API 是資料庫函式，不是自寫的 REST 路由。主要介面與錯誤碼整理在第 03 章。</td></tr>
               <tr><td class="k">CI/CD</td><td><span class="st alt">本機流水線</span></td><td>發版由本機的一鍵腳本串起檢查、測試、打包、送審與 Git 標記（第 04 章）；iOS 簽署憑證與商店金鑰都在這台 Mac 上，個人開發先不搬到雲端。雲端 CI（GitHub Actions 跑 analyze／test）是下一步。</td></tr>
             </tbody>
@@ -513,7 +515,7 @@ footer a { text-decoration: none; color: var(--ink); }
       </div>
       <div class="chap-b">
         <h3>實體關聯圖（核心帳務表）</h3>
-        <p>全部 91 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</p>
+        <p>全部 104 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</p>
         <figure class="panel">
           <div class="scroll">
             <svg viewBox="0 0 1040 640" role="img" aria-label="核心帳務表的實體關聯圖：auth.users 與 couples 為兩個中心，profiles、accounts、transactions 同時參照兩者；accounts 是使用者與情侶間的關聯表；menu_items、limit_requests 屬於 couples；subscriptions、device_push_tokens 屬於使用者。">
@@ -662,7 +664,7 @@ footer a { text-decoration: none; color: var(--ink); }
         </ul>
 
         <h3>索引設計</h3>
-        <p>全專案共 107 個索引（不含主鍵與唯一約束），集中在 <code>performance_indexes</code> 這份 migration 整理，原則是依實際查詢建立。</p>
+        <p>全專案共 123 個索引（不含主鍵與唯一約束），集中在 <code>performance_indexes</code> 這份 migration 整理，原則是依實際查詢建立。</p>
         <div class="tbl">
           <table>
             <thead><tr><th>索引</th><th>對應的查詢</th></tr></thead>
@@ -728,6 +730,7 @@ footer a { text-decoration: none; color: var(--ink); }
               <tr><td class="k"><span class="verb">RPC</span>toggle_dev_vote</td><td>post_id</td><td>開發者小站投票／取消，回傳是否已投與最新票數</td><td>提案不存在、已上線或不採納（投票已結束）；一人一票由主鍵 <code>(post_id, user_id)</code> 保證</td></tr>
               <tr><td class="k"><span class="verb">RPC</span>partner_secret_wishes</td><td>（無）</td><td>回傳另一半的心願；依提示等級遮掉說明與連結，認領資訊只回給認領人自己</td><td>未配對；兩張資料表 revoke 全部、不進 Realtime，只能經這個函式讀</td></tr>
               <tr><td class="k"><span class="verb">RPC</span>save_home_layout</td><td>placements（jsonb 陣列）</td><td>儲存小家擺設，並把每區最前面的一件寫回舊欄位給舊版 App</td><td><code>LB028</code> 超過 20 件或同一件超過 3 個、擺了沒擁有的家具、格式錯誤</td></tr>
+              <tr><td class="k"><span class="verb">RPC</span>contest_ballot</td><td>（無）</td><td>發一組匿名作品給投票者；沒選完會一直回傳同一組，今天投完回傳空值</td><td><code>LB034</code> 不在投票期間、配對未滿 7 天，或帳號在開賽後才建立</td></tr>
               <tr><td class="k"><span class="verb">RPC</span>refund_star_purchase</td><td>商店交易編號</td><td>只開 <code>service_role</code>：扣回儲值與加送，收回儲值之後用星願幣買的商品</td><td>找不到原交易；同一筆消費以 <code>revoke:&lt;id&gt;</code> 去重，不會收回兩次</td></tr>
               <tr><td class="k"><span class="verb p">POST</span>revenuecat-webhook</td><td>RevenueCat 事件 JSON</td><td>更新雙人共享的 VIP 狀態</td><td><code>400</code> 格式錯誤 · <code>401</code> 密鑰不符 · <code>405</code> 非 POST · <code>500</code> 寫入失敗（RevenueCat 自動重送）</td></tr>
             </tbody>
@@ -772,18 +775,18 @@ footer a { text-decoration: none; color: var(--ink); }
         <p>測試分兩層：App 端用 Flutter 測試，伺服器端的 SQL 邏輯用回滾測試。修 bug 時先寫一個會失敗的回歸測試，再修正。</p>
         <figure class="panel">
           <div class="covhead">
-            <div><b>536</b> <span class="ok">項全部通過</span></div>
+            <div><b>582</b> <span class="ok">項全部通過</span></div>
             <span><code>flutter test --coverage</code> · 2026-12-20 執行</span>
           </div>
-          <div class="cov" role="img" aria-label="Flutter 行覆蓋率：整體 56.7%；core 81.7%、widgets 61.1%、features 57.0%、data 50.2%、services 23.6%">
-            <div class="cov-row total"><span>整體行覆蓋率</span><div class="meter"><i style="width:56.7%"></i></div><span class="n">56.7%</span></div>
-            <div class="cov-row"><span>core</span><div class="meter"><i style="width:81.7%"></i></div><span class="n">81.7%</span></div>
+          <div class="cov" role="img" aria-label="Flutter 行覆蓋率：整體 59.6%；core 81.5%、widgets 61.1%、features 60.5%、data 49.6%、services 23.6%">
+            <div class="cov-row total"><span>整體行覆蓋率</span><div class="meter"><i style="width:59.6%"></i></div><span class="n">59.6%</span></div>
+            <div class="cov-row"><span>core</span><div class="meter"><i style="width:81.5%"></i></div><span class="n">81.5%</span></div>
             <div class="cov-row"><span>widgets</span><div class="meter"><i style="width:61.1%"></i></div><span class="n">61.1%</span></div>
-            <div class="cov-row"><span>features</span><div class="meter"><i style="width:57.0%"></i></div><span class="n">57.0%</span></div>
-            <div class="cov-row"><span>data</span><div class="meter"><i style="width:50.2%"></i></div><span class="n">50.2%</span></div>
+            <div class="cov-row"><span>features</span><div class="meter"><i style="width:60.5%"></i></div><span class="n">60.5%</span></div>
+            <div class="cov-row"><span>data</span><div class="meter"><i style="width:49.6%"></i></div><span class="n">49.6%</span></div>
             <div class="cov-row"><span>services</span><div class="meter"><i style="width:23.6%"></i></div><span class="n">23.6%</span></div>
           </div>
-          <figcaption>lcov 行覆蓋率（17,213 / 30,367 行），依 <code>lib/</code> 子目錄統計。帳務規則主要寫在資料庫函式裡，由 SQL 回滾測試負責，不計入這個數字。<code>services</code> 偏低是因為內購與推播大量呼叫原生 SDK，主要靠沙盒與實機驗證。</figcaption>
+          <figcaption>lcov 行覆蓋率（19,788 / 33,202 行），依 <code>lib/</code> 子目錄統計。帳務規則主要寫在資料庫函式裡，由 SQL 回滾測試負責，不計入這個數字。<code>services</code> 偏低是因為內購與推播大量呼叫原生 SDK，主要靠沙盒與實機驗證。</figcaption>
         </figure>
         <ul class="list">
           <li><b>單元與畫面測試</b><span>帳務計算、信用分數、日期與時區、錯誤訊息對應、各頁面互動（例如核准後畫面立即更新）。</span></li>
@@ -923,6 +926,25 @@ footer a { text-decoration: none; color: var(--ink); }
             <li><small>做法</small><p>收支帳 <code>star_ledger</code> 每筆消費都記商品 key 與時間，退款時找出「儲值時間之後」的星願幣消費，逐筆呼叫 <code>_star_revoke_spend()</code>：刪掉擁有紀錄、清掉小家裡擺的那件家具、主題或卡面不能用了就改回預設，再退回那筆星願幣（kind <code>revoke</code>）。用寵愛幣買的、另一半買的都不動。</p></li>
             <li class="fix"><small>驗證</small><p>回滾測試在同一個交易裡把 <code>created_at</code> 往前調，模擬「儲值 → 買 → 退款」的時間順序（交易內 <code>now()</code> 固定不變），涵蓋多件商品、重複退款、退款後重新購買、沒有消費的退款。</p></li>
             <li><small>順手補的洞</small><p>開幕見面禮原本以 user id 判斷，刪帳號重註冊就能再領 300。改用登入身分的雜湊去重，並把已領過的人回填進去。</p></li>
+          </ol>
+        </article>
+
+        <article class="case">
+          <div class="case-top">
+            <small>案例六 · 防作弊設計</small>
+            <h3>投票選最佳情侶，怎麼讓人沒辦法拉票</h3>
+          </div>
+          <div class="case-m">
+            <div><b>10 組</b><span>每人每天最多投幾組，每組二選一、不顯示是誰</span></div>
+            <div><b>20 對</b><span>報名不到這個數量，報名時間自動延長</span></div>
+            <div><b>0 個</b><span>能改票或指定名次的函式，管理員也沒有</span></div>
+          </div>
+          <ol class="tl">
+            <li><small>問題</small><p>由開發者挑選不公平；一般的按讚排行又會變成比誰朋友多，或開小帳號灌票。</p></li>
+            <li><small>做法</small><p>投票者不能選要投誰。<code>contest_ballot()</code> 由伺服器出題，出場最少的作品優先，並拿掉星球名字與編號。沒選完的那一組會一直回傳同一組，所以不能重抽到認識的人。配對滿 7 天、開賽前就有帳號才能投。</p></li>
+            <li><small>計分</small><p>比勝率而不是票數：<code>(贏 + 1) ÷ (出場 + 2)</code>，避免只出場一次就 100%。作品被排除或收回公開後，牽涉到它的票全部不算。</p></li>
+            <li class="fix"><small>把權力拿掉</small><p>管理員在截止前讀不到名次，只能附原因排除違規作品，以及按下公布。公平靠的是資料庫沒有開放那些操作，不是靠管理員自律。</p></li>
+            <li><small>測試抓到的洞</small><p>回滾測試用 25 對假情侶跑完整個活動，發現第 10 票連按兩下會跳錯誤：重複送出要先認出來，再檢查每日上限。另外對照隱私權政策時，發現統計期間不能退出，與「公布前都能退出」的承諾不符，上線前一併修正。</p></li>
           </ol>
         </article>
 
