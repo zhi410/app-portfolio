@@ -19,7 +19,7 @@
   "clearpath": {
     "bundle": "com.clearpath.clearpathApp",
     "tests": {
-      "flutter": 160
+      "flutter": 164
     },
     "id": 6839629868,
     "version": "1.4.1",

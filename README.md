@@ -98,7 +98,7 @@ flowchart LR
 |---|---|---|
 | LoveBank | 582 項 Flutter 測試；每個伺服器模組都有 **SQL 回滾測試**（建立假使用者、切換身分、驗證直接改表會被擋，最後拋例外讓一切回滾）；原始碼掃描測試防止重複犯錯 | 「先上 migration、再發 App」；App Store Connect／Google Play API 腳本送審；Discord 即時訂閱通知、每日日報、每 5 分鐘負載告警、使用者回饋管理台 |
 | 暖薪 | **<!--v:tests-app-warmwage-->1,360+<!--/v--> 項**、覆蓋率約 93%；30 組設定 112 筆特性測試、31 張 golden test（Mac／Linux 兩套）；Swift 小工具邏輯與 Edge Function 各自有測試 | GitHub Actions 跑分析、測試、golden，通過才部署網頁版；送審前 TestFlight 實機清單 |
-| ClearPath | <!--v:tests-app-clearpath-->160<!--/v--> 項；還款引擎驗證「總還款＝本金＋利息」「餘額逐月不增加」等不變量 | App Store Connect API 腳本建立訂閱、定價、174 區上架與 `--release` 更新模式 |
+| ClearPath | <!--v:tests-app-clearpath-->164<!--/v--> 項；還款引擎驗證「總還款＝本金＋利息」「餘額逐月不增加」等不變量 | App Store Connect API 腳本建立訂閱、定價、174 區上架與 `--release` 更新模式 |
 | FamilyBank | <!--v:tests-app-familybank-->72<!--/v--> 項 Flutter 測試；3 組資料庫回滾測試在本機 PGlite 與雲端都跑，並以**突變測試**證明測試有效；雲端端到端冒煙測試 | Playwright 自動操作沒有 API 的後台；`integration_test` 自動示範＋錄影產生 App 預覽影片 |
 | CoupleBudget | <!--v:tests-app-couplebudget-->61<!--/v--> 項 Flutter 測試（預算公式跨月、閏年、赤字、自訂起始日；拆帳比例與餘數）＋<!--v:tests-server-couplebudget-->34<!--/v--> 項 Deno 測試（發票合併、私房錢不推播、訂閱事件）；SQL 回滾測試驗證另一半讀不到私房錢 | 一條龍腳本以 App Store Connect、Google Play、RevenueCat API 建立訂閱與商品；Playwright 補完沒有 API 的後台；iOS 與 Google Play 同日送審 |
 | 好好租 | <!--v:tests-app-haohaozu-->92<!--/v--> 項 Flutter 測試（內政部官方例子、隨機 500 組分帳、舊版資料庫升級、備份還原失敗）＋<!--v:tests-server-haohaozu-->7<!--/v--> 項 Deno 測試；給房東的訊息不得指控違規，也有測試把關 | App Store Connect API 腳本建立商品、上傳文案與截圖；資料庫回滾測試可在本機 PGlite 執行；Discord 訂閱通知與每日日報 |
