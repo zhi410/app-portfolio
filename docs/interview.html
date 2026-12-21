@@ -372,6 +372,7 @@ footer a { text-decoration: none; color: var(--ink); }
           <div class="feat"><b>使用者回饋閉環</b><p>App 內回饋即時轉 Discord；開發者在管理台以正式回函寄回使用者的 App 信箱；許願整理成提案讓大家一人一票，功能上線時推播給投過票的人（見案例三）。</p></div>
           <div class="feat"><b>真錢買的虛擬幣</b><p>星願幣儲值由 App 與商店通知兩條路入帳、只入一次；退款時連同「儲值之後用它買的東西」一起收回（見案例五）。</p></div>
           <div class="feat"><b>情侶之間的公開空間</b><p>情侶星空可以互相參觀小家。兩人都同意才公開，對外內容只有一個函式組出來，不含暱稱與頭貼；檢舉、雙向封鎖與自動隱藏都在伺服器。</p></div>
+          <div class="feat"><b>過期就買不到</b><p>節日限定商品的開賣期間放在資料庫，由觸發器在寫入擁有紀錄前檢查，舊版 App 也買不到（見案例七）。</p></div>
           <div class="feat"><b>公平的投票活動</b><p>最佳情侶採二選一盲投，由伺服器出題、比勝率不比票數，管理員也改不了票（見案例六）。</p></div>
           <div class="feat"><b>對自己保密的資料</b><p>秘密心願單：另一半可以偷偷認領，許願的人永遠看不到。保密靠資料庫讀不到，不是靠 App 不顯示。</p></div>
           <div class="feat"><b>一鍵發版</b><p>一個指令完成事前檢查、版號、更新說明、測試、雙平台打包送審、統計數字與文件同步（見第 04 章）。</p></div>
@@ -732,11 +733,14 @@ footer a { text-decoration: none; color: var(--ink); }
               <tr><td class="k"><span class="verb">RPC</span>save_home_layout</td><td>placements（jsonb 陣列）</td><td>儲存小家擺設，並把每區最前面的一件寫回舊欄位給舊版 App</td><td><code>LB028</code> 超過 20 件或同一件超過 3 個、擺了沒擁有的家具、格式錯誤</td></tr>
               <tr><td class="k"><span class="verb">RPC</span>contest_ballot</td><td>（無）</td><td>發一組匿名作品給投票者；沒選完會一直回傳同一組，今天投完回傳空值</td><td><code>LB034</code> 不在投票期間、配對未滿 7 天，或帳號在開賽後才建立</td></tr>
               <tr><td class="k"><span class="verb">RPC</span>refund_star_purchase</td><td>商店交易編號</td><td>只開 <code>service_role</code>：扣回儲值與加送，收回儲值之後用星願幣買的商品</td><td>找不到原交易；同一筆消費以 <code>revoke:&lt;id&gt;</code> 去重，不會收回兩次</td></tr>
+              <tr><td class="k"><span class="verb">RPC</span>shop_limited_items</td><td>（無）</td><td>回傳節日限定商品的開賣期間，App 用來排「限定」分區與剩幾天</td><td>購買時期間外由觸發器擋下：<code>LB037</code>，hint 區分 <code>not_started</code>／<code>ended</code></td></tr>
+              <tr><td class="k"><span class="verb">RPC</span>buy_room_style</td><td>style、apply</td><td>用星願幣買小家的地板與牆面，兩人共用，買完可直接套用</td><td><code>LB024</code> 已擁有 · <code>LB025</code> 星願幣不足 · <code>LB026</code> 不存在；退款收回時由觸發器把套用中的風格拿掉</td></tr>
+              <tr><td class="k"><span class="verb">RPC</span>flower_offer</td><td>（無）</td><td>合作花店的款式、價格、花語；依開關回傳「未開放／預告／開放」三種內容</td><td>只有開放時才回傳 LINE 帳號；資料表 revoke 全部，只能經這個函式讀</td></tr>
               <tr><td class="k"><span class="verb p">POST</span>revenuecat-webhook</td><td>RevenueCat 事件 JSON</td><td>更新雙人共享的 VIP 狀態</td><td><code>400</code> 格式錯誤 · <code>401</code> 密鑰不符 · <code>405</code> 非 POST · <code>500</code> 寫入失敗（RevenueCat 自動重送）</td></tr>
             </tbody>
           </table>
         </div>
-        <p><strong>錯誤碼規範：</strong>商業規則錯誤使用自訂 SQLSTATE <code>LB001</code>～<code>LB030</code>（例如 <code>LB013</code>＝7 天內只能結束一次配對、<code>LB029</code>＝今日一問揭曉後不能改答案）。App 的 <code>friendlyError</code> 把錯誤碼對應成中英文提示，伺服器改訊息不必改 App。</p>
+        <p><strong>錯誤碼規範：</strong>商業規則錯誤使用自訂 SQLSTATE <code>LB001</code>～<code>LB037</code>（例如 <code>LB013</code>＝7 天內只能結束一次配對、<code>LB029</code>＝今日一問揭曉後不能改答案）。App 的 <code>friendlyError</code> 把錯誤碼對應成中英文提示，伺服器改訊息不必改 App。</p>
 
         <h3>身分驗證與授權</h3>
         <ul class="list">
@@ -945,6 +949,24 @@ footer a { text-decoration: none; color: var(--ink); }
             <li><small>計分</small><p>比勝率而不是票數：<code>(贏 + 1) ÷ (出場 + 2)</code>，避免只出場一次就 100%。作品被排除或收回公開後，牽涉到它的票全部不算。</p></li>
             <li class="fix"><small>把權力拿掉</small><p>管理員在截止前讀不到名次，只能附原因排除違規作品，以及按下公布。公平靠的是資料庫沒有開放那些操作，不是靠管理員自律。</p></li>
             <li><small>測試抓到的洞</small><p>回滾測試用 25 對假情侶跑完整個活動，發現第 10 票連按兩下會跳錯誤：重複送出要先認出來，再檢查每日上限。另外對照隱私權政策時，發現統計期間不能退出，與「公布前都能退出」的承諾不符，上線前一併修正。</p></li>
+          </ol>
+        </article>
+
+        <article class="case">
+          <div class="case-top">
+            <small>案例七 · 舊版相容</small>
+            <h3>節日限定過期了，舊版 App 還買得到</h3>
+          </div>
+          <div class="case-m">
+            <div><b>3 張</b><span>擁有紀錄表（主題卡面、家具、衣服）各掛一個觸發器</span></div>
+            <div><b>0 次</b><span>改開賣日期或新增節日需要的 App 送審</span></div>
+            <div><b>1 個</b><span>比對目錄的測試抓到、上線前修好的資料格式錯誤</span></div>
+          </div>
+          <ol class="tl">
+            <li><small>問題</small><p>聖誕、跨年、羊年、情人節各出一套限定商品，期間過了就絕版。如果開賣日期寫在 App 裡，沒更新的舊版會一直顯示、也一直買得到；如果只在各個購買函式裡檢查，主題、家具、衣服、新手禮包兌換加起來有好幾條路，漏掉一條就破功。</p></li>
+            <li><small>做法</small><p>開賣期間放在 <code>shop_limited</code>，商品 key 加上命名空間（<code>theme.</code>、<code>home.</code>、<code>avatar.</code>）。不在每個函式檢查，而是在三張「擁有紀錄」表掛 <code>BEFORE INSERT</code> 觸發器：不管從哪個函式、哪一版 App 進來，期間外一律丟 <code>LB037</code>，整筆交易回滾、星願幣不會扣。App 從 <code>shop_limited_items()</code> 讀日期，讀不到才用內建的預設值，測試比對兩邊一致。</p></li>
+            <li class="fix"><small>驗證</small><p>回滾測試在交易裡把開賣時間改成「昨天開始」與「一分鐘前結束」，確認開賣中買得到、過期被擋且餘額不變、買過的過期後照樣能用、退款收回會把套用中的房間風格一起拿掉。</p></li>
+            <li><small>測試抓到的洞</small><p>同一批的 20 款地板牆面裡有一款 key 是 <code>retro_70s</code>，但欄位檢查寫成只允許字母和底線，買了會寫不進去。是比對 App 與伺服器目錄的測試先抓到的，上線前改成允許數字。</p></li>
           </ol>
         </article>
 
