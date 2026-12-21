@@ -9,7 +9,7 @@
 
 | 項目 | 狀態／連結 |
 |---|---|
-| App Store | [https://apps.apple.com/tw/app/id6839629868](https://apps.apple.com/tw/app/id6839629868)（iPhone、iPad）；目前版本 <!--v:version-clearpath-->1.4.1<!--/v-->（毛玻璃介面、貸款與分期期數、每日預算） |
+| App Store | [https://apps.apple.com/tw/app/id6839629868](https://apps.apple.com/tw/app/id6839629868)（iPhone、iPad）；目前版本 <!--v:version-clearpath-->1.4.2<!--/v-->（毛玻璃介面、貸款與分期期數、每日預算） |
 | 隱私權政策與使用條款 | https://zhi410.github.io/clearpath-legal/ |
 
 **完整功能與截圖**：[FEATURES.md](FEATURES.md)
