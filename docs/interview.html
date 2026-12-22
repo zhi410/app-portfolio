@@ -270,6 +270,20 @@ footer a { text-decoration: none; color: var(--ink); }
   .cov-row { grid-template-columns: 72px minmax(0, 1fr) 56px; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* ===== 柔光背景：和作品集的 LoveBank 頁同一組顏色 ===== */
+html{--b0:#fcf0f2;--b1:#ffc2cf;--b2:#f0a9c6;--b3:#c0c6fa;--b4:#ffdcc4}
+html{background:var(--b0)}
+body{background:none}
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(62% 70% at 4% 6%,var(--b1),transparent 72%),
+ radial-gradient(58% 74% at 98% 14%,var(--b3),transparent 72%),
+ radial-gradient(70% 60% at 78% 104%,var(--b2),transparent 72%),
+ radial-gradient(52% 56% at 14% 100%,var(--b4),transparent 74%)}
+/* 背景變深，直接放在背景上的小字跟著加深（最濃的角落也有 4.5:1） */
+:root{--mute:#47423b;--rose-ink:#74303f;--sage:#1f4f3d;--amber:#623f08}
+.hero h1 em{color:#994a5d}
+.chap-h .no{color:var(--rose-ink)}
 </style>
 </head>
 <body>

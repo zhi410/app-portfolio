@@ -613,6 +613,28 @@ h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1}
 .case.hhz,.app.hhk{--acc:#1d5b6b;--edge:rgba(29,91,107,.38)}
 .hhz .showcase::before{background:radial-gradient(closest-side,rgba(255,198,92,.34),transparent)}
 .app.hhk .badge{background:rgba(29,91,107,.1);border-color:rgba(29,91,107,.3);color:#174a57}
+
+/* ===== 柔光背景：四個角落的色光，固定不隨捲動；作品頁換成該 App 的顏色（b0 底色，b1 左上、b2 右下、b3 右上、b4 左下） ===== */
+html{--b0:#fbf1ec;--b1:#ffc9b8;--b2:#f3b6cb;--b3:#b9c4f7;--b4:#ffe3b0}
+html:has(.case[data-show=lovebank]:not([hidden])){--b0:#fcf0f2;--b1:#ffc2cf;--b2:#f0a9c6;--b3:#c0c6fa;--b4:#ffdcc4}
+html:has(.case[data-show=warmwage]:not([hidden])){--b0:#f1f1fb;--b1:#c3c8fa;--b2:#a9b4f0;--b3:#e0c9f2;--b4:#ffe2bd}
+html:has(.case[data-show=clearpath]:not([hidden])){--b0:#eef5ef;--b1:#bfe3cf;--b2:#9fd0bd;--b3:#f2dfae;--b4:#cfe6ee}
+html:has(.case[data-show=familybank]:not([hidden])){--b0:#fdf3e8;--b1:#ffcf9c;--b2:#ffb58a;--b3:#c4d3fa;--b4:#ffe7a8}
+html:has(.case[data-show=couplebudget]:not([hidden])){--b0:#fdf2ec;--b1:#ffcdb8;--b2:#b9d0f7;--b3:#f7bccb;--b4:#ffe6b8}
+html:has(.case[data-show=haohaozu]:not([hidden])){--b0:#eef4f4;--b1:#b2d7db;--b2:#92c1c9;--b3:#f7dda2;--b4:#cfdcee}
+html{background:var(--b0)}
+body{background:none}
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(62% 70% at 4% 6%,var(--b1),transparent 72%),
+ radial-gradient(58% 74% at 98% 14%,var(--b3),transparent 72%),
+ radial-gradient(70% 60% at 78% 104%,var(--b2),transparent 72%),
+ radial-gradient(52% 56% at 14% 100%,var(--b4),transparent 74%)}
+body::before,.beam{display:none}
+footer{background:none}
+/* 背景變深，直接放在背景上的小字跟著加深（最濃的角落也有 4.5:1） */
+:root{--mute:#47423b}
+.label{color:#4f3f2a}
+.hero2 .tag{color:color-mix(in srgb,var(--acc) 56%,#1c1b19)}
 </style>
 </head>
 <body>
