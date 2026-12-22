@@ -46,8 +46,12 @@
   "haohaozu": {
     "bundle": "com.haohaozu.app",
     "tests": {
-      "flutter": 92,
+      "flutter": 104,
       "server": 7
-    }
+    },
+    "id": 6846433878,
+    "version": "1.0.0",
+    "released": "2026-12-22",
+    "updated": "2026-12-22"
   }
 }

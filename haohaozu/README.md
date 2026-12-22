@@ -8,7 +8,7 @@
 
 | 平台 | 連結 |
 |---|---|
-| App Store | <!--v:link-haohaozu-->審核中<!--/v-->（iPhone／iPad），版本 1.0.0 |
+| App Store | <!--v:link-haohaozu-->[https://apps.apple.com/tw/app/id6846433878](https://apps.apple.com/tw/app/id6846433878)<!--/v-->（iPhone／iPad），版本 1.0.0 |
 | Google Play | 只做 iOS |
 | 隱私權政策 | https://zhi410.github.io/haohaozu-legal/privacy.html |
 | 支援網頁 | https://zhi410.github.io/haohaozu-legal/ |
@@ -125,7 +125,7 @@ erDiagram
 
 ## 四、測試、部署與維運
 
-- **Flutter**：<!--v:tests-app-haohaozu-->92<!--/v--> 項——電費試算用內政部問答的官方例子驗證、租約日期（跨年、小月、閏年）、分帳隨機 500 組（合計正確、付清後全部歸零）、資料庫從舊版逐版升級後資料還在、備份還原失敗時原本資料不變；小螢幕＋英文＋放大字體不溢位
+- **Flutter**：<!--v:tests-app-haohaozu-->104<!--/v--> 項——電費試算用內政部問答的官方例子驗證、租約日期（跨年、小月、閏年）、分帳隨機 500 組（合計正確、付清後全部歸零）、資料庫從舊版逐版升級後資料還在、備份還原失敗時原本資料不變；小螢幕＋英文＋放大字體不溢位
 - **文案也有測試**：給房東的訊息只陳述數字與事實，不指控違規；對比文件不寫責任或賠償
 - **App 與伺服器的約定有測試**：比對 App 呼叫的每個 RPC 名稱與參數，確認跟 migration 一致
 - **Edge Functions**：<!--v:tests-server-haohaozu-->7<!--/v--> 項 Deno 測試；資料庫以回滾測試驗證，並可在本機 PGlite 執行，不碰正式環境
