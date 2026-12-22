@@ -321,7 +321,7 @@ footer a { text-decoration: none; color: var(--ink); }
         <div><b>128</b><span>版 migration</span></div>
         <div><b>13</b><span>Edge Functions</span></div>
         <div><b>23</b><span>pg_cron 排程</span></div>
-        <div><b>620</b><span>項自動化測試，全數通過</span></div>
+        <div><b>646</b><span>項自動化測試，全數通過</span></div>
         <div><b>No.1</b><span>App Store 生活風格（上架首日 2026/11/24）</span></div>
       </div>
 
@@ -779,18 +779,18 @@ footer a { text-decoration: none; color: var(--ink); }
         <p>測試分兩層：App 端用 Flutter 測試，伺服器端的 SQL 邏輯用回滾測試。修 bug 時先寫一個會失敗的回歸測試，再修正。</p>
         <figure class="panel">
           <div class="covhead">
-            <div><b>620</b> <span class="ok">項全部通過</span></div>
-            <span><code>flutter test --coverage</code> · 2026-12-21 執行</span>
+            <div><b>646</b> <span class="ok">項全部通過</span></div>
+            <span><code>flutter test --coverage</code> · 2026-12-22 執行</span>
           </div>
-          <div class="cov" role="img" aria-label="Flutter 行覆蓋率：整體 65.1%；core 87.7%、widgets 63.5%、features 66.1%、data 50.1%、services 23.6%">
-            <div class="cov-row total"><span>整體行覆蓋率</span><div class="meter"><i style="width:65.1%"></i></div><span class="n">65.1%</span></div>
+          <div class="cov" role="img" aria-label="Flutter 行覆蓋率：整體 65.6%；core 87.7%、widgets 64.1%、features 66.6%、data 50.1%、services 23.6%">
+            <div class="cov-row total"><span>整體行覆蓋率</span><div class="meter"><i style="width:65.6%"></i></div><span class="n">65.6%</span></div>
             <div class="cov-row"><span>core</span><div class="meter"><i style="width:87.7%"></i></div><span class="n">87.7%</span></div>
-            <div class="cov-row"><span>widgets</span><div class="meter"><i style="width:63.5%"></i></div><span class="n">63.5%</span></div>
-            <div class="cov-row"><span>features</span><div class="meter"><i style="width:66.1%"></i></div><span class="n">66.1%</span></div>
+            <div class="cov-row"><span>widgets</span><div class="meter"><i style="width:64.1%"></i></div><span class="n">64.1%</span></div>
+            <div class="cov-row"><span>features</span><div class="meter"><i style="width:66.6%"></i></div><span class="n">66.6%</span></div>
             <div class="cov-row"><span>data</span><div class="meter"><i style="width:50.1%"></i></div><span class="n">50.1%</span></div>
             <div class="cov-row"><span>services</span><div class="meter"><i style="width:23.6%"></i></div><span class="n">23.6%</span></div>
           </div>
-          <figcaption>lcov 行覆蓋率（24,933 / 38,280 行），依 <code>lib/</code> 子目錄統計。帳務規則主要寫在資料庫函式裡，由 SQL 回滾測試負責，不計入這個數字。<code>services</code> 偏低是因為內購與推播大量呼叫原生 SDK，主要靠沙盒與實機驗證。</figcaption>
+          <figcaption>lcov 行覆蓋率（25,309 / 38,598 行），依 <code>lib/</code> 子目錄統計。帳務規則主要寫在資料庫函式裡，由 SQL 回滾測試負責，不計入這個數字。<code>services</code> 偏低是因為內購與推播大量呼叫原生 SDK，主要靠沙盒與實機驗證。</figcaption>
         </figure>
         <ul class="list">
           <li><b>單元與畫面測試</b><span>帳務計算、信用分數、日期與時區、錯誤訊息對應、各頁面互動（例如核准後畫面立即更新）。</span></li>
@@ -970,6 +970,24 @@ footer a { text-decoration: none; color: var(--ink); }
           </ol>
         </article>
 
+        <article class="case">
+          <div class="case-top">
+            <small>案例八 · 不接地圖 SDK</small>
+            <h3>使用者想要世界地圖，但城市是自己打的字</h3>
+          </div>
+          <div class="case-m">
+            <div><b>0 個</b><span>新增的套件、權限與資料庫欄位</span></div>
+            <div><b>約 100KB</b><span>內建的全世界國界資料（簡化後的 Dart 常數）</span></div>
+            <div><b>0.5 px</b><span>愛心數字置中的誤差，用程式量截圖確認</span></div>
+          </div>
+          <ol class="tl">
+            <li><small>問題</small><p>足跡地圖原本只是城市清單，使用者希望看到世界地圖。接地圖 SDK 要金鑰、流量費和定位權限；而且舊資料的「城市」是自由輸入，正式資料裡有「臺南市安南區…地址」「美國 芝加哥」「澎湖🏠」這類寫法，也有一半沒填。</p></li>
+            <li><small>做法</small><p>國界取公有領域的 Natural Earth，用 Douglas-Peucker 簡化、經緯度乘 10 存成整數，由腳本產生 Dart 常數，<code>CustomPainter</code> 直接畫。城市在手機上比對內建地名表：依序看城市、地點、標題，取最早出現、同位置取最長（「舊金山」不會被當成新北金山），英文要整個字對上（uk 不會對到 Phuket）；對不到的另外列出並教使用者怎麼寫。不改資料庫，舊版 App 不受影響。</p></li>
+            <li class="fix"><small>擠在一起的愛心</small><p>台灣、日本、韓國在小地圖上會疊成一團。<code>spreadPins()</code> 讓回憶多的留在原位，其他繞圈找不重疊的位置並畫引線連回原位；全螢幕放大時愛心反向縮小，放大後才會真的分開。</p></li>
+            <li><small>測試抓到的洞</small><p>比對地名表與國界資料的測試發現澳門、新加坡因為面積太小被簡化掉了，改成每個國家至少保留最大的一塊。小螢幕的版面測試則抓到 320 寬時餘額被擠出 0.6 像素。</p></li>
+          </ol>
+        </article>
+
         <p class="note">案例一的優化前後我只記錄了寫入次數與耗時占比，沒有記錄回應時間，所以這裡不列回應時間的數字。之後的優化會固定保留前後的 <code>pg_stat_statements</code> 快照，以便量化比較。</p>
       </div>
     </section>
@@ -978,7 +996,7 @@ footer a { text-decoration: none; color: var(--ink); }
 
 <footer class="gutter">
   <div class="wrap">
-    <span>Hazel · 獨立 App 開發者 · 本頁數字取自專案原始碼與 2026-12-21 的測試結果</span>
+    <span>Hazel · 獨立 App 開發者 · 本頁數字取自專案原始碼與 2026-12-22 的測試結果</span>
     <a href="https://zhi410.github.io/app-portfolio/" target="_blank" rel="noopener">← 回到完整作品集</a>
   </div>
 </footer>
