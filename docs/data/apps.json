@@ -2,9 +2,9 @@
   "lovebank": {
     "bundle": "com.lovebank.couple.app",
     "id": 6835877857,
-    "version": "1.10.0",
+    "version": "1.12.0",
     "released": "2026-11-23",
-    "updated": "2026-12-23"
+    "updated": "2026-12-24"
   },
   "warmwage": {
     "bundle": "com.zhi410.warmwage",
