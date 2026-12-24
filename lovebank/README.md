@@ -1,6 +1,6 @@
 [← 回作品集](../README.md)
 
-<!-- lovebank-synced: 1.12.0 -->
+<!-- lovebank-synced: 1.13.0 -->
 <!-- 已同步到 LoveBank 的哪一版：由 love_bank/tool/release.py 檢查，更新完本作品集所有 LoveBank 內容後改成新版號 -->
 
 # LoveBank 情侶專屬虛擬網銀｜技術說明
@@ -12,8 +12,8 @@
 | 上架狀態 | [App Store](https://apps.apple.com/tw/app/id6835877857)（上架首日 2026/11/24 登上生活風格排行榜第一名）・[Google Play](https://play.google.com/store/apps/details?id=com.lovebank.couple.app)（2026/12/10 正式上架） |
 | 規模 | 9,600+ 位使用者（截至 2026/12/24）、2,600+ 對已配對情侶；上架兩週內發布 11 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
-| 程式量 | App 227 個 Dart 檔、約 9.0 萬行；147 個資料庫 migration；13 個 Edge Functions |
-| 測試 | 744 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
+| 程式量 | App 236 個 Dart 檔、約 9.2 萬行；149 個資料庫 migration；13 個 Edge Functions |
+| 測試 | 769 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
 | 其他 | [完整功能與 90+ 張畫面截圖](FEATURES.md)・[隱私權政策](https://zhi410.github.io/lovebank-legal/privacy.html)・本頁為作品展示，不含原始碼 |
 
 **目錄**：[一、專案背景與系統架構](#一專案背景與系統架構) ・ [二、資料庫設計](#二資料庫設計) ・ [三、API 設計與安全機制](#三api-設計與安全機制) ・ [四、測試、部署與維運](#四測試部署與維運) ・ [五、開發難點與效能優化](#五開發難點與效能優化)
@@ -46,8 +46,8 @@ flowchart LR
     Auth["Auth<br/>Email／Sign in with Apple"]
     PostgREST["PostgREST<br/>RPC"]
     RT["Realtime<br/>WAL → WebSocket"]
-    PG[("PostgreSQL<br/>129 張表・RLS・57 個觸發器")]
-    Cron["pg_cron<br/>26 個排程"]
+    PG[("PostgreSQL<br/>136 張表・RLS・58 個觸發器")]
+    Cron["pg_cron<br/>29 個排程"]
     Net["pg_net<br/>非同步 HTTP"]
     Edge["Edge Functions × 13<br/>（Deno / TypeScript）"]
     Storage["Storage<br/>照片／塗鴉"]
@@ -115,7 +115,7 @@ sequenceDiagram
 
 - **以「金庫（couple）」為租戶**：幾乎每張表都有 `couple_id`，RLS 一律以 `couple_id = my_couple_id()` 隔離，兩人共用、其他人完全看不到。
 - **表只讀、寫入走函式**：資料表只對 `authenticated` 開放 `select`；所有寫入都是 `SECURITY DEFINER` 的 RPC，在函式內驗證身分與規則。
-- **用 migration 管理所有變更**：147 個依時間戳命名的 SQL，從不修改已推送的 migration；每次改版先上資料庫、再發 App。
+- **用 migration 管理所有變更**：149 個依時間戳命名的 SQL，從不修改已推送的 migration；每次改版先上資料庫、再發 App。
 - **為舊版相容而設計**：新欄位一律有預設值、不改舊欄位語意；需要新行為時新增欄位（例如節日倒數另加 `days_to_day`，原本的 `days_left` 語意不變）。
 
 ### 2.2 核心資料模型（節錄）
@@ -224,6 +224,7 @@ erDiagram
 | 套裝折扣不影響退款 | `buy_avatar_set()` 鎖住情侶那一列、只算還沒有的幾件並打 8 折，再把折扣依比例分攤，每件各記一筆收支。退款時沿用單件的收回流程，不必另外處理「整套」 |
 | 免費抽獎的公平與保底 | 抽獎券不存張數，由「兩人都互動的天數－已抽次數」算出，不會漏發或重複發；抽之前鎖住情侶那一列並排除已有的商品，最後一張保證是商品；亂數由外層傳入，測試可以驗證每一種結果。App 與 migration 的獎池、機率、價格由測試比對，畫面寫的機率就是實際機率。開放時間由伺服器日期決定，先上架、時間到自動開放 |
 | 免費用但不算擁有 | VIP 專區的商品不寫進任何擁有的表，由 `_vip_zone_use()` 即時判斷（上架過＋現在是 VIP），所以到期不必排程收回；「能不能用」和「有沒有買過」分開檢查，VIP 仍可買下永久保留。到期後小家只是不顯示那幾件，擺設資料不動，續訂原樣回來 |
+| 第二個付費級別 | VIP PRO 仍給原本的 `pro` 權益、另加 `vip_pro`，所以舊版 App 與既有的 VIP 檢查完全不用改。整間商城沿用「免費用但不算擁有」的即時判斷；只有寵物會真的住進小家，另外標記來源，到期收起、續訂帶著名字和裝扮回來。換方案的試算是純函式，Apple（先扣全額再退）與 Google（補差額或換成天數）各有測試 |
 | 收入不影響舊版的帳 | 收入與起始金額放在獨立的 `expense_incomes`／`expense_openings`，不混進 `real_expenses`；舊版 App 的分攤、結清與預算計算完全不變 |
 | 免費看一部分由伺服器決定 | 情侶月報 `monthly_report()` 對免費情侶只回封面與最甜的一天，其餘欄位不送出；即時計算不存檔，生理期完全不列入 |
 | 回函不再互相覆蓋 | 回饋只有一組回函欄位，再寫一封就蓋掉上一封。改由 `user_feedback` 的觸發器把每一封寫進 `feedback_replies`（RLS 只讓管理員讀、不進 Realtime），使用者端與舊版 App 完全不變 |
@@ -241,7 +242,7 @@ erDiagram
 
 | 類型 | 數量 | 用途 |
 |---|---|---|
-| PostgreSQL RPC（`SECURITY DEFINER`） | 288 個開放給已登入使用者 | 所有業務寫入：交易、審核、法庭、記帳、日記、寵物… |
+| PostgreSQL RPC（`SECURITY DEFINER`） | 293 個開放給已登入使用者 | 所有業務寫入：交易、審核、法庭、記帳、日記、寵物… |
 | Realtime 訂閱 | 47 張表 | 讀取；伴侶的變動即時推送 |
 | Edge Functions | 9 個 | 推播（APNs／FCM）、RevenueCat Webhook、訂閱驗證、刪除帳號、塗鴉小工具、排程清理、營運報表、負載告警、意見回饋轉 Discord |
 
@@ -290,7 +291,7 @@ grant execute on function public.share_diary_entry(uuid) to authenticated;
 | 層 | 做法 |
 |---|---|
 | **資料庫回滾測試** | 每個伺服器模組一份 SQL：在 `do $$ … $$` 內建立假的使用者與情侶、用 `set_config('request.jwt.claims', …)` 切換身分走完整流程，最後一定 `raise exception 'ALL_TESTS_PASSED'` 讓所有變更回滾——**直接在正式資料庫驗證、不留痕跡**。涵蓋權限（另一半讀不到未公開日記）、金流（轉帳、賠償、部分還款）、規則（每日上限、冷卻、上訴期）與舊版相容 |
-| **Flutter 測試（744 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
+| **Flutter 測試（769 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
 | **模擬器截圖檢查** | 預覽 harness 覆寫資料來源，在模擬器批次截圖中英文、免費／VIP 各版本，並掃描執行紀錄確認沒有例外或版面溢位 |
 | **實機** | 內購、推播、Sign in with Apple、桌面小工具以 TestFlight 確認 |
 
