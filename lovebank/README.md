@@ -1,6 +1,6 @@
 [← 回作品集](../README.md)
 
-<!-- lovebank-synced: 1.14.1 -->
+<!-- lovebank-synced: 1.14.2 -->
 <!-- 已同步到 LoveBank 的哪一版：由 love_bank/tool/release.py 檢查，更新完本作品集所有 LoveBank 內容後改成新版號 -->
 
 # LoveBank 情侶專屬虛擬網銀｜技術說明
@@ -13,7 +13,7 @@
 | 規模 | 9,600+ 位使用者（截至 2026/12/25）、3,400+ 對已配對情侶；<!--s:reldays-->39<!--/s--> 天上架 <!--s:releases-->31<!--/s--> 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
 | 程式量 | App 245 個 Dart 檔、約 9.5 萬行；155 個資料庫 migration；13 個 Edge Functions |
-| 測試 | 844 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
+| 測試 | 848 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
 | 其他 | [完整功能與 90+ 張畫面截圖](FEATURES.md)・[隱私權政策](https://zhi410.github.io/lovebank-legal/privacy.html)・本頁為作品展示，不含原始碼 |
 
 **目錄**：[一、專案背景與系統架構](#一專案背景與系統架構) ・ [二、資料庫設計](#二資料庫設計) ・ [三、API 設計與安全機制](#三api-設計與安全機制) ・ [四、測試、部署與維運](#四測試部署與維運) ・ [五、開發難點與效能優化](#五開發難點與效能優化)
@@ -292,7 +292,7 @@ grant execute on function public.share_diary_entry(uuid) to authenticated;
 | 層 | 做法 |
 |---|---|
 | **資料庫回滾測試** | 每個伺服器模組一份 SQL：在 `do $$ … $$` 內建立假的使用者與情侶、用 `set_config('request.jwt.claims', …)` 切換身分走完整流程，最後一定 `raise exception 'ALL_TESTS_PASSED'` 讓所有變更回滾——**直接在正式資料庫驗證、不留痕跡**。涵蓋權限（另一半讀不到未公開日記）、金流（轉帳、賠償、部分還款）、規則（每日上限、冷卻、上訴期）與舊版相容 |
-| **Flutter 測試（844 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
+| **Flutter 測試（848 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
 | **模擬器截圖檢查** | 預覽 harness 覆寫資料來源，在模擬器批次截圖中英文、免費／VIP 各版本，並掃描執行紀錄確認沒有例外或版面溢位 |
 | **假商店** | 內購走真的 SDK，只把 Apple／Google 換成假的；推播模擬手機系統的回應。取消、斷線、重複扣款、退款、拒絕通知、伺服器失敗重試都有測試 |
 | **雲端自動測試** | 每次推上 GitHub，GitHub Actions 自動跑 analyze、App 測試與 Edge Function 測試（假設定，不連正式資料庫） |
@@ -316,7 +316,7 @@ flowchart LR
 - **一鍵發版**：`tool/release.py` 把上圖從「事前檢查」到「push」串成一個指令，任何一步失敗就停下；重跑不會重複升版號，iOS 已上傳、Android 失敗時可只重跑 Android。手冊版本表或作品集同步標記沒寫到這一版也會停下，避免文件落後。之後抽成所有 Flutter 專案共用的版本，專案差異寫在 `release.json`。
 
 - **先上資料庫、再發 App**：伺服器向下相容，新舊 App 同時在線不出錯。
-- **送審自動化**：Fastlane＋App Store Connect API——建立版本、掛 build、填中英文「新功能」、送審；審核中要換 build 時撤回、換上、重新送出。商店描述、促銷優惠、留客優惠（175 個地區價格）也都用 API 建立。
+- **送審自動化**：Fastlane＋App Store Connect API——建立版本、掛 build、填中英文「新功能」、送審；審核中要換 build 時撤回、換上、重新送出。新的內購商品和 App 放進同一張送審單；有商品還沒核准又放不進去時，打包前就停下（曾經 App 先上架、訂閱還在審，使用者看得到卻買不了）。商店描述、促銷優惠、留客優惠（175 個地區價格）也都用 API 建立。
 - **應用內更新**：版本更新提示以 iTunes Lookup 的「已上架版本」為準（審核中的 build 不會誤跳），可設最低版本強制更新；更新公告列出使用者錯過的每一個版本。
 
 ### 4.3 維運與監控
