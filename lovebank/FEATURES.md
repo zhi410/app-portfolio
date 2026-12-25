@@ -209,3 +209,5 @@ App Store 產品頁標題素材（3840 × 1646，iOS 27 新版位）：
 ![App Store 標題素材](screenshots/30_appstore_header.jpg)
 
 （截圖為示範資料。）
+
+<!-- lovebank-synced: 1.14.1 -->
