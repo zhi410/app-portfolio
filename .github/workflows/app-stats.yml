@@ -1,11 +1,11 @@
-# 每天更新作品集數據（台灣 00:47 與 12:47；GitHub 排程可能延遲，一天跑兩次比較保險）：
+# 每小時更新作品集數據（GitHub 排程可能延遲；有變動才 commit。網站上的 App Store 版本另外由瀏覽器即時查）：
 # - 各 App 的 App Store 上架狀態、版本、最後更新日（網站與 README）
 # - README 裡 LoveBank 的累計註冊使用者與「截至」日期（網站的人數由瀏覽器即時讀取）
 name: 更新作品集數據
 
 on:
   schedule:
-    - cron: "47 4,16 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:

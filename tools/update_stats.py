@@ -2,7 +2,7 @@
 """更新作品集裡每個 App 的商店資料與測試數。
 
 資料存在 docs/data/apps.json，內容寫進網站與 README 的標記之間：<!--v:KEY-->內容<!--/v-->（不要手改標記裡的文字）。
-- 商店資料（每天由 GitHub Actions 執行）：App Store 公開查詢（iTunes Lookup），更新上架狀態、版本、最後更新日與「幾款上架」。
+- 商店資料（每小時由 GitHub Actions 執行；網站另外會在打開時即時查一次）：App Store 公開查詢（iTunes Lookup），更新上架狀態、版本、最後更新日與「幾款上架」。
     python3 tools/update_stats.py [--dry-run]
 - 測試數（各專案發版時執行，不連網）：
     python3 tools/update_stats.py --tests couplebudget 61 [--server 34]
@@ -38,7 +38,7 @@ def day(iso):
 
 def lookup(bundle):
     """已上架回 dict、還沒上架回 None、查詢失敗拋例外。"""
-    url = f"https://itunes.apple.com/lookup?bundleId={bundle}&country=tw"
+    url = f"https://itunes.apple.com/lookup?bundleId={bundle}&country=tw&t={int(time.time())}"  # t：Apple 會把同一個網址的結果暫存十幾個小時，每次換一個才查得到最新版
     for i in range(3):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "curl/8"}), timeout=30) as r:
@@ -101,7 +101,7 @@ def values(apps):
             v[f"badge-{k}"] = (f'<span class="zh">{ry} 年 {int(rm)} 月上架 App Store</span>'
                                f'<span class="en">On the App Store since {MONTH[int(rm) - 1]} {ry}</span>')
             v[f"cta-{k}"] = f'<a class="btn pri" href="{url}" target="_blank" rel="noopener">App Store ↗</a>'
-            v[f"ver-{k}"] = (f'<p class="ver"><span class="zh">App Store 目前版本 {a["version"]}・{y}/{m}/{d} 更新</span>'
+            v[f"ver-{k}"] = (f'<p class="ver" data-app="{a["id"]}"><span class="zh">App Store 目前版本 {a["version"]}・{y}/{m}/{d} 更新</span>'
                              f'<span class="en">App Store version {a["version"]} · updated {MONTH[int(m) - 1]} {int(d)}, {y}</span></p>')
             v[f"status-{k}"] = "App Store 上架"
             v[f"statuslong-{k}"] = "已上架 App Store"
