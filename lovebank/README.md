@@ -10,7 +10,7 @@
 | | |
 |---|---|
 | 上架狀態 | [App Store](https://apps.apple.com/tw/app/id6835877857)（上架首日 2026/11/24 登上生活風格排行榜第一名）・[Google Play](https://play.google.com/store/apps/details?id=com.lovebank.couple.app)（2026/12/10 正式上架） |
-| 規模 | 9,600+ 位使用者（截至 2026/12/25）、3,400+ 對已配對情侶；<!--s:reldays-->39<!--/s--> 天上架 <!--s:releases-->31<!--/s--> 個 App Store 版本 |
+| 規模 | 9,600+ 位使用者（截至 2026/12/26）、3,400+ 對已配對情侶；<!--s:reldays-->39<!--/s--> 天上架 <!--s:releases-->31<!--/s--> 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
 | 程式量 | App 245 個 Dart 檔、約 9.5 萬行；155 個資料庫 migration；13 個 Edge Functions |
 | 測試 | 848 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
