@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="LoveBank 技術解析：核心帳務表、欄位型別、索引，以及兩人同時操作時怎麼不出錯。">
+<title>資料庫設計｜LoveBank 技術解析</title>
+<link rel="icon" href="img/icon-lovebank.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600&display=swap">
+<link rel="stylesheet" href="interview.css">
+<script src="lang.js" data-zh="資料庫設計｜LoveBank 技術解析" data-en="Database | LoveBank case study"></script>
+</head>
+<body>
+<div class="nav gutter"><div class="bar">
+<a class="brand" href="interview.html"><i></i>LoveBank</a>
+<nav class="links"><a href="interview-architecture.html"><b>01</b><l-t class="zh">架構與選型</l-t><l-t class="en">Architecture</l-t></a><a href="interview-database.html" aria-current=page><b>02</b><l-t class="zh">資料庫設計</l-t><l-t class="en">Database</l-t></a><a href="interview-api.html"><b>03</b><l-t class="zh">API 與資安</l-t><l-t class="en">API and security</l-t></a><a href="interview-devops.html"><b>04</b><l-t class="zh">測試與案例</l-t><l-t class="en">Testing and cases</l-t></a></nav>
+<button class="lang" type="button" data-lang><l-t class="zh">EN</l-t><l-t class="en">中文</l-t></button>
+<a class="pill-btn" href="index.html"><l-t class="zh">作品集</l-t><l-t class="en">Portfolio</l-t></a>
+</div></div>
+<main class="gutter"><div class="wrap">
+<header class="dh"><a class="up" href="interview.html">← <l-t class="zh">技術解析</l-t><l-t class="en">Case study</l-t></a><h1><l-t class="zh">資料庫設計</l-t><l-t class="en">Database</l-t></h1><p><l-t class="zh">核心帳務表、欄位型別、索引，以及兩人同時操作時怎麼不出錯。</l-t><l-t class="en">Core ledger tables, column types, indexes, and how two people can act at once without errors.</l-t></p></header>
+
+<section class="chap" id="database">
+      <div class="chap-h">
+        <div class="no">02</div>
+        
+        <div class="cap">DATABASE DESIGN</div>
+      </div>
+      <div class="chap-b">
+        <h3><l-t class="zh">實體關聯圖（核心帳務表）</l-t><l-t class="en">Entity relationships (core ledger tables)</l-t></h3>
+        <p><l-t class="zh">全部 <!--s:tables-->139<!--/s--> 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</l-t><l-t class="en">All <!--s:tables-->139<!--/s--> tables are scoped by <code>couple_id</code>. The diagram shows only the ledger core. Interactive features such as the court, bingo and pets all hang off <code>couples</code> with the same structure.</l-t></p>
+        <figure class="panel">
+          <div class="scroll">
+            <svg viewBox="0 0 1040 640" role="img" aria-label="核心帳務表的實體關聯圖：auth.users 與 couples 為兩個中心，profiles、accounts、transactions 同時參照兩者；accounts 是使用者與情侶間的關聯表；menu_items、limit_requests 屬於 couples；subscriptions、device_push_tokens 屬於使用者。" data-en="Entity relationships of the core ledger tables, centred on auth.users and couples.">
+              <!-- 關聯線（先畫，壓在表格下） -->
+              <polyline class="er-ln" points="270,270 330,270 330,62 405,62"></polyline>
+              <line class="er-ln" x1="270" y1="290" x2="405" y2="290"></line>
+              <polyline class="er-ln" points="270,310 360,310 360,510 405,510"></polyline>
+              <line class="er-ln" x1="155" y1="250" x2="155" y2="142"></line>
+              <line class="er-ln" x1="155" y1="328" x2="155" y2="440"></line>
+              <polyline class="er-ln" points="770,262 720,262 720,86 635,86"></polyline>
+              <polyline class="er-ln" points="770,300 690,300 690,266 635,266"></polyline>
+              <polyline class="er-ln" points="770,340 705,340 705,486 635,486"></polyline>
+              <line class="er-ln" x1="885" y1="250" x2="885" y2="142"></line>
+              <line class="er-ln" x1="885" y1="376" x2="885" y2="440"></line>
+              <polyline class="er-ln" points="770,520 700,520 700,558 635,558"></polyline>
+              <!-- 基數 -->
+              <text class="er-card" x="276" y="264">1</text><text class="er-card" x="393" y="56">1</text>
+              <text class="er-card" x="276" y="284">1</text><text class="er-card" x="393" y="284">N</text>
+              <text class="er-card" x="276" y="324">1</text><text class="er-card" x="393" y="504">N</text>
+              <text class="er-card" x="161" y="242">1</text><text class="er-card" x="161" y="156">0..1</text>
+              <text class="er-card" x="161" y="344">1</text><text class="er-card" x="161" y="434">N</text>
+              <text class="er-card" x="758" y="256">1</text><text class="er-card" x="643" y="80">N</text>
+              <text class="er-card" x="758" y="294">1</text><text class="er-card" x="643" y="260">N</text>
+              <text class="er-card" x="758" y="334">1</text><text class="er-card" x="643" y="480">N</text>
+              <text class="er-card" x="891" y="242">1</text><text class="er-card" x="891" y="156">N</text>
+              <text class="er-card" x="891" y="392">1</text><text class="er-card" x="891" y="434">N</text>
+              <text class="er-card" x="758" y="514">1</text><text class="er-card" x="643" y="552">N</text>
+
+              <!-- SUBSCRIPTIONS -->
+              <rect class="er-box" x="40" y="40" width="230" height="102" rx="10"></rect>
+              <path class="er-head" d="M40,70 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"></path>
+              <text class="er-ht" x="52" y="60">subscriptions</text>
+              <text class="er-c" x="52" y="86">user_id</text><text class="er-ty" x="150" y="86">uuid</text><text class="er-pk" x="258" y="86" text-anchor="end">PK·FK</text>
+              <line class="er-row" x1="40" y1="94" x2="270" y2="94"></line>
+              <text class="er-c" x="52" y="110">is_active</text><text class="er-ty" x="150" y="110">boolean</text>
+              <line class="er-row" x1="40" y1="118" x2="270" y2="118"></line>
+              <text class="er-c" x="52" y="134">expires_at</text><text class="er-ty" x="150" y="134">timestamptz</text>
+
+              <!-- AUTH.USERS -->
+              <rect class="er-box" x="40" y="250" width="230" height="78" rx="10"></rect>
+              <path class="er-head-hub" d="M40,280 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"></path>
+              <text class="er-ht" x="52" y="270">auth.users</text>
+              <text class="er-c" x="52" y="296">id</text><text class="er-ty" x="150" y="296">uuid</text><text class="er-pk" x="258" y="296" text-anchor="end">PK</text>
+              <line class="er-row" x1="40" y1="304" x2="270" y2="304"></line>
+              <text class="er-c" x="52" y="320">email</text><text class="er-ty" x="150" y="320">text</text>
+
+              <!-- DEVICE_PUSH_TOKENS -->
+              <rect class="er-box" x="40" y="440" width="230" height="102" rx="10"></rect>
+              <path class="er-head" d="M40,470 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"></path>
+              <text class="er-ht" x="52" y="460">device_push_tokens</text>
+              <text class="er-c" x="52" y="486">token</text><text class="er-ty" x="150" y="486">text</text><text class="er-pk" x="258" y="486" text-anchor="end">PK</text>
+              <line class="er-row" x1="40" y1="494" x2="270" y2="494"></line>
+              <text class="er-c" x="52" y="510">user_id</text><text class="er-ty" x="150" y="510">uuid</text><text class="er-fk" x="258" y="510" text-anchor="end">FK</text>
+              <line class="er-row" x1="40" y1="518" x2="270" y2="518"></line>
+              <text class="er-c" x="52" y="534">platform</text><text class="er-ty" x="150" y="534">ios|android</text>
+
+              <!-- PROFILES -->
+              <rect class="er-box" x="405" y="20" width="230" height="102" rx="10"></rect>
+              <path class="er-head" d="M405,50 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"></path>
+              <text class="er-ht" x="417" y="40">profiles</text>
+              <text class="er-c" x="417" y="66">id</text><text class="er-ty" x="515" y="66">uuid</text><text class="er-pk" x="623" y="66" text-anchor="end">PK·FK</text>
+              <line class="er-row" x1="405" y1="74" x2="635" y2="74"></line>
+              <text class="er-c" x="417" y="90">couple_id</text><text class="er-ty" x="515" y="90">uuid</text><text class="er-fk" x="623" y="90" text-anchor="end">FK</text>
+              <line class="er-row" x1="405" y1="98" x2="635" y2="98"></line>
+              <text class="er-c" x="417" y="114">display_name</text><text class="er-ty" x="515" y="114">text 1–30</text>
+
+              <!-- ACCOUNTS -->
+              <rect class="er-box" x="405" y="200" width="230" height="174" rx="10"></rect>
+              <path class="er-head" d="M405,230 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"></path>
+              <text class="er-ht" x="417" y="220">accounts</text>
+              <text class="er-c" x="417" y="246">id</text><text class="er-ty" x="515" y="246">uuid</text><text class="er-pk" x="623" y="246" text-anchor="end">PK</text>
+              <line class="er-row" x1="405" y1="254" x2="635" y2="254"></line>
+              <text class="er-c" x="417" y="270">couple_id</text><text class="er-ty" x="515" y="270">uuid</text><text class="er-fk" x="623" y="270" text-anchor="end">FK·UK</text>
+              <line class="er-row" x1="405" y1="278" x2="635" y2="278"></line>
+              <text class="er-c" x="417" y="294">user_id</text><text class="er-ty" x="515" y="294">uuid</text><text class="er-fk" x="623" y="294" text-anchor="end">FK·UK</text>
+              <line class="er-row" x1="405" y1="302" x2="635" y2="302"></line>
+              <text class="er-c" x="417" y="318">debit_balance</text><text class="er-ty" x="515" y="318">int ≥ 0</text>
+              <line class="er-row" x1="405" y1="326" x2="635" y2="326"></line>
+              <text class="er-c" x="417" y="342">credit_limit</text><text class="er-ty" x="515" y="342">int ≥ 0</text>
+              <line class="er-row" x1="405" y1="350" x2="635" y2="350"></line>
+              <text class="er-c" x="417" y="366">credit_used</text><text class="er-ty" x="515" y="366">int ≥ 0</text>
+
+              <!-- TRANSACTIONS -->
+              <rect class="er-box" x="405" y="420" width="230" height="198" rx="10"></rect>
+              <path class="er-head" d="M405,450 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"></path>
+              <text class="er-ht" x="417" y="440">transactions</text>
+              <text class="er-c" x="417" y="466">id</text><text class="er-ty" x="515" y="466">uuid</text><text class="er-pk" x="623" y="466" text-anchor="end">PK</text>
+              <line class="er-row" x1="405" y1="474" x2="635" y2="474"></line>
+              <text class="er-c" x="417" y="490">couple_id</text><text class="er-ty" x="515" y="490">uuid</text><text class="er-fk" x="623" y="490" text-anchor="end">FK</text>
+              <line class="er-row" x1="405" y1="498" x2="635" y2="498"></line>
+              <text class="er-c" x="417" y="514">actor_id</text><text class="er-ty" x="515" y="514">uuid</text><text class="er-fk" x="623" y="514" text-anchor="end">FK</text>
+              <line class="er-row" x1="405" y1="522" x2="635" y2="522"></line>
+              <text class="er-c" x="417" y="538">owner_id</text><text class="er-ty" x="515" y="538">uuid</text><text class="er-fk" x="623" y="538" text-anchor="end">FK</text>
+              <line class="er-row" x1="405" y1="546" x2="635" y2="546"></line>
+              <text class="er-c" x="417" y="562">menu_item_id</text><text class="er-ty" x="515" y="562">uuid</text><text class="er-fk" x="623" y="562" text-anchor="end">FK</text>
+              <line class="er-row" x1="405" y1="570" x2="635" y2="570"></line>
+              <text class="er-c" x="417" y="586">status</text><text class="er-ty" x="515" y="586">pending|…</text>
+              <line class="er-row" x1="405" y1="594" x2="635" y2="594"></line>
+              <text class="er-c" x="417" y="610">points</text><text class="er-ty" x="515" y="610">int ≥ 0</text>
+
+              <!-- LIMIT_REQUESTS -->
+              <rect class="er-box" x="770" y="40" width="230" height="102" rx="10"></rect>
+              <path class="er-head" d="M770,70 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"></path>
+              <text class="er-ht" x="782" y="60">limit_requests</text>
+              <text class="er-c" x="782" y="86">id</text><text class="er-ty" x="880" y="86">uuid</text><text class="er-pk" x="988" y="86" text-anchor="end">PK</text>
+              <line class="er-row" x1="770" y1="94" x2="1000" y2="94"></line>
+              <text class="er-c" x="782" y="110">couple_id</text><text class="er-ty" x="880" y="110">uuid</text><text class="er-fk" x="988" y="110" text-anchor="end">FK</text>
+              <line class="er-row" x1="770" y1="118" x2="1000" y2="118"></line>
+              <text class="er-c" x="782" y="134">requested_limit</text><text class="er-ty" x="900" y="134">int</text>
+
+              <!-- COUPLES -->
+              <rect class="er-box" x="770" y="250" width="230" height="126" rx="10"></rect>
+              <path class="er-head-hub" d="M770,280 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"></path>
+              <text class="er-ht" x="782" y="270">couples</text>
+              <text class="er-c" x="782" y="296">id</text><text class="er-ty" x="880" y="296">uuid</text><text class="er-pk" x="988" y="296" text-anchor="end">PK</text>
+              <line class="er-row" x1="770" y1="304" x2="1000" y2="304"></line>
+              <text class="er-c" x="782" y="320">invite_code</text><text class="er-ty zh" x="880" y="320">6 位數字</text><text class="er-ty en" x="880" y="320">6 digits</text><text class="er-pk" x="988" y="320" text-anchor="end">UK</text>
+              <line class="er-row" x1="770" y1="328" x2="1000" y2="328"></line>
+              <text class="er-c" x="782" y="344">created_by</text><text class="er-ty" x="880" y="344">uuid</text><text class="er-fk" x="988" y="344" text-anchor="end">FK</text>
+              <line class="er-row" x1="770" y1="352" x2="1000" y2="352"></line>
+              <text class="er-c" x="782" y="368">is_pro</text><text class="er-ty zh" x="880" y="368">伺服器寫入</text><text class="er-ty en" x="880" y="368">server only</text>
+
+              <!-- MENU_ITEMS -->
+              <rect class="er-box" x="770" y="440" width="230" height="126" rx="10"></rect>
+              <path class="er-head" d="M770,470 v-20 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v20 z"></path>
+              <text class="er-ht" x="782" y="460">menu_items</text>
+              <text class="er-c" x="782" y="486">id</text><text class="er-ty" x="880" y="486">uuid</text><text class="er-pk" x="988" y="486" text-anchor="end">PK</text>
+              <line class="er-row" x1="770" y1="494" x2="1000" y2="494"></line>
+              <text class="er-c" x="782" y="510">couple_id</text><text class="er-ty" x="880" y="510">uuid</text><text class="er-fk" x="988" y="510" text-anchor="end">FK</text>
+              <line class="er-row" x1="770" y1="518" x2="1000" y2="518"></line>
+              <text class="er-c" x="782" y="534">category</text><text class="er-ty" x="880" y="534">chore|wish</text>
+              <line class="er-row" x1="770" y1="542" x2="1000" y2="542"></line>
+              <text class="er-c" x="782" y="558">points</text><text class="er-ty" x="880" y="558">int 1–1e6</text>
+            </svg>
+          </div>
+          <figcaption><l-t class="zh">玫瑰色表頭是兩個中心：<code>auth.users</code> 與 <code>couples</code>。<code>accounts</code> 是兩者之間的關聯表，以 <code>unique(couple_id, user_id)</code> 把多對多拆成兩個一對多。<code>transactions</code> 以 <code>actor_id</code>（執行者）、<code>owner_id</code>（受影響帳戶）與 <code>decided_by</code>（審核者，圖中省略）三個外鍵指向使用者。</l-t><l-t class="en">The rose headers mark the two centers: <code>auth.users</code> and <code>couples</code>. <code>accounts</code> joins them, with <code>unique(couple_id, user_id)</code> splitting a many-to-many into two one-to-many relations. <code>transactions</code> has three foreign keys to users: <code>actor_id</code> (who did it), <code>owner_id</code> (whose account) and <code>decided_by</code> (who approved it, omitted here).</l-t></figcaption>
+        </figure>
+
+        <h3><l-t class="zh">欄位型別的選擇</l-t><l-t class="en">Choosing column types</l-t></h3>
+        <ul class="list">
+          <li><b><l-t class="zh">主鍵用 UUID</l-t><l-t class="en">UUID primary keys</l-t></b><span><l-t class="zh"><code>gen_random_uuid()</code>。主鍵會出現在 App 端，流水號會被猜出其他情侶的資料筆數，UUID 無法列舉。</l-t><l-t class="en"><code>gen_random_uuid()</code>. Keys are visible to the app. Serial numbers would reveal how much data other couples have; UUIDs can’t be enumerated.</l-t></span></li>
+          <li><b><l-t class="zh">點數用 integer</l-t><l-t class="en">Integer points</l-t></b><span><l-t class="zh">點數沒有小數，不用浮點數；再加 <code>CHECK (≥ 0)</code>，就算函式有 bug，資料庫也會拒絕把餘額寫成負數。</l-t><l-t class="en">Points have no decimals, so no floats. <code>CHECK (≥ 0)</code> means that even if a function has a bug, the database refuses a negative balance.</l-t></span></li>
+          <li><b><l-t class="zh">狀態用 text＋CHECK</l-t><l-t class="en">text + CHECK for status</l-t></b><span><l-t class="zh">不用 enum 型別：新增狀態只要改 constraint，migration 比修改 enum 簡單。</l-t><l-t class="en">Not an enum: adding a status only means changing a constraint, which is a simpler migration.</l-t></span></li>
+          <li><b><l-t class="zh">時間用 timestamptz</l-t><l-t class="en">timestamptz for time</l-t></b><span><l-t class="zh">兩人可能在不同時區（遠距離戀愛功能），推播靜音時段也要依收件人時區計算。</l-t><l-t class="en">The two people may be in different time zones (there is a long-distance mode), and quiet hours follow the recipient’s zone.</l-t></span></li>
+          <li><b><l-t class="zh">JSONB 限制大小</l-t><l-t class="en">Size limits on JSONB</l-t></b><span><l-t class="zh">例如 <code>check (pg_column_size(details) &lt;= 8192)</code>，避免被塞入超大資料。</l-t><l-t class="en">For example <code>check (pg_column_size(details) &lt;= 8192)</code>, so nobody can stuff in oversized data.</l-t></span></li>
+        </ul>
+
+        <h3><l-t class="zh">索引設計</l-t><l-t class="en">Indexes</l-t></h3>
+        <p><l-t class="zh">全專案共 <!--s:indexes-->153<!--/s--> 個索引（不含主鍵與唯一約束），集中在 <code>performance_indexes</code> 這份 migration 整理，原則是依實際查詢建立。</l-t><l-t class="en">There are <!--s:indexes-->153<!--/s--> indexes, not counting primary keys and unique constraints. They are mostly organised in one <code>performance_indexes</code> migration, and each one follows a real query.</l-t></p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th><l-t class="zh">索引</l-t><l-t class="en">Index</l-t></th><th><l-t class="zh">對應的查詢</l-t><l-t class="en">Query it serves</l-t></th></tr></thead>
+            <tbody>
+              <tr><td class="k"><code>transactions (couple_id, created_at desc, id desc)</code></td><td><l-t class="zh">交易明細「最新 20 筆」與往下捲的 keyset 分頁；同一時間多筆時用 <code>id</code> 排第二順位，不漏不重。</l-t><l-t class="en">The latest 20 transactions and keyset pagination when scrolling. <code>id</code> breaks ties at the same timestamp, so nothing is skipped or repeated.</l-t></td></tr>
+              <tr><td class="k"><code>transactions (couple_id) where status = 'pending'</code></td><td><l-t class="zh">部分索引：審核中心只查待審項目，資料量遠小於全部明細。</l-t><l-t class="en">Partial index: the approval center only reads pending items, a small part of the full history.</l-t></td></tr>
+              <tr><td class="k"><code>bingo_cells (couple_id, completed_at) where is_completed</code></td><td><l-t class="zh">「今天已經打卡幾格」的防刷點檢查，每次打卡都會查。</l-t><l-t class="en">The anti-farming check “how many cells were ticked today”, run on every tick.</l-t></td></tr>
+              <tr><td class="k"><code>secret_wishes (couple_id, owner_id, created_at desc)</code></td><td><l-t class="zh">「我的心願」與「另一半的心願」都用這個索引；另一半的清單要連已刪除（已被認領）的一起查，所以刻意不做成部分索引。</l-t><l-t class="en">Serves both “my wishes” and “my partner’s wishes”. The partner’s list also includes deleted wishes that were already claimed, so it is deliberately not a partial index.</l-t></td></tr>
+              <tr><td class="k"><code>couple_todos (couple_id, done_at) where reward &gt; 0</code></td><td><l-t class="zh">「今天已經領了幾件待辦的點數」，每次確認完成都會查，部分索引只包含有給點的列。</l-t><l-t class="en">“How many to-dos already paid points today”, checked on every confirmation. The partial index holds only rows with a reward.</l-t></td></tr>
+              <tr><td class="k"><l-t class="zh">各外鍵欄位</l-t><l-t class="en">Foreign key columns</l-t></td><td><l-t class="zh">刪除帳號時 cascade 要依外鍵找子資料，沒有索引會全表掃描；可為空的欄位用 <code>where … is not null</code> 縮小索引。</l-t><l-t class="en">Account deletion cascades through foreign keys, and without an index that means full table scans. Nullable columns use <code>where … is not null</code> to keep the index small.</l-t></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><l-t class="zh">同一份 migration 把 RLS 條件從 <code>couple_id = my_couple_id()</code> 改成 <code>couple_id = (select my_couple_id())</code>。PostgreSQL 會把子查詢當成 InitPlan，每次查詢只算一次，再直接走 <code>couple_id</code> 索引；原寫法在資料量大時可能逐列呼叫函式。</l-t><l-t class="en">The same migration changed the RLS condition from <code>couple_id = my_couple_id()</code> to <code>couple_id = (select my_couple_id())</code>. PostgreSQL treats the subquery as an InitPlan, computes it once per query and then uses the <code>couple_id</code> index. The original could call the function once per row on large tables.</l-t></p>
+        <p><l-t class="zh"><strong>新功能先驗索引：</strong>1.3.1 的願望清單在回滾測試裡 <code>set local enable_seqscan = off</code>，對每個 RPC 會跑的查詢做 <code>EXPLAIN</code>，計畫裡出現 Seq Scan 就讓測試失敗，共 12 個查詢；上線前就確定不會變成慢查詢。</l-t><l-t class="en"><strong>New features prove their indexes first:</strong> the rollback test for the 1.3.1 wish list sets <code>set local enable_seqscan = off</code> and runs <code>EXPLAIN</code> on all 12 queries its RPCs use. A Seq Scan in any plan fails the test, so slow queries are caught before release.</l-t></p>
+
+        <h3 id="consistency"><l-t class="zh">資料一致性：交易與鎖</l-t><l-t class="en">Consistency: transactions and locks</l-t></h3>
+        <p><l-t class="zh">兩個人用兩支手機操作同一個帳本，最常見的競態是「兩人同時按核准」和「兩人同時互轉點數」。每個寫入 RPC 本身就是一個交易，再搭配列鎖處理。</l-t><l-t class="en">Two people work on one ledger from two phones. The usual races are both approving at once and both sending points to each other. Every write RPC is a transaction, combined with row locks.</l-t></p>
+        <div>
+          <div class="codecap"><b>decide_transaction()</b><span><l-t class="zh">核准一筆待審交易（節錄）</l-t><l-t class="en">Approving a pending transaction (excerpt)</l-t></span></div>
+<pre><span class="k">select</span> * <span class="k">into</span> v_tx <span class="k">from</span> transactions
+ <span class="k">where</span> id = p_tx_id <span class="k">and</span> couple_id = v_couple
+ <span class="k">for update</span>;                              <span class="c"><l-t class="zh">-- ① 鎖住這一列，第二個請求在這裡排隊</l-t><l-t class="en">-- ① lock this row; a second request waits here</l-t></span>
+
+<span class="k">if</span> v_tx.status &lt;&gt; <span class="s">'pending'</span> <span class="k">then</span>
+  <span class="k">raise exception</span> <span class="s"><l-t class="zh">'這筆交易已經處理過了'</l-t><l-t class="en">'Already handled'</l-t></span>;   <span class="c"><l-t class="zh">-- ② 排隊者拿到鎖時狀態已變，直接拒絕</l-t><l-t class="en">-- ② the waiting request sees the new status and is refused</l-t></span>
+<span class="k">end if</span>;
+<span class="k">if</span> v_tx.actor_id = auth.uid() <span class="k">then</span>
+  <span class="k">raise exception</span> <span class="s"><l-t class="zh">'不能審核自己送出的交易'</l-t><l-t class="en">'You can''t approve your own'</l-t></span>;
+<span class="k">end if</span>;
+
+<span class="k">perform</span> _apply_transaction(v_tx);          <span class="c"><l-t class="zh">-- ③ 內部再 for update 鎖帳戶列，檢查餘額後入帳</l-t><l-t class="en">-- ③ locks the account row, checks the balance, then posts</l-t></span></pre>
+        </div>
+        <ul class="list">
+          <li><b><l-t class="zh">防止重複核准</l-t><l-t class="en">No double approval</l-t></b><span><l-t class="zh"><code>SELECT … FOR UPDATE</code> 加狀態檢查。兩人同時按下時，後到的請求等前一個交易提交，拿到鎖後狀態已不是 <code>pending</code>，於是被拒絕。</l-t><l-t class="en"><code>SELECT … FOR UPDATE</code> plus a status check. If both tap at once, the later request waits for the first to commit, finds the status is no longer <code>pending</code>, and is refused.</l-t></span></li>
+          <li><b><l-t class="zh">避免死結</l-t><l-t class="en">No deadlocks</l-t></b><span><l-t class="zh">紅包、法庭判決這類同時動到兩個帳戶的操作，一律 <code>order by user_id for update</code> 依固定順序鎖定，兩人同時互發也不會互相等待。</l-t><l-t class="en">Actions that touch two accounts, such as red envelopes and court verdicts, always lock in a fixed order with <code>order by user_id for update</code>, so two simultaneous transfers never wait on each other.</l-t></span></li>
+          <li><b><l-t class="zh">避免重複建立</l-t><l-t class="en">No duplicates</l-t></b><span><l-t class="zh">雙方同時打開賓果頁時，<code>ensure_bingo_board()</code> 先鎖 <code>couples</code> 那一列再檢查，不會建出兩盤。</l-t><l-t class="en">When both people open bingo at the same moment, <code>ensure_bingo_board()</code> locks the <code>couples</code> row before checking, so two boards are never created.</l-t></span></li>
+          <li><b><l-t class="zh">最後一道防線</l-t><l-t class="en">Last line of defence</l-t></b><span><l-t class="zh">即使邏輯出錯，<code>CHECK (debit_balance &gt;= 0)</code> 也會讓整筆交易回滾。</l-t><l-t class="en">Even if the logic is wrong, <code>CHECK (debit_balance &gt;= 0)</code> rolls the whole transaction back.</l-t></span></li>
+          <li><b><l-t class="zh">Webhook 冪等</l-t><l-t class="en">Idempotent webhooks</l-t></b><span><l-t class="zh">RevenueCat 失敗會重送。訂閱表用 <code>INSERT … ON CONFLICT (user_id) DO UPDATE</code> 寫入「目前的完整狀態」而不是增減量，收到幾次結果都一樣。</l-t><l-t class="en">RevenueCat retries on failure. The subscription table uses <code>INSERT … ON CONFLICT (user_id) DO UPDATE</code> to store the full current state rather than a change, so receiving it several times gives the same result.</l-t></span></li>
+        </ul>
+      </div>
+    </section>
+<nav class="pn"><a href="interview-architecture.html"><small><l-t class="zh">上一頁</l-t><l-t class="en">Previous</l-t></small><l-t class="zh">架構與選型</l-t><l-t class="en">Architecture</l-t></a><a href="interview-api.html"><small><l-t class="zh">下一頁</l-t><l-t class="en">Next</l-t></small><l-t class="zh">API 與資安</l-t><l-t class="en">API and security</l-t></a></nav>
+</div></main>
+<footer class="gutter"><div class="wrap"><span>Hazel · <l-t class="zh">數字取自專案原始碼與 <!--s:covdate-->2026-12-25<!--/s--> 的測試結果</l-t><l-t class="en">Figures from the source code and test run of <!--s:covdate-->2026-12-25<!--/s--></l-t></span><a href="index.html"><l-t class="zh">回到作品集</l-t><l-t class="en">Back to the portfolio</l-t></a></div></footer>
+</body>
+</html>

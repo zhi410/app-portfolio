@@ -10,7 +10,7 @@
 | | |
 |---|---|
 | 上架狀態 | [App Store](https://apps.apple.com/tw/app/id6835877857)（上架首日 2026/11/24 登上生活風格排行榜第一名）・[Google Play](https://play.google.com/store/apps/details?id=com.lovebank.couple.app)（2026/12/10 正式上架） |
-| 規模 | 9,600+ 位使用者（截至 2026/12/25）、2,600+ 對已配對情侶；上架兩週內發布 11 個 App Store 版本 |
+| 規模 | 9,600+ 位使用者（截至 2026/12/25）、3,400+ 對已配對情侶；約一個月上架 31 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
 | 程式量 | App 245 個 Dart 檔、約 9.5 萬行；155 個資料庫 migration；13 個 Edge Functions |
 | 測試 | 792 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
@@ -233,7 +233,7 @@ erDiagram
 | 導覽漏播用測試擋住 | 1.4.0 忘了更新導覽標記，舊使用者看不到新功能；1.5.0 起導覽版本必須和更新公告一致，否則測試失敗、無法發版 |
 | 不能作弊的投票 | 最佳情侶由伺服器出題、優先排出場最少的作品，沒選完的題目會重複回傳同一組，無法重抽或拉票；名次用平滑後的勝率 `(wins+1)/(shows+2)`。管理員截止前看不到名次，也沒有改票的函式，只能附原因排除違規與按公布 |
 | 對外公開的統計 | 作品集網站以 anon key 呼叫 `public_stats()`：排程每小時把註冊總數寫進單列快取表（RLS 全擋），函式只回總數與更新時間，是唯一開給 anon 的 RPC |
-| 索引與 Realtime | 只有 App 真的訂閱的表才加入 Realtime publication（45 張），沒訂閱的表移出以降低 WAL 解讀成本 |
+| 索引與 Realtime | 只有 App 真的訂閱的表才加入 Realtime publication（<!--s:realtime-->47<!--/s--> 張），沒訂閱的表移出以降低 WAL 解讀成本 |
 
 ---
 
@@ -245,7 +245,7 @@ erDiagram
 |---|---|---|
 | PostgreSQL RPC（`SECURITY DEFINER`） | 295 個開放給已登入使用者 | 所有業務寫入：交易、審核、法庭、記帳、日記、寵物… |
 | Realtime 訂閱 | 47 張表 | 讀取；伴侶的變動即時推送 |
-| Edge Functions | 9 個 | 推播（APNs／FCM）、RevenueCat Webhook、訂閱驗證、刪除帳號、塗鴉小工具、排程清理、營運報表、負載告警、意見回饋轉 Discord |
+| Edge Functions | <!--s:edge-->13<!--/s--> 個 | 推播（APNs／FCM）、RevenueCat Webhook、訂閱驗證、刪除帳號、塗鴉與待審核小工具、照片清理、訂閱日報、收款與營收監控、負載告警、意見回饋與取消原因轉 Discord |
 
 **RPC 的固定寫法**：
 

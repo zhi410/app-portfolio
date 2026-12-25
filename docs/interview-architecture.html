@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="LoveBank 技術解析：系統怎麼組成，為什麼選這些技術，又為什麼不用另外一些。">
+<title>架構與選型｜LoveBank 技術解析</title>
+<link rel="icon" href="img/icon-lovebank.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600&display=swap">
+<link rel="stylesheet" href="interview.css">
+<script src="lang.js" data-zh="架構與選型｜LoveBank 技術解析" data-en="Architecture | LoveBank case study"></script>
+</head>
+<body>
+<div class="nav gutter"><div class="bar">
+<a class="brand" href="interview.html"><i></i>LoveBank</a>
+<nav class="links"><a href="interview-architecture.html" aria-current=page><b>01</b><l-t class="zh">架構與選型</l-t><l-t class="en">Architecture</l-t></a><a href="interview-database.html"><b>02</b><l-t class="zh">資料庫設計</l-t><l-t class="en">Database</l-t></a><a href="interview-api.html"><b>03</b><l-t class="zh">API 與資安</l-t><l-t class="en">API and security</l-t></a><a href="interview-devops.html"><b>04</b><l-t class="zh">測試與案例</l-t><l-t class="en">Testing and cases</l-t></a></nav>
+<button class="lang" type="button" data-lang><l-t class="zh">EN</l-t><l-t class="en">中文</l-t></button>
+<a class="pill-btn" href="index.html"><l-t class="zh">作品集</l-t><l-t class="en">Portfolio</l-t></a>
+</div></div>
+<main class="gutter"><div class="wrap">
+<header class="dh"><a class="up" href="interview.html">← <l-t class="zh">技術解析</l-t><l-t class="en">Case study</l-t></a><h1><l-t class="zh">架構與選型</l-t><l-t class="en">Architecture</l-t></h1><p><l-t class="zh">系統怎麼組成，為什麼選這些技術，又為什麼不用另外一些。</l-t><l-t class="en">How the system fits together, why I chose these tools, and why I left others out.</l-t></p></header>
+<div class="facts"><div><b><!--s:tables-->139<!--/s--></b><span><l-t class="zh">資料表</l-t><l-t class="en">tables</l-t></span></div><div><b><!--s:rpcs-->295<!--/s--></b><span><l-t class="zh">對外資料庫函式（RPC）</l-t><l-t class="en">database functions (RPC)</l-t></span></div><div><b><!--s:indexes-->153<!--/s--></b><span><l-t class="zh">索引（不含主鍵）</l-t><l-t class="en">indexes, excluding primary keys</l-t></span></div><div><b><!--s:migrations-->155<!--/s--></b><span><l-t class="zh">版 migration</l-t><l-t class="en">migrations</l-t></span></div><div><b><!--s:edge-->13<!--/s--></b><span><l-t class="zh">Edge Functions</l-t><l-t class="en">Edge Functions</l-t></span></div><div><b><!--s:crons-->31<!--/s--></b><span><l-t class="zh">pg_cron 排程</l-t><l-t class="en">pg_cron schedules</l-t></span></div><div><b><!--s:tests-->792<!--/s--></b><span><l-t class="zh">項自動化測試，全數通過</l-t><l-t class="en">automated tests, all passing</l-t></span></div><div><b>No.1</b><span><l-t class="zh">App Store 生活風格（上架首日 2026/11/24）</l-t><l-t class="en">App Store Lifestyle on launch day, 24 Nov 2026</l-t></span></div></div>
+<section class="chap" id="architecture">
+      <div class="chap-h">
+        <div class="no">01</div>
+        
+        <div class="cap">SYSTEM ARCHITECTURE</div>
+      </div>
+      <div class="chap-b">
+        <h3><l-t class="zh">要解決的問題</l-t><l-t class="en">The problem</l-t></h3>
+        <p><l-t class="zh">情侶之間的家務分工、小約定和「答應你的事」大多靠口頭，容易忘記，也容易吵起來。LoveBank 把這些變成一間只有兩個人的虛擬銀行：做家務賺點數，另一半核准後入帳；想要的東西寫進願望清單，用點數或伴侶核發的信用額度兌換。</l-t><l-t class="en">Couples mostly settle chores, small agreements and “you promised” by word of mouth. Things get forgotten, and arguments follow. LoveBank turns them into a virtual bank for two: chores earn points once the other person approves them, and wishes are redeemed with points or with a credit limit granted by your partner.</l-t></p>
+        <p><l-t class="zh">點數全部是虛擬的，不經手真實金流，所以不用處理支付法規。但帳務邏輯要和真的銀行一樣嚴謹：<strong>餘額不能變負數、同一筆不能核准兩次、兩人同時操作不能算錯。</strong></l-t><l-t class="en">All points are virtual and no real money moves, so payment regulation does not apply. The bookkeeping still has to be as strict as a real bank: <strong>no negative balances, no double approvals, and no wrong totals when both people act at once.</strong></l-t></p>
+
+        <h3><l-t class="zh">核心功能</l-t><l-t class="en">Core features</l-t></h3>
+        <div class="feats">
+          <div class="feat"><b><l-t class="zh">雙人即時同步</l-t><l-t class="en">Real-time sync for two</l-t></b><p><l-t class="zh">一方送出，另一方畫面立即更新。用 PostgreSQL 的變更串流推送，不靠輪詢。</l-t><l-t class="en">When one side submits, the other side’s screen updates at once. Changes are pushed from PostgreSQL’s change stream, with no polling.</l-t></p></div>
+          <div class="feat"><b><l-t class="zh">審核制帳務</l-t><l-t class="en">Approval-based ledger</l-t></b><p><l-t class="zh">家務加點一律要伴侶核准，不能自己幫自己加；核准與入帳在同一個交易內完成。</l-t><l-t class="en">Points for chores always need the partner’s approval; you can’t credit yourself. Approval and posting happen in one transaction.</l-t></p></div>
+          <div class="feat"><b><l-t class="zh">會員權限（VIP 雙人共享）</l-t><l-t class="en">Membership (VIP shared by two)</l-t></b><p><l-t class="zh">任一方訂閱，兩人一起解鎖。訂閱狀態只由伺服器寫入，App 無法偽造。</l-t><l-t class="en">If either person subscribes, both are unlocked. Only the server writes subscription status, so the app can’t fake it.</l-t></p></div>
+          <div class="feat"><b><l-t class="zh">金流串接</l-t><l-t class="en">Payments</l-t></b><p><l-t class="zh">App Store 與 Google Play 訂閱經 RevenueCat 統一，伺服器用 Webhook 接收狀態變更。</l-t><l-t class="en">App Store and Google Play subscriptions are unified through RevenueCat, and the server receives status changes by webhook.</l-t></p></div>
+          <div class="feat"><b><l-t class="zh">即時推播</l-t><l-t class="en">Push notifications</l-t></b><p><l-t class="zh">iOS 直連 APNs、Android 走 FCM，依收件人時區在 23:00–07:00 改為靜音。</l-t><l-t class="en">iOS goes straight to APNs, Android through FCM. Between 23:00 and 07:00 in the recipient’s time zone, notifications are delivered silently.</l-t></p></div>
+          <div class="feat"><b><l-t class="zh">伺服器排程</l-t><l-t class="en">Server-side schedules</l-t></b><p><l-t class="zh"><!--s:crons-->31<!--/s--> 個 pg_cron 工作：每日帳單、定存到期、時光膠囊解鎖、VIP 到期提醒、訂閱日報、作品集公開統計等。</l-t><l-t class="en"><!--s:crons-->31<!--/s--> pg_cron jobs: daily statements, matured deposits, time capsules, VIP expiry reminders, the subscription report, the portfolio’s public stats and more.</l-t></p></div>
+          <div class="feat"><b><l-t class="zh">使用者回饋閉環</l-t><l-t class="en">A closed feedback loop</l-t></b><p><l-t class="zh">App 內回饋即時轉 Discord；開發者在管理台以正式回函寄回使用者的 App 信箱；許願整理成提案讓大家一人一票，功能上線時推播給投過票的人（見案例三）。</l-t><l-t class="en">In-app feedback reaches Discord instantly. I reply from an admin console to the user’s in-app mailbox, turn wishes into proposals with one vote per person, and notify voters when a feature ships (case 3).</l-t></p></div>
+          <div class="feat"><b><l-t class="zh">真錢買的虛擬幣</l-t><l-t class="en">Virtual coins bought with real money</l-t></b><p><l-t class="zh">星願幣儲值由 App 與商店通知兩條路入帳、只入一次；退款時連同「儲值之後用它買的東西」一起收回（見案例五）。</l-t><l-t class="en">Star coin purchases can be credited by the app or by the store notification, but only once. A refund also takes back whatever was bought with those coins after the purchase (case 5).</l-t></p></div>
+          <div class="feat"><b><l-t class="zh">情侶之間的公開空間</l-t><l-t class="en">A public space between couples</l-t></b><p><l-t class="zh">情侶星空可以互相參觀小家。兩人都同意才公開，對外內容只有一個函式組出來，不含暱稱與頭貼；檢舉、雙向封鎖與自動隱藏都在伺服器。</l-t><l-t class="en">In the Couple Sky, couples can visit each other’s homes. Both must agree first, and a single function builds everything shown publicly, without names or avatars. Reports, two-way blocking and auto-hiding all run on the server.</l-t></p></div>
+          <div class="feat"><b><l-t class="zh">過期就買不到</l-t><l-t class="en">Expired means unavailable</l-t></b><p><l-t class="zh">節日限定商品的開賣期間放在資料庫，由觸發器在寫入擁有紀錄前檢查，舊版 App 也買不到（見案例七）。</l-t><l-t class="en">Sale windows for holiday items live in the database. A trigger checks them before ownership is written, so old app versions can’t buy them either (case 7).</l-t></p></div>
+          <div class="feat"><b><l-t class="zh">公平的投票活動</l-t><l-t class="en">A fair contest</l-t></b><p><l-t class="zh">最佳情侶採二選一盲投，由伺服器出題、比勝率不比票數，管理員也改不了票（見案例六）。</l-t><l-t class="en">The best-couple contest uses blind pairwise voting. The server picks each pair and ranks by win rate, not vote count, and even admins can’t change votes (case 6).</l-t></p></div>
+          <div class="feat"><b><l-t class="zh">對自己保密的資料</l-t><l-t class="en">Data hidden from its own author</l-t></b><p><l-t class="zh">秘密心願單：另一半可以偷偷認領，許願的人永遠看不到。保密靠資料庫讀不到，不是靠 App 不顯示。</l-t><l-t class="en">Secret wishes: your partner can quietly claim one, and you never see it. The secrecy comes from the database refusing to return it, not from the app hiding it.</l-t></p></div>
+          <div class="feat"><b><l-t class="zh">一鍵發版</l-t><l-t class="en">One-command releases</l-t></b><p><l-t class="zh">一個指令完成事前檢查、版號、更新說明、測試、雙平台打包送審、統計數字與文件同步（見第 04 章）。</l-t><l-t class="en">One command runs the pre-checks, version number, release notes, tests, both store builds and submissions, stats and docs (chapter 04).</l-t></p></div>
+        </div>
+
+        <h3><l-t class="zh">系統架構圖</l-t><l-t class="en">System architecture</l-t></h3>
+        <figure class="panel">
+          <div class="scroll">
+            <svg viewBox="0 0 980 600" role="img" aria-label="LoveBank 系統架構：Flutter App 經 API Gateway 進入 Auth、RPC、Realtime 與 Edge Functions；寫入一律走 RPC 進 PostgreSQL，讀取由 Realtime 推送；Edge Functions 串接 RevenueCat、APNs、FCM 與 Discord。" data-en="Architecture: the Flutter app reaches Auth, RPC, Realtime and Edge Functions through the API gateway; all writes go through RPC into PostgreSQL.">
+              <defs>
+                <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="sv-ah" d="M0,0 L10,5 L0,10 z"></path></marker>
+                <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="sv-ahh" d="M0,0 L10,5 L0,10 z"></path></marker>
+              </defs>
+              <rect class="sv-cloud" x="215" y="14" width="635" height="430" rx="18"></rect>
+              <text class="sv-cap zh" x="235" y="38">SUPABASE 雲端 · 新加坡區</text><text class="sv-cap en" x="235" y="38">SUPABASE CLOUD · SINGAPORE</text>
+
+              <rect class="sv-node" x="20" y="196" width="150" height="118" rx="14"></rect>
+              <text class="sv-t" x="95" y="232" text-anchor="middle" font-size="15">Flutter App</text>
+              <text class="sv-s" x="95" y="255" text-anchor="middle">iOS · Android</text>
+              <text class="sv-s" x="95" y="275" text-anchor="middle">Riverpod</text>
+              <text class="sv-s zh" x="95" y="295" text-anchor="middle">＋ 桌面小工具</text><text class="sv-s en" x="95" y="295" text-anchor="middle">+ home widgets</text>
+
+              <rect class="sv-node" x="235" y="56" width="110" height="372" rx="14"></rect>
+              <text class="sv-t" x="290" y="226" text-anchor="middle">API Gateway</text>
+              <text class="sv-s zh" x="290" y="246" text-anchor="middle">平台託管</text><text class="sv-s en" x="290" y="246" text-anchor="middle">Managed</text>
+              <text class="sv-s" x="290" y="266" text-anchor="middle">TLS · JWT</text>
+
+              <rect class="sv-node" x="410" y="56" width="180" height="60" rx="12"></rect>
+              <text class="sv-t" x="500" y="81" text-anchor="middle">Auth</text>
+              <text class="sv-s zh" x="500" y="101" text-anchor="middle">Email · Apple 登入</text><text class="sv-s en" x="500" y="101" text-anchor="middle">Email · Apple sign-in</text>
+
+              <rect class="sv-hot" x="410" y="142" width="180" height="60" rx="12"></rect>
+              <text class="sv-t" x="500" y="167" text-anchor="middle">PostgREST · RPC</text>
+              <text class="sv-lh zh" x="500" y="187" text-anchor="middle">唯一的寫入入口</text><text class="sv-lh en" x="500" y="187" text-anchor="middle">The only way to write</text>
+
+              <rect class="sv-node" x="410" y="230" width="180" height="60" rx="12"></rect>
+              <text class="sv-t" x="500" y="255" text-anchor="middle">Realtime</text>
+              <text class="sv-s zh" x="500" y="275" text-anchor="middle">WebSocket 推送變更</text><text class="sv-s en" x="500" y="275" text-anchor="middle">WebSocket push</text>
+
+              <rect class="sv-node" x="410" y="330" width="180" height="98" rx="12"></rect>
+              <text class="sv-t" x="500" y="356" text-anchor="middle">Edge Functions</text>
+              <text class="sv-s zh" x="500" y="376" text-anchor="middle">Deno · <!--s:edge-->13<!--/s--> 支</text><text class="sv-s en" x="500" y="376" text-anchor="middle">Deno · <!--s:edge-->13<!--/s--></text>
+              <text class="sv-s zh" x="500" y="396" text-anchor="middle">推播、Webhook、</text><text class="sv-s en" x="500" y="396" text-anchor="middle">push, webhooks,</text>
+              <text class="sv-s zh" x="500" y="414" text-anchor="middle">訂閱驗證、日報</text><text class="sv-s en" x="500" y="414" text-anchor="middle">subscriptions, reports</text>
+
+              <rect class="sv-db" x="660" y="110" width="170" height="212" rx="14"></rect>
+              <text class="sv-t" x="745" y="140" text-anchor="middle" font-size="15">PostgreSQL</text>
+              <line x1="680" y1="152" x2="810" y2="152" stroke="rgba(28,27,25,.15)"></line>
+              <text class="sv-s zh" x="745" y="176" text-anchor="middle">RLS 權限</text><text class="sv-s en" x="745" y="176" text-anchor="middle">Row Level Security</text>
+              <text class="sv-s" x="745" y="198" text-anchor="middle">SECURITY DEFINER</text>
+              <text class="sv-s zh" x="745" y="220" text-anchor="middle">交易 · 列鎖</text><text class="sv-s en" x="745" y="220" text-anchor="middle">Transactions · row locks</text>
+              <text class="sv-s zh" x="745" y="242" text-anchor="middle">CHECK 約束</text><text class="sv-s en" x="745" y="242" text-anchor="middle">CHECK constraints</text>
+              <text class="sv-s zh" x="745" y="264" text-anchor="middle">pg_cron 排程</text><text class="sv-s en" x="745" y="264" text-anchor="middle">pg_cron schedules</text>
+              <text class="sv-s zh" x="745" y="286" text-anchor="middle">pg_net 觸發器</text><text class="sv-s en" x="745" y="286" text-anchor="middle">pg_net triggers</text>
+
+              <text class="sv-cap zh" x="20" y="488">第三方服務</text><text class="sv-cap en" x="20" y="488">THIRD-PARTY SERVICES</text>
+              <rect class="sv-ext" x="20" y="500" width="150" height="60" rx="12"></rect>
+              <text class="sv-t" x="95" y="525" text-anchor="middle">RevenueCat</text>
+              <text class="sv-s" x="95" y="545" text-anchor="middle">App Store · Play</text>
+              <rect class="sv-ext" x="410" y="500" width="85" height="60" rx="12"></rect>
+              <text class="sv-t" x="452" y="535" text-anchor="middle">APNs</text>
+              <rect class="sv-ext" x="505" y="500" width="85" height="60" rx="12"></rect>
+              <text class="sv-t" x="547" y="535" text-anchor="middle">FCM</text>
+              <rect class="sv-ext" x="660" y="500" width="170" height="60" rx="12"></rect>
+              <text class="sv-t" x="745" y="525" text-anchor="middle">Discord</text>
+              <text class="sv-s zh" x="745" y="545" text-anchor="middle">訂閱通知 · 告警 · 日報</text><text class="sv-s en" x="745" y="545" text-anchor="middle">Subs · alerts · reports</text>
+
+              <line class="sv-e" x1="170" y1="236" x2="233" y2="236" marker-end="url(#a)"></line>
+              <text class="sv-l" x="201" y="228" text-anchor="middle">HTTPS</text>
+              <line class="sv-e" x1="170" y1="280" x2="233" y2="280" marker-start="url(#a)" marker-end="url(#a)"></line>
+              <text class="sv-l" x="201" y="272" text-anchor="middle">WSS</text>
+
+              <line class="sv-e" x1="345" y1="86" x2="408" y2="86" marker-end="url(#a)"></line>
+              <text class="sv-l zh" x="377" y="78" text-anchor="middle">登入</text><text class="sv-l en" x="377" y="78" text-anchor="middle">sign in</text>
+              <line class="sv-eh" x1="345" y1="172" x2="408" y2="172" marker-end="url(#ah)"></line>
+              <text class="sv-lh zh" x="377" y="164" text-anchor="middle">寫入</text><text class="sv-lh en" x="377" y="164" text-anchor="middle">write</text>
+              <line class="sv-e" x1="345" y1="260" x2="408" y2="260" marker-start="url(#a)"></line>
+              <text class="sv-l zh" x="377" y="252" text-anchor="middle">推送</text><text class="sv-l en" x="377" y="252" text-anchor="middle">push</text>
+              <line class="sv-e" x1="345" y1="378" x2="408" y2="378" marker-end="url(#a)"></line>
+              <text class="sv-l zh" x="377" y="370" text-anchor="middle">驗證訂閱</text><text class="sv-l en" x="377" y="370" text-anchor="middle">verify</text>
+
+              <line class="sv-eh" x1="590" y1="172" x2="658" y2="172" marker-end="url(#ah)"></line>
+              <text class="sv-lh" x="624" y="164" text-anchor="middle">RPC</text>
+              <line class="sv-e" x1="660" y1="260" x2="592" y2="260" marker-end="url(#a)"></line>
+              <text class="sv-l zh" x="625" y="252" text-anchor="middle">WAL 變更</text><text class="sv-l en" x="625" y="252" text-anchor="middle">WAL changes</text>
+              <polyline class="sv-e" points="590,350 715,350 715,324" marker-end="url(#a)"></polyline>
+              <text class="sv-l" x="652" y="342" text-anchor="middle">service_role</text>
+              <polyline class="sv-ed" points="775,322 775,385 592,385" marker-end="url(#a)"></polyline>
+              <text class="sv-l zh" x="690" y="377" text-anchor="middle">pg_net 觸發</text><text class="sv-l en" x="690" y="377" text-anchor="middle">pg_net trigger</text>
+              <polyline class="sv-e" points="590,415 745,415 745,498" marker-end="url(#a)"></polyline>
+
+              <line class="sv-e" x1="452" y1="428" x2="452" y2="498" marker-end="url(#a)"></line>
+              <text class="sv-l" x="458" y="470">ES256 JWT</text>
+              <line class="sv-e" x1="547" y1="428" x2="547" y2="498" marker-end="url(#a)"></line>
+              <text class="sv-l" x="553" y="470">OAuth2</text>
+
+              <line class="sv-e" x1="95" y1="314" x2="95" y2="498" marker-end="url(#a)"></line>
+              <text class="sv-l zh" x="103" y="410">購買 SDK</text><text class="sv-l en" x="103" y="410">purchase SDK</text>
+              <polyline class="sv-e" points="170,530 395,530 395,400 408,400" marker-start="url(#a)" marker-end="url(#a)"></polyline>
+              <text class="sv-l zh" x="282" y="522" text-anchor="middle">Webhook ⇄ 查詢訂閱</text><text class="sv-l en" x="282" y="522" text-anchor="middle">webhook ⇄ query</text>
+            </svg>
+          </div>
+          <div class="legend"><span><l-t class="zh"><i></i>寫入路徑</l-t><l-t class="en"><i></i>Write path</l-t></span><span><l-t class="zh"><i class="s"></i>請求與資料流</l-t><l-t class="en"><i class="s"></i>Requests and data</l-t></span><span><l-t class="zh"><i class="d"></i>資料庫觸發</l-t><l-t class="en"><i class="d"></i>Database triggers</l-t></span></div>
+          <figcaption><l-t class="zh">App 只能呼叫資料庫函式寫入，不能直接改資料表。讀取由 Realtime 從 WAL 推送給兩支手機。推播由資料表觸發器經 <code>pg_net</code> 呼叫 Edge Function；訂閱狀態只由 Webhook，或伺服器向 RevenueCat 查詢後寫入。</l-t><l-t class="en">The app can only write by calling database functions, never by touching tables. Reads are pushed to both phones by Realtime from the WAL. Pushes start from table triggers that call an Edge Function through <code>pg_net</code>. Subscription status is written only by the webhook, or after the server queries RevenueCat.</l-t></figcaption>
+        </figure>
+
+        <h3><l-t class="zh">技術選型理由</l-t><l-t class="en">Why these technologies</l-t></h3>
+        <div class="why">
+          <div><b>PostgreSQL <small><l-t class="zh">關聯式</l-t><l-t class="en">relational</l-t></small></b><p><l-t class="zh">點數是帳務資料，需要交易、外鍵與 CHECK 約束保證一致性。NoSQL 要在應用層自己維護這些規則，個人開發風險太高。</l-t><l-t class="en">Points are ledger data. They need transactions, foreign keys and CHECK constraints. With NoSQL I would have to maintain those rules in app code, which is too risky for one developer.</l-t></p></div>
+          <div><b>Row Level Security</b><p><l-t class="zh">權限寫在資料庫層。就算有人拆了 App、直接打 API，也只讀得到自己情侶的資料。</l-t><l-t class="en">Permissions live in the database. Even if someone takes the app apart and calls the API directly, they can only read their own couple’s data.</l-t></p></div>
+          <div><b>SECURITY DEFINER RPC</b><p><l-t class="zh">商業規則集中在伺服器函式，一次呼叫就是一個交易；兩個平台不用各寫一份驗證，舊版 App 也繞不過新規則。</l-t><l-t class="en">Business rules live in server functions, and one call is one transaction. Neither platform has to duplicate the checks, and old app versions can’t bypass new rules.</l-t></p></div>
+          <div><b>Supabase Realtime</b><p><l-t class="zh">兩人共用帳本，必須即時看到對方的操作。直接用資料庫變更串流，不必自架 WebSocket，也不用輪詢。</l-t><l-t class="en">Two people share one ledger and must see each other’s actions at once. Using the database change stream means no self-hosted WebSocket server and no polling.</l-t></p></div>
+          <div><b>Edge Functions <small>Deno</small></b><p><l-t class="zh">推播簽章金鑰、Webhook 密鑰不能放在 App 裡，需要伺服器端的執行環境。</l-t><l-t class="en">Push signing keys and webhook secrets can’t ship inside the app, so they need a server-side runtime.</l-t></p></div>
+          <div><b><l-t class="zh">pg_cron＋pg_net</l-t><l-t class="en">pg_cron + pg_net</l-t></b><p><l-t class="zh">排程與觸發都在資料庫內完成，不必另外維護一台 cron 伺服器。</l-t><l-t class="en">Schedules and triggers run inside the database, so there is no separate cron server to maintain.</l-t></p></div>
+          <div><b><l-t class="zh">Flutter＋Riverpod</l-t><l-t class="en">Flutter + Riverpod</l-t></b><p><l-t class="zh">一個人維護 iOS 與 Android。StreamProvider 直接對應 Realtime 串流，資料變了畫面自動重建。</l-t><l-t class="en">One person maintains iOS and Android. StreamProvider maps directly to Realtime streams, so the screen rebuilds when data changes.</l-t></p></div>
+          <div><b>RevenueCat</b><p><l-t class="zh">統一兩家商店的收據驗證與訂閱狀態，並提供 Webhook，讓伺服器成為 VIP 狀態的唯一來源。</l-t><l-t class="en">Unifies receipt validation and subscription status for both stores and provides webhooks, so the server stays the single source of truth for VIP.</l-t></p></div>
+        </div>
+
+        <h3><l-t class="zh">評估後沒有採用的元件</l-t><l-t class="en">Considered and not used</l-t></h3>
+        <div class="tbl">
+          <table>
+            <thead><tr><th><l-t class="zh">元件</l-t><l-t class="en">Component</l-t></th><th><l-t class="zh">狀態</l-t><l-t class="en">Status</l-t></th><th><l-t class="zh">原因與替代做法</l-t><l-t class="en">Why, and what I use instead</l-t></th></tr></thead>
+            <tbody>
+              <tr><td class="k">Load Balancer</td><td><span class="st host"><l-t class="zh">平台託管</l-t><l-t class="en">Managed</l-t></span></td><td><l-t class="zh">流量入口由 Supabase 的 API Gateway 處理，不自行架設。</l-t><l-t class="en">Traffic enters through Supabase’s API Gateway, so I don’t run my own.</l-t></td></tr>
+              <tr><td class="k"><l-t class="zh">Redis 快取</l-t><l-t class="en">Redis cache</l-t></td><td><span class="st no"><l-t class="zh">未使用</l-t><l-t class="en">Not used</l-t></span></td><td><l-t class="zh">讀取是「訂閱後由伺服器推送」，不是反覆查詢同一份熱門資料，快取效益低；查詢效能靠索引解決。唯一需要跨執行個體共用的 APNs JWT 存在 PostgreSQL 設定表（見案例二）。</l-t><l-t class="en">Clients subscribe and receive pushes instead of repeatedly querying the same hot data, so a cache would help little. Indexes handle query speed. The one value shared across instances, the APNs JWT, sits in a PostgreSQL settings table (case 2).</l-t></td></tr>
+              <tr><td class="k">Docker</td><td><span class="st no"><l-t class="zh">未使用</l-t><l-t class="en">Not used</l-t></span></td><td><l-t class="zh">後端全部託管，資料庫變更以 migration 檔用 Supabase CLI 推送，環境可由 <!--s:migrations-->155<!--/s--> 個 migration 依序重建。</l-t><l-t class="en">The backend is fully managed. Schema changes are migration files pushed with the Supabase CLI, and the environment can be rebuilt from <!--s:migrations-->155<!--/s--> migrations in order.</l-t></td></tr>
+              <tr><td class="k">Swagger</td><td><span class="st alt"><l-t class="zh">本頁表格</l-t><l-t class="en">Tables on this site</l-t></span></td><td><l-t class="zh">API 是資料庫函式，不是自寫的 REST 路由。主要介面與錯誤碼整理在第 03 章。</l-t><l-t class="en">The API is made of database functions, not hand-written REST routes. The main ones and their error codes are in chapter 03.</l-t></td></tr>
+              <tr><td class="k">CI/CD</td><td><span class="st alt"><l-t class="zh">本機流水線</l-t><l-t class="en">Local pipeline</l-t></span></td><td><l-t class="zh">發版由本機的一鍵腳本串起檢查、測試、打包、送審與 Git 標記（第 04 章）；iOS 簽署憑證與商店金鑰都在這台 Mac 上，個人開發先不搬到雲端。雲端 CI（GitHub Actions 跑 analyze／test）是下一步。</l-t><l-t class="en">A one-command script on my Mac runs checks, tests, builds, submissions and Git tags (chapter 04). The iOS signing certificate and store keys are on that machine, so for now it stays there. Cloud CI (GitHub Actions running analyze and test) is the next step.</l-t></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+<nav class="pn"><a href="interview-database.html"><small><l-t class="zh">下一頁</l-t><l-t class="en">Next</l-t></small><l-t class="zh">資料庫設計</l-t><l-t class="en">Database</l-t></a></nav>
+</div></main>
+<footer class="gutter"><div class="wrap"><span>Hazel · <l-t class="zh">數字取自專案原始碼與 <!--s:covdate-->2026-12-25<!--/s--> 的測試結果</l-t><l-t class="en">Figures from the source code and test run of <!--s:covdate-->2026-12-25<!--/s--></l-t></span><a href="index.html"><l-t class="zh">回到作品集</l-t><l-t class="en">Back to the portfolio</l-t></a></div></footer>
+</body>
+</html>

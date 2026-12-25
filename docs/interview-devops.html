@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="LoveBank 技術解析：測試怎麼分層、怎麼發版和監控，以及九個案例的完整過程。">
+<title>測試、維運與完整案例｜LoveBank 技術解析</title>
+<link rel="icon" href="img/icon-lovebank.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600&display=swap">
+<link rel="stylesheet" href="interview.css">
+<script src="lang.js" data-zh="測試、維運與完整案例｜LoveBank 技術解析" data-en="Testing, operations and full cases | LoveBank case study"></script>
+</head>
+<body>
+<div class="nav gutter"><div class="bar">
+<a class="brand" href="interview.html"><i></i>LoveBank</a>
+<nav class="links"><a href="interview-architecture.html"><b>01</b><l-t class="zh">架構與選型</l-t><l-t class="en">Architecture</l-t></a><a href="interview-database.html"><b>02</b><l-t class="zh">資料庫設計</l-t><l-t class="en">Database</l-t></a><a href="interview-api.html"><b>03</b><l-t class="zh">API 與資安</l-t><l-t class="en">API and security</l-t></a><a href="interview-devops.html" aria-current=page><b>04</b><l-t class="zh">測試與案例</l-t><l-t class="en">Testing and cases</l-t></a></nav>
+<button class="lang" type="button" data-lang><l-t class="zh">EN</l-t><l-t class="en">中文</l-t></button>
+<a class="pill-btn" href="index.html"><l-t class="zh">作品集</l-t><l-t class="en">Portfolio</l-t></a>
+</div></div>
+<main class="gutter"><div class="wrap">
+<header class="dh"><a class="up" href="interview.html">← <l-t class="zh">技術解析</l-t><l-t class="en">Case study</l-t></a><h1><l-t class="zh">測試、維運與完整案例</l-t><l-t class="en">Testing, operations and full cases</l-t></h1><p><l-t class="zh">測試怎麼分層、怎麼發版和監控，以及九個案例的完整過程。</l-t><l-t class="en">How testing is layered, how releases and monitoring work, and nine cases in full.</l-t></p></header>
+
+<section class="chap" id="devops">
+      <div class="chap-h">
+        <div class="no">04</div>
+        <h2><l-t class="zh">測試、部署與維運</l-t><l-t class="en">Testing, deployment and operations</l-t></h2>
+        <div class="cap">TESTING &amp; DEVOPS</div>
+      </div>
+      <div class="chap-b">
+        <h3><l-t class="zh">自動化測試</l-t><l-t class="en">Automated tests</l-t></h3>
+        <p><l-t class="zh">測試分兩層：App 端用 Flutter 測試，伺服器端的 SQL 邏輯用回滾測試。修 bug 時先寫一個會失敗的回歸測試，再修正。</l-t><l-t class="en">There are two layers: Flutter tests for the app, and rollback tests for SQL logic on the server. When fixing a bug I write a failing regression test first, then the fix.</l-t></p>
+        <figure class="panel">
+          <div class="covhead">
+            <div><b><!--s:tests-->792<!--/s--></b> <span class="ok"><l-t class="zh">項全部通過</l-t><l-t class="en">all passing</l-t></span></div>
+            <span><l-t class="zh"><code>flutter test --coverage</code> · <!--s:covdate-->2026-12-25<!--/s--> 執行</l-t><l-t class="en"><code>flutter test --coverage</code> · run on <!--s:covdate-->2026-12-25<!--/s--></l-t></span>
+          </div>
+          <div class="cov" role="img" aria-label="各資料夾的行覆蓋率" data-en="Line coverage by folder">
+            <div class="cov-row total" data-cov="ALL"><span><l-t class="zh">整體行覆蓋率</l-t><l-t class="en">Overall line coverage</l-t></span><div class="meter"><i style="width:70.0%"></i></div><span class="n">70.0%</span></div>
+            <div class="cov-row" data-cov="core"><span>core</span><div class="meter"><i style="width:88.0%"></i></div><span class="n">88.0%</span></div>
+            <div class="cov-row" data-cov="widgets"><span>widgets</span><div class="meter"><i style="width:64.9%"></i></div><span class="n">64.9%</span></div>
+            <div class="cov-row" data-cov="features"><span>features</span><div class="meter"><i style="width:70.7%"></i></div><span class="n">70.7%</span></div>
+            <div class="cov-row" data-cov="data"><span>data</span><div class="meter"><i style="width:53.2%"></i></div><span class="n">53.2%</span></div>
+            <div class="cov-row" data-cov="services"><span>services</span><div class="meter"><i style="width:27.3%"></i></div><span class="n">27.3%</span></div>
+          </div>
+          <figcaption><l-t class="zh">lcov 行覆蓋率（<!--s:covlines-->33,423 / 47,729<!--/s--> 行），依 <code>lib/</code> 子目錄統計。帳務規則主要寫在資料庫函式裡，由 SQL 回滾測試負責，不計入這個數字。<code>services</code> 偏低是因為內購與推播大量呼叫原生 SDK，主要靠沙盒與實機驗證。</l-t><l-t class="en">lcov line coverage (<!--s:covlines-->33,423 / 47,729<!--/s--> lines), grouped by folder under <code>lib/</code>. Ledger rules mostly live in database functions and are covered by SQL rollback tests, which are not counted here. <code>services</code> is low because purchases and push rely heavily on native SDKs, which are checked mainly in the sandbox and on real devices.</l-t></figcaption>
+        </figure>
+        <ul class="list">
+          <li><b><l-t class="zh">單元與畫面測試</l-t><l-t class="en">Unit and widget tests</l-t></b><span><l-t class="zh">帳務計算、信用分數、日期與時區、錯誤訊息對應、各頁面互動（例如核准後畫面立即更新）。</l-t><l-t class="en">Ledger maths, credit scores, dates and time zones, error messages, and interactions on each page, such as the screen updating right after an approval.</l-t></span></li>
+          <li><b><l-t class="zh">韌性測試</l-t><l-t class="en">Resilience tests</l-t></b><span><l-t class="zh">登入遇到暫時性錯誤（例如前兩次 504）會自動重試；帳密錯誤只呼叫一次就回報。</l-t><l-t class="en">Sign-in retries on temporary errors (for example two 504s in a row). A wrong password is called once and reported.</l-t></span></li>
+          <li><b><l-t class="zh">規範掃描測試</l-t><l-t class="en">Source-scanning tests</l-t></b><span><l-t class="zh">測試直接掃描原始碼，例如每個底部面板都要開啟安全區域、每個付費牆呼叫都要帶來源參數，違反就失敗。</l-t><l-t class="en">Some tests read the source code itself. Every bottom sheet must enable the safe area, and every paywall call must state its source, or the test fails.</l-t></span></li>
+          <li><b><l-t class="zh">SQL 回滾測試</l-t><l-t class="en">SQL rollback tests</l-t></b><span><l-t class="zh">每個伺服器模組都有。在 <code>do $$ … $$</code> 內建立假使用者、切換 JWT 身分模擬兩人操作，並以 <code>authenticated</code> 角色確認直接改表會被拒絕；最後主動 <code>raise exception</code> 讓測試資料全部回滾，可在正式資料庫安全執行。新資料表另外用 <code>EXPLAIN</code> 檢查每個查詢都走索引。</l-t><l-t class="en">Every server module has one. Inside <code>do $$ … $$</code> it creates fake users, switches JWT identities to act as both people, and confirms as <code>authenticated</code> that direct table writes are refused. It ends with a deliberate <code>raise exception</code> that rolls everything back, so it can run safely against the production database. New tables also use <code>EXPLAIN</code> to check that every query uses an index.</l-t></span></li>
+          <li><b><l-t class="zh">版面測試</l-t><l-t class="en">Layout tests</l-t></b><span><l-t class="zh">新頁面用測試實際畫一次每個分頁。1.3.1 曾因主題的按鈕預設滿版寬度，放進列表右側後整個分頁畫不出來，模擬器截圖才發現，之後補上 <code>wishlist_page_test.dart</code>。</l-t><l-t class="en">Tests actually draw every tab of a new page. In 1.3.1 a themed button defaulted to full width, and placing it at the end of a list row stopped the whole tab from rendering. Only a simulator screenshot caught it, so <code>wishlist_page_test.dart</code> was added.</l-t></span></li>
+        </ul>
+
+        <h3><l-t class="zh">部署</l-t><l-t class="en">Deployment</l-t></h3>
+        <ul class="list">
+          <li><b><l-t class="zh">後端</l-t><l-t class="en">Backend</l-t></b><span><l-t class="zh">Supabase 雲端（新加坡區）。資料庫變更只透過 migration，已推送的不修改，新功能就新增一個檔案。</l-t><l-t class="en">Supabase cloud in Singapore. The schema changes only through migrations. A pushed migration is never edited; new work means a new file.</l-t></span></li>
+          <li><b><l-t class="zh">發布順序</l-t><l-t class="en">Release order</l-t></b><span><l-t class="zh">先推 migration 並通過回滾測試，再打包依賴它的 App。新版伺服器同時相容舊版 App，例如舊版送出超過上限的獎勵點數時自動調降，不報錯。</l-t><l-t class="en">The migration goes first and must pass its rollback test, and only then is the app that needs it built. The new server also supports old apps: if an old version sends a reward above the limit, it is lowered instead of rejected.</l-t></span></li>
+          <li><b>App</b><span><l-t class="zh">iOS 已上架 App Store，約一個月上架 31 個版本；Android 於 2026/12/10 在 Google Play 正式上架。</l-t><l-t class="en">iOS is on the App Store, with 31 versions released in about a month. Android launched on Google Play on 10 Dec 2026.</l-t></span></li>
+          <li><b><l-t class="zh">線上試用</l-t><l-t class="en">Try it</l-t></b><span><l-t class="zh">可直接從 App Store 下載。正式後台有真實使用者資料，所以不提供公開測試帳號。</l-t><l-t class="en">Download it from the App Store. The production back office holds real user data, so there is no public test account.</l-t></span></li>
+        </ul>
+
+        <h3><l-t class="zh">一鍵發版流程</l-t><l-t class="en">The one-command release</l-t></h3>
+        <p><l-t class="zh">版本更新很頻繁，手動發版容易漏步驟（例如 App 依賴的 migration 還沒上線、送審中誤換 build）。所以把整個流程寫成一支 Python 腳本，搭配 Fastlane 上傳，一個指令跑完；任何一步失敗就停下，可以修好後重跑，版號不會重複往上加。</l-t><l-t class="en">Updates are frequent, and manual releases miss steps: a migration the app needs isn’t live yet, or a build gets swapped during review. So the whole process is one Python script, with Fastlane for uploads. Any failure stops it. After a fix it can run again without bumping the version twice.</l-t></p>
+        <figure class="panel">
+          <ol class="tl">
+            <li><small><l-t class="zh">事前檢查</l-t><l-t class="en">Pre-checks</l-t></small><p><l-t class="zh">工作區沒有未提交的改動；<code>supabase migration list</code> 確認 migration 都已上線（先上線、再發 App）；App Store 有版本在審核中就擋下 iOS；版號不能等於已上架的版本。</l-t><l-t class="en">No uncommitted changes. <code>supabase migration list</code> confirms that every migration is live (database first, then the app). iOS is blocked while a version is in review, and the version can’t match one already released.</l-t></p></li>
+            <li><small><l-t class="zh">版號</l-t><l-t class="en">Version</l-t></small><p><l-t class="zh">build 號＝max(pubspec, App Store Connect／Google Play 已上傳的最大 build＋1)，iOS 與 Android 共用。</l-t><l-t class="en">The build number is max(pubspec, highest build already uploaded to App Store Connect or Google Play + 1), shared by iOS and Android.</l-t></p></li>
+            <li><small><l-t class="zh">更新說明</l-t><l-t class="en">Release notes</l-t></small><p><l-t class="zh">從 App 內的更新公告產生 iOS「新功能」（拿掉部分會被拒的 Emoji、改用【】標題）與 Play 版本資訊（≤ 500 字）。</l-t><l-t class="en">The in-app changelog generates the iOS “What’s New” (without emoji that can be rejected) and the Play release notes (500 characters at most).</l-t></p></li>
+            <li><small><l-t class="zh">文件關卡</l-t><l-t class="en">Docs gate</l-t></small><p><l-t class="zh">架構手冊的版本表和作品集的同步標記沒有寫到這一版就停下，避免文件落後於 App。</l-t><l-t class="en">If the handbook’s version table or the portfolio’s sync marker doesn’t include this version, it stops, so docs never fall behind the app.</l-t></p></li>
+            <li><small><l-t class="zh">驗證</l-t><l-t class="en">Verification</l-t></small><p><l-t class="zh"><code>flutter analyze</code>＋全部測試；統計數字（migration、資料表、RPC、測試數）從原始碼與正式資料庫（唯讀）計算，同步到手冊與作品集。</l-t><l-t class="en"><code>flutter analyze</code> and the full test suite. Stats such as migrations, tables, RPCs and tests are computed from the source and the production database (read-only), then synced to the handbook and portfolio.</l-t></p></li>
+            <li><small><l-t class="zh">打包上傳</l-t><l-t class="en">Build and upload</l-t></small><p><l-t class="zh">iOS <code>build ipa</code> → Fastlane 上傳並送審；Android <code>build appbundle</code> → Fastlane 上傳到 Google Play 正式版。</l-t><l-t class="en">iOS: <code>build ipa</code>, then Fastlane uploads and submits. Android: <code>build appbundle</code>, then Fastlane uploads to the Google Play production track.</l-t></p></li>
+            <li class="fix"><small><l-t class="zh">收尾</l-t><l-t class="en">Wrap-up</l-t></small><p><l-t class="zh">commit、打 tag <code>vX.Y.Z+N</code> 並 push（commit 前擋下金鑰檔）；作品集一起 commit，GitHub Pages 自動部署。</l-t><l-t class="en">Commit, tag <code>vX.Y.Z+N</code> and push, with key files blocked before the commit. The portfolio is committed too, and GitHub Pages deploys it.</l-t></p></li>
+          </ol>
+          <figcaption><l-t class="zh">金鑰只從 gitignore 的設定檔讀取路徑，不印出內容。這套流程後來抽成所有 Flutter 專案共用的版本，每個專案只用一份 <code>release.json</code> 描述差異。</l-t><l-t class="en">Keys are read only by path from a git-ignored config, and their contents are never printed. This pipeline later became a shared version for all my Flutter projects, where one <code>release.json</code> describes what differs.</l-t></figcaption>
+        </figure>
+
+        <h3><l-t class="zh">自動化與維運</l-t><l-t class="en">Automation and operations</l-t></h3>
+        <ul class="list">
+          <li><b><l-t class="zh">商店自動化</l-t><l-t class="en">Store automation</l-t></b><span><l-t class="zh">App Store Connect API 與 Google Play Developer API：建立版本、商店文字與截圖、175 區促銷優惠、退款處理，都用腳本完成。</l-t><l-t class="en">The App Store Connect API and Google Play Developer API handle new versions, store text and screenshots, promotional offers in 175 regions and refunds, all by script.</l-t></span></li>
+          <li><b><l-t class="zh">監控</l-t><l-t class="en">Monitoring</l-t></b><span><l-t class="zh">Edge Function <code>server-health-alert</code> 由 pg_cron 每 5 分鐘呼叫，連線數達上限 80% 或快取命中率低於 95% 時發 Discord 告警，同一項目 30 分鐘內只通知一次；每天 23:59 另送訂閱日報。</l-t><l-t class="en">pg_cron calls the Edge Function <code>server-health-alert</code> every 5 minutes. It alerts Discord when connections reach 80% of the limit or the cache hit rate drops below 95%, at most once per item every 30 minutes. A subscription report follows at 23:59 each day.</l-t></span></li>
+          <li><b><l-t class="zh">機密管理</l-t><l-t class="en">Secrets</l-t></b><span><l-t class="zh">推播金鑰、Webhook 密鑰只存在 Supabase secrets；金鑰檔與設定檔全部 gitignore，commit 前檢查暫存區。</l-t><l-t class="en">Push keys and webhook secrets exist only in Supabase secrets. Key and config files are git-ignored, and the staging area is checked before every commit.</l-t></span></li>
+        </ul>
+      </div>
+    </section>
+<section class="chap" id="troubleshooting">
+      <div class="chap-h">
+        <div class="no">05</div>
+        <h2><l-t class="zh">開發難點與效能優化</l-t><l-t class="en">Problems solved and performance</l-t></h2>
+        <div class="cap">TROUBLESHOOTING &amp; OPTIMIZATION</div>
+      </div>
+      <div class="chap-b">
+        <article class="case">
+          <div class="case-top">
+            <small><l-t class="zh">案例一 · 資料庫負載</l-t><l-t class="en">Case 1 · Database load</l-t></small>
+            <h3><l-t class="zh">資料庫負載偏高，元兇不是 App 的查詢</l-t><l-t class="en">High database load, and the app’s queries weren’t the cause</l-t></h3>
+          </div>
+          <div class="case-m">
+            <div><b>~90%</b><span><l-t class="zh">改善前 Realtime 解碼占用的資料庫時間</l-t><l-t class="en">of database time spent on Realtime decoding before the fix</l-t></span></div>
+            <div><b>−75%</b><span><l-t class="zh">寵物遞減的寫入次數（每天 24 次 → 6 次）</l-t><l-t class="en">pet writes per day (24 → 6)</l-t></span></div>
+            <div><b>3</b><span><l-t class="zh">張不需要的資料表移出 Realtime</l-t><l-t class="en">unneeded tables removed from Realtime</l-t></span></div>
+          </div>
+          <ol class="tl">
+            <li><small><l-t class="zh">現象</l-t><l-t class="en">Symptom</l-t></small><p><l-t class="zh">後台顯示慢查詢與連線數偏高，但 App 的查詢都有索引。</l-t><l-t class="en">The dashboard showed slow queries and high connection counts, yet every app query had an index.</l-t></p></li>
+            <li><small><l-t class="zh">診斷</l-t><l-t class="en">Diagnosis</l-t></small><p><l-t class="zh">用 <code>pg_stat_statements</code> 依總耗時排序，約 90% 的資料庫時間花在 <code>realtime.list_changes</code>，也就是 Realtime 解讀 WAL。凡是在 publication 裡的資料表，每筆寫入都要被解碼，並比對所有訂閱與 RLS。</l-t><l-t class="en">Sorting <code>pg_stat_statements</code> by total time showed that about 90% went to <code>realtime.list_changes</code>, where Realtime decodes the WAL. Every write to a published table has to be decoded and matched against all subscriptions and RLS.</l-t></p></li>
+            <li><small><l-t class="zh">原因</l-t><l-t class="en">Cause</l-t></small><p><l-t class="zh">有兩個來源。三張資料表被加進 publication，但 App 從沒訂閱過。另一個是寵物飽足度每小時遞減一次，每次更新約 2,500 列，統計期間累計 25 萬次更新。</l-t><l-t class="en">There were two sources. Three tables had been published although the app never subscribed to them. And pet fullness dropped every hour, updating about 2,500 rows each time and 250,000 over the measured period.</l-t></p></li>
+            <li><small><l-t class="zh">評估</l-t><l-t class="en">Options</l-t></small><p><l-t class="zh">方案一是改成讀取時依時間計算寵物狀態，但要改所有讀取端和舊版 App，風險大。方案二是降低寫入頻率並移除多餘的 publication，只改伺服器，舊版 App 不受影響。我選了方案二。</l-t><l-t class="en">Option one was to compute pet state from time when reading, but that meant changing every reader and old app versions, which was risky. Option two was to write less often and unpublish the extra tables, which touched only the server and left old apps alone. I chose option two.</l-t></p></li>
+            <li class="fix"><small><l-t class="zh">解法</l-t><l-t class="en">Fix</l-t></small><p><l-t class="zh">三張表移出 publication；遞減從每小時 −2／−1 改為每 4 小時 −8／−4，一天的總量不變，玩家感受不到差異；並跳過已結束配對的情侶。</l-t><l-t class="en">The three tables left the publication. The drop went from −2/−1 every hour to −8/−4 every 4 hours, so the daily total is the same and players can’t tell. Couples who ended their pairing are skipped.</l-t></p></li>
+          </ol>
+        </article>
+
+        <article class="case">
+          <div class="case-top">
+            <small><l-t class="zh">案例二 · 推播</l-t><l-t class="en">Case 2 · Push notifications</l-t></small>
+            <h3><l-t class="zh">群發推播被 Apple 以 429 拒絕</l-t><l-t class="en">Apple rejected a broadcast with 429</l-t></h3>
+          </div>
+          <div class="case-m">
+            <div><b>50 min</b><span><l-t class="zh">JWT 共用期限（Apple 規定 20–60 分鐘）</l-t><l-t class="en">JWT sharing window (Apple allows 20–60 minutes)</l-t></span></div>
+            <div><b>N → 1</b><span><l-t class="zh">多個執行個體同時發送時簽發的 JWT 數</l-t><l-t class="en">JWTs signed when several instances send at once</l-t></span></div>
+            <div><b><l-t class="zh">2 層</l-t><l-t class="en">2 layers</l-t></b><span><l-t class="zh">快取：跨執行個體＋執行個體內</l-t><l-t class="en">of cache: across instances and within one</l-t></span></div>
+          </div>
+          <ol class="tl">
+            <li><small><l-t class="zh">現象</l-t><l-t class="en">Symptom</l-t></small><p><l-t class="zh">2026-11-28 群發公告時，部分 iOS 推播失敗，APNs 回傳 <code>429 TooManyProviderTokenUpdates</code>。</l-t><l-t class="en">During a broadcast on 28 Nov 2026, some iOS pushes failed and APNs returned <code>429 TooManyProviderTokenUpdates</code>.</l-t></p></li>
+            <li><small><l-t class="zh">診斷</l-t><l-t class="en">Diagnosis</l-t></small><p><l-t class="zh">APNs 的驗證 JWT 規定 20–60 分鐘內重複使用。原本每個 Edge Function 執行個體各自在記憶體快取，但群發時平台同時啟動多個執行個體，每個都簽新的 JWT，被 Apple 判定更新太頻繁。</l-t><l-t class="en">APNs expects its auth JWT to be reused for 20–60 minutes. Each Edge Function instance cached its own in memory, but a broadcast starts many instances at once. Each signed a new JWT, and Apple judged that as updating too often.</l-t></p></li>
+            <li class="fix"><small><l-t class="zh">解法</l-t><l-t class="en">Fix</l-t></small><p><l-t class="zh">第一層把 JWT 存到只有 <code>service_role</code> 讀得到的設定表，所有執行個體共用 50 分鐘，並記錄金鑰 ID，換金鑰時自動失效。第二層在執行個體內用共用的 Promise，讓同時發出的多筆推播只簽一次。遇到 429 或 5xx 的 token 列入失敗清單。</l-t><l-t class="en">The first layer stores the JWT in a settings table only <code>service_role</code> can read, shared by all instances for 50 minutes. It records the key ID, so changing keys invalidates it. The second layer shares one Promise inside each instance, so parallel pushes sign only once. Tokens that hit 429 or 5xx go to a failure list.</l-t></p></li>
+            <li><small><l-t class="zh">取捨</l-t><l-t class="en">Trade-off</l-t></small><p><l-t class="zh">只有一個鍵、每 50 分鐘寫一次，PostgreSQL 一張設定表就夠，不值得為此多維護一個 Redis。</l-t><l-t class="en">It is one key written once every 50 minutes. One PostgreSQL table is enough, and not worth running Redis for.</l-t></p></li>
+          </ol>
+        </article>
+
+        <article class="case">
+          <div class="case-top">
+            <small><l-t class="zh">案例三 · 產品與架構取捨</l-t><l-t class="en">Case 3 · Product and architecture</l-t></small>
+            <h3><l-t class="zh">許願太多，不知道該先做哪個</l-t><l-t class="en">Too many feature requests, and no idea what to build first</l-t></h3>
+          </div>
+          <div class="case-m">
+            <div><b><l-t class="zh">1 票</l-t><l-t class="en">1 vote</l-t></b><span><l-t class="zh">每人每個提案，由資料表主鍵保證，不靠 App 端檢查</l-t><l-t class="en">per person per proposal, guaranteed by the primary key rather than the app</l-t></span></div>
+            <div><b>0</b><span><l-t class="zh">張新表加進 Realtime（紅點改用本機已讀時間計算）</l-t><l-t class="en">new tables added to Realtime (the badge uses a local last-read time)</l-t></span></div>
+            <div><b><l-t class="zh">1 次</l-t><l-t class="en">Once</l-t></b><span><l-t class="zh">上線通知，改狀態再改回來也不會重發</l-t><l-t class="en">launch notification, never resent even if the status is toggled</l-t></span></div>
+          </div>
+          <ol class="tl">
+            <li><small><l-t class="zh">現象</l-t><l-t class="en">Symptom</l-t></small><p><l-t class="zh">使用者的功能許願越來越多，但每則都是單一意見，看不出哪些是很多人想要的，開發順序只能憑感覺。</l-t><l-t class="en">Requests kept coming, but each was a single opinion. It was hard to see which ones many people wanted, so priorities came from gut feeling.</l-t></p></li>
+            <li><small><l-t class="zh">做法</l-t><l-t class="en">Approach</l-t></small><p><l-t class="zh">做成 App 內的「開發者小站」：開發者把許願整理成提案，使用者一人一票；功能上線時推播給投過票的人，形成「許願 → 投票 → 上線 → 通知」的循環。管理台的許願可以一鍵轉成提案，原本那則許願自動移到「考慮中」。</l-t><l-t class="en">I built a developer corner in the app. Requests become proposals, each person gets one vote, and voters are notified when a feature ships: request, vote, ship, notify. In the admin console, one tap turns a request into a proposal and marks the original as under consideration.</l-t></p></li>
+            <li><small><l-t class="zh">評估</l-t><l-t class="en">Options</l-t></small><p><l-t class="zh">即時更新票數要把新表加進 Realtime，但案例一已經查出資料庫時間大多花在 Realtime 解碼，投票不需要即時。改成打開頁面時查詢一次、投票時畫面先更新再以伺服器回傳的票數校正；紅點用本機記錄的「上次打開時間」比對新貼文。</l-t><l-t class="en">Live vote counts would mean adding the new table to Realtime, and case 1 had already shown that most database time went there. Voting doesn’t need to be live. The page queries once when opened, updates the screen first when you vote, then corrects it with the server’s count. The badge compares new posts with the last time you opened the page.</l-t></p></li>
+            <li class="fix"><small><l-t class="zh">解法</l-t><l-t class="en">Fix</l-t></small><p><l-t class="zh"><code>dev_votes</code> 以 <code>(post_id, user_id)</code> 當主鍵，重複投票在資料庫層就不可能；只回傳票數與「我有沒有投」，不公開誰投了什麼。改成「已上線」時，資料庫函式經 <code>pg_net</code> 呼叫既有推播 Edge Function 的群發模式（每批 100 人），並寫入 <code>shipped_notified_at</code> 確保只通知一次，完全不用改 Edge Function。</l-t><l-t class="en"><code>dev_votes</code> uses <code>(post_id, user_id)</code> as its primary key, so voting twice is impossible in the database. Only the count and your own vote are returned, never who voted. When a proposal ships, a database function calls the existing push function’s broadcast mode through <code>pg_net</code> (100 people per batch) and records <code>shipped_notified_at</code> so it is sent only once. The Edge Function needed no changes.</l-t></p></li>
+            <li><small><l-t class="zh">取捨</l-t><l-t class="en">Trade-off</l-t></small><p><l-t class="zh">沒有做留言區。開放留言等於使用者產生內容，App Store 審核會要求檢舉、封鎖與過濾機制；投票已經能收集需求，又不用承擔內容審查。新提案也不推播，只亮紅點，避免打擾所有使用者。</l-t><l-t class="en">There are no comments. Open comments are user-generated content, and App Review would require reporting, blocking and filtering. Votes already show demand without that burden. New proposals only light a badge instead of sending a push, so nobody is disturbed.</l-t></p></li>
+          </ol>
+        </article>
+
+        <article class="case">
+          <div class="case-top">
+            <small><l-t class="zh">案例四 · 用數據調整付費流程</l-t><l-t class="en">Case 4 · Fixing the paywall with data</l-t></small>
+            <h3><l-t class="zh">付費牆開了很多次，卻很少人買</l-t><l-t class="en">The paywall opened often, but few people bought</l-t></h3>
+          </div>
+          <div class="case-m">
+            <div><b><l-t class="zh">3,323 次</l-t><l-t class="en">3,323</l-t></b><span><l-t class="zh">首頁付費牆 14 天開啟次數，只成交 30 筆</l-t><l-t class="en">home paywall opens in 14 days, with only 30 purchases</l-t></span></div>
+            <div><b><l-t class="zh">438 次</l-t><l-t class="en">438</l-t></b><span><l-t class="zh">今日一問點主題直接開付費牆，只成交 3 筆</l-t><l-t class="en">opens from tapping a daily-question theme, with only 3 purchases</l-t></span></div>
+            <div><b><l-t class="zh">3 個來源</l-t><l-t class="en">3 sources</l-t></b><span><l-t class="zh">續訂漏斗用事件、購買紀錄、訂閱表聯集，才找齊到期的人</l-t><l-t class="en">(events, purchases, subscriptions) joined to find everyone who expired</l-t></span></div>
+          </div>
+          <ol class="tl">
+            <li><small><l-t class="zh">現象</l-t><l-t class="en">Symptom</l-t></small><p><l-t class="zh">付費牆的開啟次數很高、成交很少。原本首頁的兩個入口都記成同一個來源，看不出是哪裡出問題。</l-t><l-t class="en">The paywall opened a lot and sold little. Two entry points on the home page were logged as one source, so it wasn’t clear where the problem was.</l-t></p></li>
+            <li><small><l-t class="zh">做法</l-t><l-t class="en">Approach</l-t></small><p><l-t class="zh">依 <code>purchase_logs</code> 的來源與說明文字拆開：切到共同記帳分頁會自動跳付費牆、點本週任務直接開；今日一問 7 天有 926 對情侶在用，但連免費主題都要 VIP 才能換。共同點是使用者還沒看過付費內容，就被要求付錢。</l-t><l-t class="en">I split <code>purchase_logs</code> by source and caption. Switching to the expenses tab opened the paywall automatically, and so did tapping the weekly quest. 926 couples used the daily question in 7 days, yet even free themes needed VIP to switch. The pattern: people were asked to pay before seeing what they would get.</l-t></p></li>
+            <li class="fix"><small><l-t class="zh">解法</l-t><l-t class="en">Fix</l-t></small><p><l-t class="zh">改成先預覽、主動才開：本週任務用自己的家務做預覽卡；今日一問讓免費情侶每週實際換 1 次主題，額度放在伺服器（<code>question_theme_trials</code> 以情侶＋週一日期當主鍵），舊版 App 在畫面上就擋下、不受影響，資料庫先上線再發 App。來源拆細、說明文字沿用舊版，才能比較改版前後的轉換率。</l-t><l-t class="en">Now there is a preview first, and the paywall opens only on request. The weekly quest previews your own chores. Free couples can switch the daily-question theme once a week, with the quota kept on the server (<code>question_theme_trials</code>, keyed by couple and Monday’s date). Old app versions stop at their own screen and are unaffected, and the database shipped before the app. Sources are more detailed but the captions stayed the same, so conversion can be compared before and after.</l-t></p></li>
+            <li><small><l-t class="zh">踩到的坑</l-t><l-t class="en">A trap I hit</l-t></small><p><l-t class="zh">同時做的「到期續訂漏斗」日報，試算 12/24 只找到 11 人，訂閱表卻有 47 人：RevenueCat webhook 是上線一週後才開始記事件，更早的購買沒有首購事件。改成三個來源聯集後數字才對上。</l-t><l-t class="en">The renewal report built at the same time found only 11 people expiring on 24 Dec, while the subscription table had 47. The RevenueCat webhook only started logging events a week after launch, so earlier purchases had no first event. Joining three sources made the numbers match.</l-t></p></li>
+          </ol>
+        </article>
+
+
+        <article class="case">
+          <div class="case-top">
+            <small><l-t class="zh">案例五 · 虛擬幣與退款</l-t><l-t class="en">Case 5 · Virtual coins and refunds</l-t></small>
+            <h3><l-t class="zh">儲值退款了，用它買的主題卻還留著</l-t><l-t class="en">The purchase was refunded, but the theme it bought stayed</l-t></h3>
+          </div>
+          <div class="case-m">
+            <div><b><l-t class="zh">5 分鐘</l-t><l-t class="en">5 min</l-t></b><span><l-t class="zh">儲值、買東西、申請退款可以在這麼短的時間內完成</l-t><l-t class="en">is enough to buy coins, spend them and request a refund</l-t></span></div>
+            <div><b><l-t class="zh">1 次</l-t><l-t class="en">Once</l-t></b><span><l-t class="zh">同一筆消費最多收回一次（<code>revoke:&lt;消費 id&gt;</code> 唯一）</l-t><l-t class="en">the most any spend can be taken back (<code>revoke:&lt;spend id&gt;</code> is unique)</l-t></span></div>
+            <div><b><l-t class="zh">0 筆</l-t><l-t class="en">0</l-t></b><span><l-t class="zh">另一半的錢包與他自己買的東西受影響</l-t><l-t class="en">effect on the partner’s wallet or purchases</l-t></span></div>
+          </div>
+          <ol class="tl">
+            <li><small><l-t class="zh">現象</l-t><l-t class="en">Symptom</l-t></small><p><l-t class="zh">原本的 <code>refund_star_purchase()</code> 只扣回星願幣，餘額變負數。但如果 21:00 儲值、21:02 買主題、21:05 退款成功，主題已經寫進「已擁有」，退款後照樣能用。</l-t><l-t class="en">The original <code>refund_star_purchase()</code> only took the coins back and left a negative balance. But buy coins at 21:00, a theme at 21:02 and get the refund at 21:05, and the theme was already owned and still worked.</l-t></p></li>
+            <li><small><l-t class="zh">做法</l-t><l-t class="en">Approach</l-t></small><p><l-t class="zh">收支帳 <code>star_ledger</code> 每筆消費都記商品 key 與時間，退款時找出「儲值時間之後」的星願幣消費，逐筆呼叫 <code>_star_revoke_spend()</code>：刪掉擁有紀錄、清掉小家裡擺的那件家具、主題或卡面不能用了就改回預設，再退回那筆星願幣（kind <code>revoke</code>）。用寵愛幣買的、另一半買的都不動。</l-t><l-t class="en">The ledger <code>star_ledger</code> records the item key and time of every spend. A refund finds star coin spends made after that purchase and calls <code>_star_revoke_spend()</code> on each: it deletes the ownership row, removes the furniture from the home, resets a theme or card that can no longer be used, and returns those coins (kind <code>revoke</code>). Items bought with earned points, or by the partner, are untouched.</l-t></p></li>
+            <li class="fix"><small><l-t class="zh">驗證</l-t><l-t class="en">Verification</l-t></small><p><l-t class="zh">回滾測試在同一個交易裡把 <code>created_at</code> 往前調，模擬「儲值 → 買 → 退款」的時間順序（交易內 <code>now()</code> 固定不變），涵蓋多件商品、重複退款、退款後重新購買、沒有消費的退款。</l-t><l-t class="en">Within one transaction <code>now()</code> never changes, so the rollback test moves <code>created_at</code> back to simulate buy, spend, refund. It covers several items, repeated refunds, buying again after a refund, and refunds with nothing spent.</l-t></p></li>
+            <li><small><l-t class="zh">順手補的洞</l-t><l-t class="en">Another hole, closed</l-t></small><p><l-t class="zh">開幕見面禮原本以 user id 判斷，刪帳號重註冊就能再領 300。改用登入身分的雜湊去重，並把已領過的人回填進去。</l-t><l-t class="en">The welcome gift was tied to the user ID, so deleting the account and signing up again gave another 300 coins. It is now de-duplicated by a hash of the sign-in identity, with past claims backfilled.</l-t></p></li>
+          </ol>
+        </article>
+
+        <article class="case">
+          <div class="case-top">
+            <small><l-t class="zh">案例六 · 防作弊設計</l-t><l-t class="en">Case 6 · Preventing cheating</l-t></small>
+            <h3><l-t class="zh">投票選最佳情侶，怎麼讓人沒辦法拉票</l-t><l-t class="en">Voting for the best couple, without vote-hunting</l-t></h3>
+          </div>
+          <div class="case-m">
+            <div><b><l-t class="zh">10 組</l-t><l-t class="en">10 pairs</l-t></b><span><l-t class="zh">每人每天最多投幾組，每組二選一、不顯示是誰</l-t><l-t class="en">a day at most per voter, two choices each, with no names shown</l-t></span></div>
+            <div><b><l-t class="zh">20 對</l-t><l-t class="en">20 couples</l-t></b><span><l-t class="zh">報名不到這個數量，報名時間自動延長</l-t><l-t class="en">needed; sign-up is extended automatically below that</l-t></span></div>
+            <div><b><l-t class="zh">0 個</l-t><l-t class="en">0</l-t></b><span><l-t class="zh">能改票或指定名次的函式，管理員也沒有</l-t><l-t class="en">functions that can change votes or set a rank, even for admins</l-t></span></div>
+          </div>
+          <ol class="tl">
+            <li><small><l-t class="zh">問題</l-t><l-t class="en">Problem</l-t></small><p><l-t class="zh">由開發者挑選不公平；一般的按讚排行又會變成比誰朋友多，或開小帳號灌票。</l-t><l-t class="en">Having the developer choose isn’t fair. A normal like-count ranking becomes a contest of who has more friends or more fake accounts.</l-t></p></li>
+            <li><small><l-t class="zh">做法</l-t><l-t class="en">Approach</l-t></small><p><l-t class="zh">投票者不能選要投誰。<code>contest_ballot()</code> 由伺服器出題，出場最少的作品優先，並拿掉星球名字與編號。沒選完的那一組會一直回傳同一組，所以不能重抽到認識的人。配對滿 7 天、開賽前就有帳號才能投。</l-t><l-t class="en">Voters can’t choose whom to vote for. <code>contest_ballot()</code> deals each pair on the server, favours entries shown least, and strips the planet name and number. An unfinished pair is dealt again, so you can’t redraw until a friend appears. Only people paired for 7 days, with accounts older than the contest, can vote.</l-t></p></li>
+            <li><small><l-t class="zh">計分</l-t><l-t class="en">Scoring</l-t></small><p><l-t class="zh">比勝率而不是票數：<code>(贏 + 1) ÷ (出場 + 2)</code>，避免只出場一次就 100%。作品被排除或收回公開後，牽涉到它的票全部不算。</l-t><l-t class="en">Win rate, not votes: <code>(wins + 1) ÷ (shows + 2)</code>, so one lucky appearance isn’t 100%. If an entry is removed or made private, every vote involving it is dropped.</l-t></p></li>
+            <li class="fix"><small><l-t class="zh">把權力拿掉</l-t><l-t class="en">Taking power away</l-t></small><p><l-t class="zh">管理員在截止前讀不到名次，只能附原因排除違規作品，以及按下公布。公平靠的是資料庫沒有開放那些操作，不是靠管理員自律。</l-t><l-t class="en">Admins can’t read the ranking before the deadline. They can only exclude a rule-breaking entry with a reason, and publish the result. Fairness comes from the database not offering those actions, not from self-restraint.</l-t></p></li>
+            <li><small><l-t class="zh">測試抓到的洞</l-t><l-t class="en">What the tests caught</l-t></small><p><l-t class="zh">回滾測試用 25 對假情侶跑完整個活動，發現第 10 票連按兩下會跳錯誤：重複送出要先認出來，再檢查每日上限。另外對照隱私權政策時，發現統計期間不能退出，與「公布前都能退出」的承諾不符，上線前一併修正。</l-t><l-t class="en">The rollback test ran a full contest with 25 fake couples and found that double-tapping the 10th vote raised an error: a repeat has to be recognised before the daily limit is checked. Comparing with the privacy policy also showed that entrants couldn’t withdraw during counting, against the promise of “any time before results”. Both were fixed before launch.</l-t></p></li>
+          </ol>
+        </article>
+
+        <article class="case">
+          <div class="case-top">
+            <small><l-t class="zh">案例七 · 舊版相容</l-t><l-t class="en">Case 7 · Supporting old versions</l-t></small>
+            <h3><l-t class="zh">節日限定過期了，舊版 App 還買得到</l-t><l-t class="en">The holiday sale was over, but old apps could still buy</l-t></h3>
+          </div>
+          <div class="case-m">
+            <div><b><l-t class="zh">3 張</l-t><l-t class="en">3</l-t></b><span><l-t class="zh">擁有紀錄表（主題卡面、家具、衣服）各掛一個觸發器</l-t><l-t class="en">ownership tables (themes and cards, furniture, outfits), one trigger each</l-t></span></div>
+            <div><b><l-t class="zh">0 次</l-t><l-t class="en">0</l-t></b><span><l-t class="zh">改開賣日期或新增節日需要的 App 送審</l-t><l-t class="en">app submissions needed to change a sale date or add a holiday</l-t></span></div>
+            <div><b><l-t class="zh">1 個</l-t><l-t class="en">1</l-t></b><span><l-t class="zh">比對目錄的測試抓到、上線前修好的資料格式錯誤</l-t><l-t class="en">data format bug caught by the catalogue test and fixed before launch</l-t></span></div>
+          </div>
+          <ol class="tl">
+            <li><small><l-t class="zh">問題</l-t><l-t class="en">Problem</l-t></small><p><l-t class="zh">聖誕、跨年、羊年、情人節各出一套限定商品，期間過了就絕版。如果開賣日期寫在 App 裡，沒更新的舊版會一直顯示、也一直買得到；如果只在各個購買函式裡檢查，主題、家具、衣服、新手禮包兌換加起來有好幾條路，漏掉一條就破功。</l-t><l-t class="en">Christmas, New Year, Lunar New Year and Valentine’s Day each have a limited set that disappears afterwards. If the dates lived in the app, old versions would keep showing and selling them. If only the purchase functions checked, there were several paths for themes, furniture, outfits and starter pack redemption, and missing one would break it.</l-t></p></li>
+            <li><small><l-t class="zh">做法</l-t><l-t class="en">Approach</l-t></small><p><l-t class="zh">開賣期間放在 <code>shop_limited</code>，商品 key 加上命名空間（<code>theme.</code>、<code>home.</code>、<code>avatar.</code>）。不在每個函式檢查，而是在三張「擁有紀錄」表掛 <code>BEFORE INSERT</code> 觸發器：不管從哪個函式、哪一版 App 進來，期間外一律丟 <code>LB037</code>，整筆交易回滾、星願幣不會扣。App 從 <code>shop_limited_items()</code> 讀日期，讀不到才用內建的預設值，測試比對兩邊一致。</l-t><l-t class="en">Sale windows live in <code>shop_limited</code>, with namespaced item keys (<code>theme.</code>, <code>home.</code>, <code>avatar.</code>). Instead of checking in every function, a <code>BEFORE INSERT</code> trigger sits on the three ownership tables. Whatever the function or app version, a purchase outside the window raises <code>LB037</code>, the whole transaction rolls back and no coins are spent. The app reads dates from <code>shop_limited_items()</code> and uses built-in defaults only if that fails; a test keeps the two in step.</l-t></p></li>
+            <li class="fix"><small><l-t class="zh">驗證</l-t><l-t class="en">Verification</l-t></small><p><l-t class="zh">回滾測試在交易裡把開賣時間改成「昨天開始」與「一分鐘前結束」，確認開賣中買得到、過期被擋且餘額不變、買過的過期後照樣能用、退款收回會把套用中的房間風格一起拿掉。</l-t><l-t class="en">The rollback test moves the window to “started yesterday” and “ended a minute ago”. It confirms that items can be bought during the sale, are blocked afterwards with the balance unchanged, still work later if already bought, and that a refund also removes a room style in use.</l-t></p></li>
+            <li><small><l-t class="zh">測試抓到的洞</l-t><l-t class="en">What the tests caught</l-t></small><p><l-t class="zh">同一批的 20 款地板牆面裡有一款 key 是 <code>retro_70s</code>，但欄位檢查寫成只允許字母和底線，買了會寫不進去。是比對 App 與伺服器目錄的測試先抓到的，上線前改成允許數字。</l-t><l-t class="en">One of the 20 floors and walls in the same batch had the key <code>retro_70s</code>, but the column check allowed only letters and underscores, so buying it would have failed. The test comparing app and server catalogues caught it, and digits were allowed before launch.</l-t></p></li>
+          </ol>
+        </article>
+
+        <article class="case">
+          <div class="case-top">
+            <small><l-t class="zh">案例八 · 不接地圖 SDK</l-t><l-t class="en">Case 8 · No map SDK</l-t></small>
+            <h3><l-t class="zh">使用者想要世界地圖，但城市是自己打的字</l-t><l-t class="en">Users wanted a world map, but cities were typed by hand</l-t></h3>
+          </div>
+          <div class="case-m">
+            <div><b><l-t class="zh">0 個</l-t><l-t class="en">0</l-t></b><span><l-t class="zh">新增的套件、權限與資料庫欄位</l-t><l-t class="en">new packages, permissions or database columns</l-t></span></div>
+            <div><b><l-t class="zh">約 100KB</l-t><l-t class="en">About 100 KB</l-t></b><span><l-t class="zh">內建的全世界國界資料（簡化後的 Dart 常數）</l-t><l-t class="en">of built-in borders for the whole world (simplified Dart constants)</l-t></span></div>
+            <div><b>0.5 px</b><span><l-t class="zh">愛心數字置中的誤差，用程式量截圖確認</l-t><l-t class="en">centring error of the number in each heart, measured from screenshots</l-t></span></div>
+          </div>
+          <ol class="tl">
+            <li><small><l-t class="zh">問題</l-t><l-t class="en">Problem</l-t></small><p><l-t class="zh">足跡地圖原本只是城市清單，使用者希望看到世界地圖。接地圖 SDK 要金鑰、流量費和定位權限；而且舊資料的「城市」是自由輸入，正式資料裡有「臺南市安南區…地址」「美國 芝加哥」「澎湖🏠」這類寫法，也有一半沒填。</l-t><l-t class="en">The footprint map was only a list of cities, and users wanted to see the world. A map SDK needs keys, usage fees and location permission. The existing “city” was free text too: real entries mixed cities with full addresses, countries and emoji, and half were empty.</l-t></p></li>
+            <li><small><l-t class="zh">做法</l-t><l-t class="en">Approach</l-t></small><p><l-t class="zh">國界取公有領域的 Natural Earth，用 Douglas-Peucker 簡化、經緯度乘 10 存成整數，由腳本產生 Dart 常數，<code>CustomPainter</code> 直接畫。城市在手機上比對內建地名表：依序看城市、地點、標題，取最早出現、同位置取最長（「舊金山」不會被當成新北金山），英文要整個字對上（uk 不會對到 Phuket）；對不到的另外列出並教使用者怎麼寫。不改資料庫，舊版 App 不受影響。</l-t><l-t class="en">Borders come from the public-domain Natural Earth data, simplified with Douglas-Peucker, stored as integers and generated as Dart constants by a script, then drawn by <code>CustomPainter</code>. Cities are matched on the phone against a built-in place list, checking city, place and title. The earliest match wins, then the longest, and English must match whole words (uk doesn’t match Phuket). Anything unmatched is listed with a hint on how to write it. The database didn’t change, so old apps are unaffected.</l-t></p></li>
+            <li class="fix"><small><l-t class="zh">擠在一起的愛心</l-t><l-t class="en">Overlapping hearts</l-t></small><p><l-t class="zh">台灣、日本、韓國在小地圖上會疊成一團。<code>spreadPins()</code> 讓回憶多的留在原位，其他繞圈找不重疊的位置並畫引線連回原位；全螢幕放大時愛心反向縮小，放大後才會真的分開。</l-t><l-t class="en">Taiwan, Japan and Korea pile up on a small map. <code>spreadPins()</code> keeps the place with more memories where it is, moves the others around it to free spots and draws a line back. In full screen, hearts shrink as you zoom in, so they really do separate.</l-t></p></li>
+            <li><small><l-t class="zh">測試抓到的洞</l-t><l-t class="en">What the tests caught</l-t></small><p><l-t class="zh">比對地名表與國界資料的測試發現澳門、新加坡因為面積太小被簡化掉了，改成每個國家至少保留最大的一塊。小螢幕的版面測試則抓到 320 寬時餘額被擠出 0.6 像素。</l-t><l-t class="en">The test comparing places with borders found that Macau and Singapore had been simplified away because they are so small. Every country now keeps at least its largest shape. The small-screen layout test also caught the balance being pushed out by 0.6 pixels at 320 wide.</l-t></p></li>
+          </ol>
+        </article>
+
+        <article class="case">
+          <div class="case-top">
+            <small><l-t class="zh">案例九 · 減少客服問題</l-t><l-t class="en">Case 9 · Fewer support questions</l-t></small>
+            <h3><l-t class="zh">使用者一直問「集點卡在哪」</l-t><l-t class="en">Users kept asking where the stamp card was</l-t></h3>
+          </div>
+          <div class="case-m">
+            <div><b>13 / 165</b><span><l-t class="zh">60 天內的意見回饋中在問「某個功能在哪」的比例</l-t><l-t class="en">feedback messages in 60 days asked where a feature was</l-t></span></div>
+            <div><b><l-t class="zh">約 60 個</l-t><l-t class="en">About 60</l-t></b><span><l-t class="zh">收進可搜尋目錄的功能與設定</l-t><l-t class="en">features and settings in the searchable list</l-t></span></div>
+            <div><b><l-t class="zh">0 個</l-t><l-t class="en">0</l-t></b><span><l-t class="zh">新增的資料表或 API（全部在手機上完成）</l-t><l-t class="en">new tables or APIs (it all runs on the phone)</l-t></span></div>
+          </div>
+          <ol class="tl">
+            <li><small><l-t class="zh">問題</l-t><l-t class="en">Problem</l-t></small><p><l-t class="zh">功能越做越多，入口分散在首頁、互動、我的與各頁裡面。導覽只在更新後播一次，看完就忘，於是回饋信裡出現「找不到集點卡」「生理期小幫手在哪」「遠距離模式在哪調」這類問題，每一封都要人工回。</l-t><l-t class="en">As features grew, their entries spread across Home, Play, Me and other pages. The tour plays once after an update and is soon forgotten. Feedback filled with “can’t find the stamp card” or “where is long-distance mode”, each answered by hand.</l-t></p></li>
+            <li><small><l-t class="zh">做法</l-t><l-t class="en">Approach</l-t></small><p><l-t class="zh">建一份功能目錄（名稱、中英文別名、位置文字），搜尋時先拿掉「在哪、找不到、怎麼」這類字再比對，整句話裡出現功能名稱也算，所以把回饋原文直接貼進去也找得到。點結果會切到那個分頁，用既有的聚光燈導覽框出位置，讓使用者記得下次怎麼走；在其他頁面裡的功能直接打開。寫意見回饋時如果內容像在問「在哪」，送出前就先列出答案。</l-t><l-t class="en">I built a feature catalogue with names, aliases in both languages and locations. Search first drops filler such as “where” or “can’t find”, and also matches a feature name inside a full sentence, so pasting the original feedback works. Tapping a result switches to that tab and uses the existing spotlight tour to frame it, so people learn the way. Features on other pages open directly. If a feedback message looks like a “where is” question, answers are shown before it is sent.</l-t></p></li>
+            <li class="fix"><small><l-t class="zh">框不到的元件</l-t><l-t class="en">Things that couldn’t be framed</l-t></small><p><l-t class="zh">「我的」頁的設定列沒有掛導覽目標，而且清單是延遲建立的。改成用元件的 Key 在畫面樹上找到後暫時掛成導覽目標，並讓那兩頁一次建好所有列，最下面的設定也框得到。</l-t><l-t class="en">Settings rows on the Me page had no tour target, and the list was built lazily. Now the row is found in the widget tree by its Key and temporarily made a target, and those two pages build every row at once, so even the last setting can be framed.</l-t></p></li>
+            <li><small><l-t class="zh">不讓目錄過期</l-t><l-t class="en">Keeping the list current</l-t></small><p><l-t class="zh">測試會讀互動分頁的原始碼，確認每一格都列進目錄、要框的元件真的存在，並把使用者實際問過的句子當成測試案例，新增功能時忘了更新目錄就會失敗。</l-t><l-t class="en">Tests read the source of the Play tab to confirm that every tile is in the catalogue and every framed widget exists, and use real user questions as test cases. Forgetting to update the catalogue fails the build.</l-t></p></li>
+          </ol>
+        </article>
+
+        <p class="note"><l-t class="zh">案例一的優化前後我只記錄了寫入次數與耗時占比，沒有記錄回應時間，所以這裡不列回應時間的數字。之後的改善都留下了修改前後的數字，其中五項放在<a href="interview.html#speed">技術解析主頁</a>。</l-t><l-t class="en">For case 1 I recorded only write counts and the share of time, not response times, so none are listed here. Later improvements keep before-and-after figures; five of them are on the <a href="interview.html#speed">main technical page</a>.</l-t></p>
+      </div>
+    </section>
+<nav class="pn"><a href="interview-api.html"><small><l-t class="zh">上一頁</l-t><l-t class="en">Previous</l-t></small><l-t class="zh">API 與資安</l-t><l-t class="en">API and security</l-t></a><a href="interview.html"><small><l-t class="zh">回到</l-t><l-t class="en">Back to</l-t></small><l-t class="zh">技術解析主頁</l-t><l-t class="en">the main technical page</l-t></a></nav>
+</div></main>
+<footer class="gutter"><div class="wrap"><span>Hazel · <l-t class="zh">數字取自專案原始碼與 <!--s:covdate-->2026-12-25<!--/s--> 的測試結果</l-t><l-t class="en">Figures from the source code and test run of <!--s:covdate-->2026-12-25<!--/s--></l-t></span><a href="index.html"><l-t class="zh">回到作品集</l-t><l-t class="en">Back to the portfolio</l-t></a></div></footer>
+</body>
+</html>

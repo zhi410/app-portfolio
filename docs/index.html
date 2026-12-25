@@ -801,6 +801,18 @@ html::before{inset:-12%;animation:drift 24s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){.astro,.cert svg,.arw i,.dr,.typ::after,.drop,.rise,.bump{animation:none!important}.arw i{left:45%}.cert.hit .stp{animation-duration:.01s}}
 .h1 .digs em{color:#fff}.zn .gl{fill:#ffdc96}.zn.on .gl{opacity:1}.zn.on .d{fill:var(--m,#b9762c)}.cd.cert{padding-bottom:40px}.h2 .play{align-content:center}
 .w1 .cd{padding:30px}.w1 .big{font-size:clamp(50px,6.4vw,76px);margin:8px 0}.w1 .track{height:16px}.fam>div{min-height:290px}
+/* 給面試官看的區塊（iv-）：能力與證據、六個 App 的技術難題 */
+.h1b{position:relative;text-align:center;font:500 clamp(27px,3.6vw,46px)/1.3 var(--serif);color:#1c1b19;margin:6px auto 0;max-width:20em;text-wrap:balance}.h1b .nb{display:inline-block}
+.iv-go{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px;position:relative;z-index:2}
+.iv h2{font-size:clamp(30px,4vw,46px);line-height:1.2;margin-bottom:26px}
+.iv-ab{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}.iv-ab>a{text-decoration:none;display:flex;flex-direction:column;gap:8px;padding:clamp(20px,2.6vw,30px);border-radius:26px;background:#fffdf9;border:1px solid rgba(28,27,25,.12);box-shadow:0 30px 60px -46px rgba(70,58,44,.6);color:#1c1b19;transition:transform .3s}.iv-ab>a:hover{transform:translateY(-3px)}
+.iv-ab h3{font:500 clamp(21px,2vw,25px)/1.35 var(--serif);letter-spacing:0}.iv-ab p{font-size:15px;line-height:1.7;color:#3f3c37}.iv-ab u{margin-top:auto;padding-top:4px;font-size:14px;font-weight:600;text-underline-offset:4px}
+.iv-ab .big{grid-row:span 3;background:#241d2b;color:#fff;min-height:400px}.iv-ab .big b{font:500 clamp(72px,10vw,124px)/.9 var(--serif)}.iv-ab .big p{color:#e9dfec;font-size:16px}
+.iv-cal{display:grid;grid-template-columns:repeat(39,1fr);gap:4px;align-items:end;height:150px}.iv-cal i{border-radius:5px;height:8px;background:rgba(255,255,255,.16)}.iv-cal i.r{background:#ff9db4}.iv-cax{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#d9cbdd;margin:0 0 auto;padding-bottom:18px}
+.iv-six{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;line-height:1.6;background:#fffdf9;border:1px solid rgba(28,27,25,.12);border-radius:26px;padding:10px clamp(18px,2.6vw,30px);color:#3f3c37}.iv-six td{padding:15px 16px 15px 0;vertical-align:baseline}.iv-six tr+tr td{border-top:1px solid rgba(28,27,25,.12)}.iv-six td:first-child a{font-weight:600;color:#1c1b19;text-underline-offset:4px;white-space:nowrap}.iv-six td:nth-child(2){font:500 22px/1.3 var(--serif);color:#1c1b19}
+@media(max-width:860px){.iv-ab{grid-template-columns:1fr}.iv-ab .big{min-height:0}}
+@media(max-width:640px){.iv-cal{gap:2px}.iv-six,.iv-six tbody,.iv-six tr,.iv-six td{display:block}.iv-six tr{padding:14px 0}.iv-six tr+tr{border-top:1px solid rgba(28,27,25,.12)}.iv-six tr+tr td{border:0}.iv-six td{padding:0}.iv-six td::before{content:none!important}}
+@media(prefers-reduced-motion:reduce){.iv-ab>a{transition:none}}
 </style>
 </head>
 <body>
@@ -815,6 +827,7 @@ html::before{inset:-12%;animation:drift 24s ease-in-out infinite alternate}
    <a href="#familybank" data-nav="familybank">FamilyBank</a>
    <a href="#couplebudget" data-nav="couplebudget">CoupleBudget</a>
    <a href="#haohaozu" data-nav="haohaozu"><span class="zh">好好租</span><span class="en">Haohaozu</span></a>
+   <a href="interview.html"><span class="zh">技術解析</span><span class="en">Case study</span></a>
   </div>
   <button class="lang" id="lang" type="button" aria-label="切換語言 / Switch language"><span class="zh">EN</span><span class="en">中文</span></button>
  </div>
@@ -825,7 +838,9 @@ html::before{inset:-12%;animation:drift 24s ease-in-out infinite alternate}
  <div class="wrap">
   <span class="label"><span class="zh">獨立 App 開發者 · Flutter</span><span class="en">Independent app developer · Flutter</span></span>
   <h1><span class="zh">嗨，我是 Hazel。</span><span class="en">Hi, I'm Hazel.</span></h1>
+  <p class="h1b"><span class="zh"><span class="nb">我把想法做成</span><span class="nb">真的有人用的 App。</span></span><span class="en">I turn ideas into apps people really use.</span></p>
   <p class="lead"><span class="zh">從一個想法到上架，研究、設計、開發、營運都自己來。目前完成<!--v:lead-zh-->六款 App（五款上架、一款審核中）<!--/v-->，LoveBank 上架首日就拿下 App Store 生活風格排行榜第一名。</span><span class="en">From first idea to the store, I research, design, build and run every app myself. So far: <!--v:lead-en-->six apps (five released, one in App Store review)<!--/v-->. LoveBank hit #1 in the App Store Lifestyle chart on launch day.</span></p>
+<div class="iv-go"><a class="btn pri" href="interview.html"><span class="zh">我是面試官，看技術證明</span><span class="en">I’m hiring: show me the engineering</span></a><a class="btn sec" href="mailto:zhichun0410@gmail.com"><span class="zh">寫信給我</span><span class="en">Email me</span></a></div>
 <div class="orb"><a href="#lovebank" aria-label="lovebank" style="left:2%;top:40px;--s:104px;--z:46;--t:0s"><img src="img/icon-lovebank.png" alt=""></a><a href="#warmwage" aria-label="warmwage" style="left:89%;top:20px;--s:88px;--z:-38;--t:-2s"><img src="img/icon-warmwage.png" alt=""></a><a href="#clearpath" aria-label="clearpath" style="left:9%;top:226px;--s:74px;--z:-28;--t:-3.2s"><img src="img/icon-clearpath.png" alt=""></a><a href="#familybank" aria-label="familybank" style="left:84%;top:196px;--s:96px;--z:30;--t:-1s"><img src="img/icon-familybank.png" alt=""></a><a href="#couplebudget" aria-label="couplebudget" style="left:13%;top:-14px;--s:58px;--z:20;--t:-4.4s"><img src="img/icon-couplebudget.png" alt=""></a><a href="#haohaozu" aria-label="haohaozu" style="left:78%;top:-8px;--s:62px;--z:-18;--t:-5s"><img src="img/icon-haohaozu.png" alt=""></a></div>  <div class="apps">
    <a class="app lbk" href="#lovebank"><span class="edge"></span><span class="spot"></span>
     <div class="dev shot"><img src="img/lb-44_cozy_home.jpg" alt=""></div>
@@ -901,6 +916,22 @@ html::before{inset:-12%;animation:drift 24s ease-in-out infinite alternate}
   </div>
  </div>
 </header>
+
+<section class="band iv" data-show="home"><div class="wrap">
+ <h2><span class="zh">我能做到什麼，用做過的事說明</span><span class="en">What I can do, shown by what I’ve done</span></h2>
+ <div class="iv-ab">
+<a class="big" href="interview.html#ship"><div class="iv-cal" id="iv-cal" aria-hidden="true"></div><div class="iv-cax"><span>11/17</span><span><span class="zh">每天建立的上架版本</span><span class="en">Released versions created per day</span></span><span>12/25</span></div><b>31</b><h3><span class="zh">上架一個月，通過 Apple 審核 31 個版本</span><span class="en">31 versions through App Review in about a month</span></h3><p><span class="zh">檢查、測試、打包、送審、更新文件，一個指令跑完。任何一關沒過就停下來。</span><span class="en">One command checks, tests, builds, submits and updates the docs. If any gate fails, it stops.</span></p><u><span class="zh">看發版流程</span><span class="en">See the release process</span></u></a>
+<a href="interview.html"><h3><span class="zh">同一筆錢，不會算兩次</span><span class="en">The same money is never counted twice</span></h3><p><span class="zh">兩支手機同時操作，帳還是對的。你可以親手把鎖拆掉，看它怎麼出錯。</span><span class="en">Two phones act at once and the ledger stays right. Remove the lock yourself and watch it break.</span></p><u><span class="zh">試試看</span><span class="en">Try it</span></u></a>
+<a href="interview.html#speed"><h3><span class="zh">9 秒的排程，改到 0.25 秒</span><span class="en">A 9-second job, down to 0.25</span></h3><p><span class="zh">先用數據找到真正的原因，再動手。改完再用正式資料比對新舊結果。</span><span class="en">I find the real cause in the data first, then compare old and new results on production data.</span></p><u><span class="zh">看五次改善</span><span class="en">See five fixes</span></u></a>
+<a href="interview.html#cases"><h3><span class="zh">新功能上線，舊版 App 不會壞</span><span class="en">New features don’t break old apps</span></h3><p><span class="zh">很多人不會馬上更新。每次改資料庫，都要先確認舊版照常能用。</span><span class="en">Many people don’t update right away, so every database change has to work with old versions.</span></p><u><span class="zh">看案例</span><span class="en">See the cases</span></u></a>
+ </div>
+</div></section>
+
+<section class="band iv" data-show="home" style="padding-top:0"><div class="wrap">
+ <h2><span class="zh">六個 App，各自解決一個技術難題</span><span class="en">Six apps, one hard problem each</span></h2>
+ <table class="iv-six"><tbody><tr><td><a href="#lovebank"><span class="zh">LoveBank</span><span class="en">LoveBank</span></a></td><td><span class="zh">兩人同時操作，帳不會錯</span><span class="en">Two people act at once, the ledger stays right</span></td><td><span class="zh">列鎖、固定鎖定順序、餘額下限，三層一起擋</span><span class="en">Row locks, a fixed lock order and a balance floor work together</span></td></tr><tr><td><a href="#warmwage"><span class="zh">暖薪</span><span class="en">Warmwage</span></a></td><td><span class="zh"><!--v:tests-warmwage-->1,360+<!--/v--> 項測試</span><span class="en"><!--v:tests-warmwage-->1,360+<!--/v--> tests</span></td><td><span class="zh">勞基法規則和畫面完全分開，每條規則都能單獨測</span><span class="en">Labour-law rules are separate from the screens, so each can be tested alone</span></td></tr><tr><td><a href="#clearpath"><span class="zh">ClearPath</span><span class="en">ClearPath</span></a></td><td><span class="zh">金額沒有小數誤差</span><span class="en">No rounding errors in money</span></td><td><span class="zh">一律用「分」存成整數，利率也是</span><span class="en">Amounts are stored as whole cents, and rates as integers too</span></td></tr><tr><td><a href="#familybank"><span class="zh">FamilyBank</span><span class="en">FamilyBank</span></a></td><td><span class="zh">小孩不用註冊帳號</span><span class="en">Kids need no account</span></td><td><span class="zh">6 位數綁定碼只能用一次，15 分鐘失效</span><span class="en">A 6-digit code works once and expires in 15 minutes</span></td></tr><tr><td><a href="#couplebudget"><span class="zh">CoupleBudget</span><span class="en">CoupleBudget</span></a></td><td><span class="zh">私房錢連 API 都查不到</span><span class="en">Private money the API can’t reveal</span></td><td><span class="zh">由資料庫規則擋下，不是 App 不顯示而已</span><span class="en">Database rules block it; the app isn’t just hiding it</span></td></tr><tr><td><a href="#haohaozu"><span class="zh">好好租</span><span class="en">Haohaozu</span></a></td><td><span class="zh">電表照片在手機上辨識</span><span class="en">Meter photos read on the phone</span></td><td><span class="zh">不用連網，用官方試算例子驗證結果</span><span class="en">Works offline, checked against official worked examples</span></td></tr></tbody></table>
+</div></section>
+
 
 <section class="band case lb" data-show="lovebank">
  <div class="wrap">
@@ -1121,12 +1152,14 @@ html::before{inset:-12%;animation:drift 24s ease-in-out infinite alternate}
  </div>
 </section>
 
-<section class="band contact" id="contact" data-show="warmwage lovebank clearpath familybank couplebudget haohaozu">
+<section class="band contact" id="contact" data-show="home warmwage lovebank clearpath familybank couplebudget haohaozu">
  <div class="wrap">
   <h2><span class="zh">一起聊聊？</span><span class="en">Let's talk.</span></h2>
   <p class="lead"><span class="zh">歡迎合作、工作機會，或單純想交流 Flutter 與獨立開發。</span><span class="en">Open to collaborations, roles, or just a chat about Flutter and indie development.</span></p>
   <div class="cta">
-   <a class="btn pri" href="https://www.instagram.com/warmwage.app/" target="_blank" rel="noopener">Instagram @warmwage.app</a>
+   <a class="btn pri" href="mailto:zhichun0410@gmail.com">zhichun0410@gmail.com</a>
+   <a class="btn sec" href="LoveBank-portfolio.pdf" download><span class="zh">下載技術作品集 PDF</span><span class="en">Download portfolio PDF (Chinese)</span></a>
+   <a class="btn sec" href="https://www.instagram.com/warmwage.app/" target="_blank" rel="noopener">Instagram @warmwage.app</a>
    <a class="btn sec" href="https://www.threads.com/@warmwage.app" target="_blank" rel="noopener">Threads @warmwage.app</a>
    <a class="btn sec" href="https://github.com/zhi410" target="_blank" rel="noopener">GitHub zhi410</a>
   </div>
@@ -1303,6 +1336,11 @@ let q=false;const st=()=>{q=false;if(innerWidth<=860||still)return;for(const w o
         var live=document.getElementById('lb-users-live'); if(live) live.title=t.toLocaleString();}}
     }).catch(function(){});
 })();
+</script>
+<script>
+/* 每天建立、之後通過審核上架的 iOS 版本數（App Store Connect，2026/11/17～12/25） */
+{const d={'11-17':1,'11-23':1,'11-24':1,'11-25':1,'11-26':1,'11-27':2,'11-30':1,'12-01':1,'12-02':1,'12-03':2,'12-04':1,'12-05':1,'12-07':1,'12-09':1,'12-10':1,'12-11':2,'12-14':1,'12-15':2,'12-16':1,'12-17':1,'12-18':1,'12-19':1,'12-20':2,'12-21':1,'12-23':1,'12-24':1};
+document.getElementById('iv-cal').innerHTML=Array.from({length:39},(_,i)=>{const k=new Date(Date.UTC(2026,10,17+i)).toISOString().slice(5,10),n=d[k]||0;return `<i${n?` class="r" style="height:${n*50}%"`:''}></i>`}).join('')}
 </script>
 </body>
 </html>
