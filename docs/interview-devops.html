@@ -33,18 +33,18 @@
         <p><l-t class="zh">測試分兩層：App 端用 Flutter 測試，伺服器端的 SQL 邏輯用回滾測試。修 bug 時先寫一個會失敗的回歸測試，再修正。</l-t><l-t class="en">There are two layers: Flutter tests for the app, and rollback tests for SQL logic on the server. When fixing a bug I write a failing regression test first, then the fix.</l-t></p>
         <figure class="panel">
           <div class="covhead">
-            <div><b><!--s:tests-->848<!--/s--></b> <span class="ok"><l-t class="zh">項全部通過</l-t><l-t class="en">all passing</l-t></span></div>
-            <span><l-t class="zh"><code>flutter test --coverage</code> · <!--s:covdate-->2026-12-25<!--/s--> 執行</l-t><l-t class="en"><code>flutter test --coverage</code> · run on <!--s:covdate-->2026-12-25<!--/s--></l-t></span>
+            <div><b><!--s:tests-->868<!--/s--></b> <span class="ok"><l-t class="zh">項全部通過</l-t><l-t class="en">all passing</l-t></span></div>
+            <span><l-t class="zh"><code>flutter test --coverage</code> · <!--s:covdate-->2026-12-26<!--/s--> 執行</l-t><l-t class="en"><code>flutter test --coverage</code> · run on <!--s:covdate-->2026-12-26<!--/s--></l-t></span>
           </div>
           <div class="cov" role="img" aria-label="各資料夾的行覆蓋率" data-en="Line coverage by folder">
-            <div class="cov-row total" data-cov="ALL"><span><l-t class="zh">整體行覆蓋率</l-t><l-t class="en">Overall line coverage</l-t></span><div class="meter"><i style="width:71.0%"></i></div><span class="n">71.0%</span></div>
+            <div class="cov-row total" data-cov="ALL"><span><l-t class="zh">整體行覆蓋率</l-t><l-t class="en">Overall line coverage</l-t></span><div class="meter"><i style="width:70.4%"></i></div><span class="n">70.4%</span></div>
             <div class="cov-row" data-cov="core"><span>core</span><div class="meter"><i style="width:88.4%"></i></div><span class="n">88.4%</span></div>
-            <div class="cov-row" data-cov="widgets"><span>widgets</span><div class="meter"><i style="width:64.9%"></i></div><span class="n">64.9%</span></div>
-            <div class="cov-row" data-cov="features"><span>features</span><div class="meter"><i style="width:70.9%"></i></div><span class="n">70.9%</span></div>
-            <div class="cov-row" data-cov="data"><span>data</span><div class="meter"><i style="width:53.2%"></i></div><span class="n">53.2%</span></div>
-            <div class="cov-row" data-cov="services"><span>services</span><div class="meter"><i style="width:72.4%"></i></div><span class="n">72.4%</span></div>
+            <div class="cov-row" data-cov="widgets"><span>widgets</span><div class="meter"><i style="width:66.1%"></i></div><span class="n">66.1%</span></div>
+            <div class="cov-row" data-cov="features"><span>features</span><div class="meter"><i style="width:70.1%"></i></div><span class="n">70.1%</span></div>
+            <div class="cov-row" data-cov="data"><span>data</span><div class="meter"><i style="width:53.3%"></i></div><span class="n">53.3%</span></div>
+            <div class="cov-row" data-cov="services"><span>services</span><div class="meter"><i style="width:73.1%"></i></div><span class="n">73.1%</span></div>
           </div>
-          <figcaption><l-t class="zh">lcov 行覆蓋率（<!--s:covlines-->33,911 / 47,788<!--/s--> 行），依 <code>lib/</code> 子目錄統計。帳務規則主要寫在資料庫函式裡，由 SQL 回滾測試負責，不計入這個數字。<code>services</code> 的內購用假商店測試（真的 SDK、假的 Apple／Google），推播則模擬手機系統的回應；付款視窗與桌面小工具仍靠實機確認。</l-t><l-t class="en">lcov line coverage (<!--s:covlines-->33,911 / 47,788<!--/s--> lines), grouped by folder under <code>lib/</code>. Ledger rules mostly live in database functions and are covered by SQL rollback tests, which are not counted here. In <code>services</code>, purchases are tested against a fake store (real SDK, fake Apple and Google) and push against simulated system replies; payment sheets and Home Screen widgets are still checked on real devices.</l-t></figcaption>
+          <figcaption><l-t class="zh">lcov 行覆蓋率（<!--s:covlines-->34,192 / 48,598<!--/s--> 行），依 <code>lib/</code> 子目錄統計。帳務規則主要寫在資料庫函式裡，由 SQL 回滾測試負責，不計入這個數字。<code>services</code> 的內購用假商店測試（真的 SDK、假的 Apple／Google），推播則模擬手機系統的回應；付款視窗與桌面小工具仍靠實機確認。</l-t><l-t class="en">lcov line coverage (<!--s:covlines-->34,192 / 48,598<!--/s--> lines), grouped by folder under <code>lib/</code>. Ledger rules mostly live in database functions and are covered by SQL rollback tests, which are not counted here. In <code>services</code>, purchases are tested against a fake store (real SDK, fake Apple and Google) and push against simulated system replies; payment sheets and Home Screen widgets are still checked on real devices.</l-t></figcaption>
         </figure>
         <ul class="list">
           <li><b><l-t class="zh">單元與畫面測試</l-t><l-t class="en">Unit and widget tests</l-t></b><span><l-t class="zh">帳務計算、信用分數、日期與時區、錯誤訊息對應、各頁面互動（例如核准後畫面立即更新）。</l-t><l-t class="en">Ledger maths, credit scores, dates and time zones, error messages, and interactions on each page, such as the screen updating right after an approval.</l-t></span></li>
@@ -58,7 +58,7 @@
         <ul class="list">
           <li><b><l-t class="zh">後端</l-t><l-t class="en">Backend</l-t></b><span><l-t class="zh">Supabase 雲端（新加坡區）。資料庫變更只透過 migration，已推送的不修改，新功能就新增一個檔案。</l-t><l-t class="en">Supabase cloud in Singapore. The schema changes only through migrations. A pushed migration is never edited; new work means a new file.</l-t></span></li>
           <li><b><l-t class="zh">發布順序</l-t><l-t class="en">Release order</l-t></b><span><l-t class="zh">先推 migration 並通過回滾測試，再打包依賴它的 App。新版伺服器同時相容舊版 App，例如舊版送出超過上限的獎勵點數時自動調降，不報錯。</l-t><l-t class="en">The migration goes first and must pass its rollback test, and only then is the app that needs it built. The new server also supports old apps: if an old version sends a reward above the limit, it is lowered instead of rejected.</l-t></span></li>
-          <li><b>App</b><span><l-t class="zh">iOS 已上架 App Store，<!--s:reldays-->39<!--/s--> 天上架 <!--s:releases-->31<!--/s--> 個版本；Android 於 2026/12/10 在 Google Play 正式上架。</l-t><l-t class="en">iOS is on the App Store, with <!--s:releases-->31<!--/s--> versions released in <!--s:reldays-->39<!--/s--> days. Android launched on Google Play on 10 Dec 2026.</l-t></span></li>
+          <li><b>App</b><span><l-t class="zh">iOS 已上架 App Store，<!--s:reldays-->40<!--/s--> 天上架 <!--s:releases-->31<!--/s--> 個版本；Android 於 2026/12/10 在 Google Play 正式上架。</l-t><l-t class="en">iOS is on the App Store, with <!--s:releases-->31<!--/s--> versions released in <!--s:reldays-->40<!--/s--> days. Android launched on Google Play on 10 Dec 2026.</l-t></span></li>
           <li><b><l-t class="zh">線上試用</l-t><l-t class="en">Try it</l-t></b><span><l-t class="zh">可直接從 App Store 下載。正式後台有真實使用者資料，所以不提供公開測試帳號。</l-t><l-t class="en">Download it from the App Store. The production back office holds real user data, so there is no public test account.</l-t></span></li>
         </ul>
 
@@ -264,6 +264,6 @@
     </section>
 <nav class="pn"><a href="interview-api.html"><small><l-t class="zh">上一頁</l-t><l-t class="en">Previous</l-t></small><l-t class="zh">API 與資安</l-t><l-t class="en">API and security</l-t></a><a href="interview.html"><small><l-t class="zh">回到</l-t><l-t class="en">Back to</l-t></small><l-t class="zh">技術解析主頁</l-t><l-t class="en">the main technical page</l-t></a></nav>
 </div></main>
-<footer class="gutter"><div class="wrap"><span>Hazel · <l-t class="zh">數字取自專案原始碼與 <!--s:covdate-->2026-12-25<!--/s--> 的測試結果</l-t><l-t class="en">Figures from the source code and test run of <!--s:covdate-->2026-12-25<!--/s--></l-t></span><a href="index.html"><l-t class="zh">回到作品集</l-t><l-t class="en">Back to the portfolio</l-t></a></div></footer>
+<footer class="gutter"><div class="wrap"><span>Hazel · <l-t class="zh">數字取自專案原始碼與 <!--s:covdate-->2026-12-26<!--/s--> 的測試結果</l-t><l-t class="en">Figures from the source code and test run of <!--s:covdate-->2026-12-26<!--/s--></l-t></span><a href="index.html"><l-t class="zh">回到作品集</l-t><l-t class="en">Back to the portfolio</l-t></a></div></footer>
 </body>
 </html>

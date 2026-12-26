@@ -30,7 +30,7 @@
       </div>
       <div class="chap-b">
         <h3><l-t class="zh">實體關聯圖（核心帳務表）</l-t><l-t class="en">Entity relationships (core ledger tables)</l-t></h3>
-        <p><l-t class="zh">全部 <!--s:tables-->139<!--/s--> 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</l-t><l-t class="en">All <!--s:tables-->139<!--/s--> tables are scoped by <code>couple_id</code>. The diagram shows only the ledger core. Interactive features such as the court, bingo and pets all hang off <code>couples</code> with the same structure.</l-t></p>
+        <p><l-t class="zh">全部 <!--s:tables-->143<!--/s--> 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</l-t><l-t class="en">All <!--s:tables-->143<!--/s--> tables are scoped by <code>couple_id</code>. The diagram shows only the ledger core. Interactive features such as the court, bingo and pets all hang off <code>couples</code> with the same structure.</l-t></p>
         <figure class="panel">
           <div class="scroll">
             <svg viewBox="0 0 1040 640" role="img" aria-label="核心帳務表的實體關聯圖：auth.users 與 couples 為兩個中心，profiles、accounts、transactions 同時參照兩者；accounts 是使用者與情侶間的關聯表；menu_items、limit_requests 屬於 couples；subscriptions、device_push_tokens 屬於使用者。" data-en="Entity relationships of the core ledger tables, centred on auth.users and couples.">
@@ -179,7 +179,7 @@
         </ul>
 
         <h3><l-t class="zh">索引設計</l-t><l-t class="en">Indexes</l-t></h3>
-        <p><l-t class="zh">全專案共 <!--s:indexes-->153<!--/s--> 個索引（不含主鍵與唯一約束），集中在 <code>performance_indexes</code> 這份 migration 整理，原則是依實際查詢建立。</l-t><l-t class="en">There are <!--s:indexes-->153<!--/s--> indexes, not counting primary keys and unique constraints. They are mostly organised in one <code>performance_indexes</code> migration, and each one follows a real query.</l-t></p>
+        <p><l-t class="zh">全專案共 <!--s:indexes-->158<!--/s--> 個索引（不含主鍵與唯一約束），集中在 <code>performance_indexes</code> 這份 migration 整理，原則是依實際查詢建立。</l-t><l-t class="en">There are <!--s:indexes-->158<!--/s--> indexes, not counting primary keys and unique constraints. They are mostly organised in one <code>performance_indexes</code> migration, and each one follows a real query.</l-t></p>
         <div class="tbl">
           <table>
             <thead><tr><th><l-t class="zh">索引</l-t><l-t class="en">Index</l-t></th><th><l-t class="zh">對應的查詢</l-t><l-t class="en">Query it serves</l-t></th></tr></thead>
@@ -195,6 +195,7 @@
         </div>
         <p><l-t class="zh">同一份 migration 把 RLS 條件從 <code>couple_id = my_couple_id()</code> 改成 <code>couple_id = (select my_couple_id())</code>。PostgreSQL 會把子查詢當成 InitPlan，每次查詢只算一次，再直接走 <code>couple_id</code> 索引；原寫法在資料量大時可能逐列呼叫函式。</l-t><l-t class="en">The same migration changed the RLS condition from <code>couple_id = my_couple_id()</code> to <code>couple_id = (select my_couple_id())</code>. PostgreSQL treats the subquery as an InitPlan, computes it once per query and then uses the <code>couple_id</code> index. The original could call the function once per row on large tables.</l-t></p>
         <p><l-t class="zh"><strong>新功能先驗索引：</strong>1.3.1 的願望清單在回滾測試裡 <code>set local enable_seqscan = off</code>，對每個 RPC 會跑的查詢做 <code>EXPLAIN</code>，計畫裡出現 Seq Scan 就讓測試失敗，共 12 個查詢；上線前就確定不會變成慢查詢。</l-t><l-t class="en"><strong>New features prove their indexes first:</strong> the rollback test for the 1.3.1 wish list sets <code>set local enable_seqscan = off</code> and runs <code>EXPLAIN</code> on all 12 queries its RPCs use. A Seq Scan in any plan fails the test, so slow queries are caught before release.</l-t></p>
+        <p><l-t class="zh"><strong>活動投票先塞 2 萬票：</strong>1.15.0 的「最好笑的判決」在回滾測試裡先建立 20,100 票，再量每個函式。活動頁 0.49 毫秒、出題 1.09 毫秒、投票 0.79 毫秒。每件作品自己累加出場與勝場次數，算名次不用掃投票表。</l-t><l-t class="en"><strong>The contest was tested with 20,000 votes first:</strong> for the 1.15.0 “Funniest Verdict” event, the rollback test creates 20,100 votes and then times each function: 0.49 ms for the event page, 1.09 ms to deal a pair, 0.79 ms to vote. Each entry keeps its own count of appearances and wins, so ranking never scans the vote table.</l-t></p>
 
         <h3 id="consistency"><l-t class="zh">資料一致性：交易與鎖</l-t><l-t class="en">Consistency: transactions and locks</l-t></h3>
         <p><l-t class="zh">兩個人用兩支手機操作同一個帳本，最常見的競態是「兩人同時按核准」和「兩人同時互轉點數」。每個寫入 RPC 本身就是一個交易，再搭配列鎖處理。</l-t><l-t class="en">Two people work on one ledger from two phones. The usual races are both approving at once and both sending points to each other. Every write RPC is a transaction, combined with row locks.</l-t></p>
@@ -224,6 +225,6 @@
     </section>
 <nav class="pn"><a href="interview-architecture.html"><small><l-t class="zh">上一頁</l-t><l-t class="en">Previous</l-t></small><l-t class="zh">架構與選型</l-t><l-t class="en">Architecture</l-t></a><a href="interview-api.html"><small><l-t class="zh">下一頁</l-t><l-t class="en">Next</l-t></small><l-t class="zh">API 與資安</l-t><l-t class="en">API and security</l-t></a></nav>
 </div></main>
-<footer class="gutter"><div class="wrap"><span>Hazel · <l-t class="zh">數字取自專案原始碼與 <!--s:covdate-->2026-12-25<!--/s--> 的測試結果</l-t><l-t class="en">Figures from the source code and test run of <!--s:covdate-->2026-12-25<!--/s--></l-t></span><a href="index.html"><l-t class="zh">回到作品集</l-t><l-t class="en">Back to the portfolio</l-t></a></div></footer>
+<footer class="gutter"><div class="wrap"><span>Hazel · <l-t class="zh">數字取自專案原始碼與 <!--s:covdate-->2026-12-26<!--/s--> 的測試結果</l-t><l-t class="en">Figures from the source code and test run of <!--s:covdate-->2026-12-26<!--/s--></l-t></span><a href="index.html"><l-t class="zh">回到作品集</l-t><l-t class="en">Back to the portfolio</l-t></a></div></footer>
 </body>
 </html>
