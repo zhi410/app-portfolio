@@ -57,7 +57,7 @@ flowchart LR
 |---|---|---|
 | LoveBank | 情侶間的家務分工與約定口說無憑，想要「兩人共用、即時同步」的記帳與獎勵 | 讀走 Realtime、寫一律走伺服器 RPC；推播由資料表觸發器發出；31 個排程處理每日結算、提醒與清理 |
 | 暖薪 | 勞工看不懂薪資單、不確定加班費與請假扣款有沒有算對 | 純 Dart 計算核心與畫面分離；法規數字依年度集中成設定檔；一套程式碼出 iOS 與網頁版 |
-| ClearPath | 多筆債務不知道哪天還得完、記帳和還債容易重複計算 | 業務邏輯全在 `lib/domain/` 純函式；Drift（SQLite）本機資料庫；go_router 分頁各自保留狀態 |
+| ClearPath | 多筆債務不知道哪天還得完、車貸分段月付很難自己算、記帳和還債容易重複計算 | 業務邏輯全在 `lib/domain/` 純函式；Drift（SQLite）本機資料庫；go_router 分頁各自保留狀態 |
 | FamilyBank | 「做完家務就有獎勵」的家庭約定算不清楚 | 從 LoveBank 轉型：沿用登入、內購、推播、監控等基礎設施，資料模型改為「多家長、多小孩、有角色」並全部重寫 |
 | CoupleBudget | 情侶月初花太兇、月底才發現超支；誰代墊、誰該補多少算不清楚 | 每日額度由純函式即時計算（App 與 SQL 同一套公式）；iPhone 捷徑經 App Intent 寫入本機佇列再送 RPC；電子發票掃描 QR Code 後由 Edge Function 去重與合併 |
 | 好好租 | 租屋糾紛常因為沒有紀錄：屋況、報修、電費都說不清楚 | 電費、租約、分帳都是純函式；電表辨識、PDF、備份加密用 Apple 內建框架在手機上完成；只有室友共享帳本走 Supabase |
@@ -72,7 +72,7 @@ flowchart LR
 | FamilyBank | Supabase PostgreSQL | `families` → `family_members`（parent／child）→ `member_logins`（一位小孩可綁多台裝置）；兌換先扣點保留，退回連同限量庫存一起退還；徽章與每週目標用 deferred constraint trigger 在提交前判斷 |
 | CoupleBudget | Supabase PostgreSQL：11 張表 | 金額存整數新台幣元、退款為負數；`local_date` 由觸發器依空間時區寫入，不看裝置時區；每日額度不存、每次重算，昨日省下或超支自然攤到剩餘天數 |
 | 好好租 | 手機端 Drift（SQLite）8 張表；共享帳本用 Supabase PostgreSQL | 入住與退租屋況分開存、互不覆蓋；照片原檔不改寫並記錄 SHA-256 指紋；帳本餘額不落地，App 與 SQL 同一套公式 |
-| ClearPath | Drift（SQLite） | **金額一律存整數「分」、利率存基點**，運算全程不經過 `double`；schema 逐版遷移（目前第 3 版），每版都用前一版真實建表 SQL 測試升級 |
+| ClearPath | Drift（SQLite） | **金額一律存整數「分」、利率存基點**，運算全程不經過 `double`；schema 逐版遷移（目前第 4 版），每版都用前一版真實建表 SQL 測試升級 |
 | 暖薪 | 每月、每份工作分開加密存檔（Keychain／Keystore／WebCrypto） | 存檔有格式版本號、逐版升級；遇到比 App 新的格式就停止寫入；損毀資料不覆蓋、寫入中斷可復原 |
 
 ---
@@ -150,7 +150,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![ClearPath 輕帳](clearpath/screenshots/01_payoff_date.jpg) | **類型**：債務與還款管理工具（iPhone／iPad）・**已上架 App Store**<br><br>**代表功能**：毛玻璃介面（暖色漸層、半透明玻璃卡片）；雪崩法、雪球法與自訂排序；「每月多還」即時試算；每日預算（收入扣掉還債與必要開銷，算出今天還可以花多少）；貸款與分期期數（補登已繳期數，看清還了幾期、剩幾期）；一句話離線記帳；收支統計、分類預算與固定收支<br><br>**技術**：Flutter · Riverpod · Drift（SQLite）· 整數「分」與基點計算 · RevenueCat · App Store Connect API<br><br>📲 [App Store](https://apps.apple.com/tw/app/id6839629868)　👉 [技術說明](clearpath/README.md)　🖼️ [完整功能與截圖](clearpath/FEATURES.md) |
+| ![ClearPath 輕帳](clearpath/screenshots/01_payoff_date.jpg) | **類型**：債務與還款管理工具（iPhone／iPad）・**已上架 App Store**<br><br>**代表功能**：毛玻璃介面（暖色漸層、半透明玻璃卡片）；雪崩法、雪球法與自訂排序；「每月多還」即時試算；每日預算（收入扣掉還債與必要開銷，算出今天還可以花多少）；貸款與分期期數（補登已繳期數，看清還了幾期、剩幾期）；一句話離線記帳；收支統計、分類預算與固定收支；1.5.0 新增車貸分段月付、房貸換利率重算、拍合約自動帶入（手機上辨識）、繳款提醒、主畫面小工具與 iCloud 備份<br><br>**技術**：Flutter · Riverpod · Drift（SQLite）· 整數「分」與基點計算 · RevenueCat · App Store Connect API<br><br>📲 [App Store](https://apps.apple.com/tw/app/id6839629868)　👉 [技術說明](clearpath/README.md)　🖼️ [完整功能與截圖](clearpath/FEATURES.md) |
 
 ### FamilyBank 家庭虛擬銀行
 

@@ -9,7 +9,7 @@
 
 | 項目 | 狀態／連結 |
 |---|---|
-| App Store | [https://apps.apple.com/tw/app/id6839629868](https://apps.apple.com/tw/app/id6839629868)（iPhone、iPad）；目前版本 <!--v:version-clearpath-->1.4.2<!--/v-->（階梯式貸款、拍合約自動帶入、繳款提醒、主畫面小工具、備份還原） |
+| App Store | [https://apps.apple.com/tw/app/id6839629868](https://apps.apple.com/tw/app/id6839629868)（iPhone、iPad）；目前版本 <!--v:version-clearpath-->1.4.2<!--/v-->；1.5.0 新增階梯式貸款、房貸分段利率、拍合約自動帶入、繳款提醒、主畫面小工具、備份還原 |
 | 隱私權政策與使用條款 | https://zhi410.github.io/clearpath-legal/ |
 
 **完整功能與截圖**：[FEATURES.md](FEATURES.md)
