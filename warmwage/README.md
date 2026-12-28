@@ -1,3 +1,4 @@
+<!-- warmwage-synced: 1.0.8 -->
 [← 回作品集](../README.md)
 
 # 暖薪 Warmwage

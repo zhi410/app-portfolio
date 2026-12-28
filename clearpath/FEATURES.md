@@ -1,3 +1,4 @@
+<!-- clearpath-synced: 1.4.2 不用改：只修正訂閱狀態更新 -->
 [← 回技術說明](README.md)
 
 # ClearPath 輕帳 完整功能與畫面

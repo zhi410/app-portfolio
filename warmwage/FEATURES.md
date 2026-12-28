@@ -1,3 +1,4 @@
+<!-- warmwage-synced: 1.0.8 -->
 [← 回技術說明](README.md)
 
 # 暖薪 Warmwage 完整功能與畫面

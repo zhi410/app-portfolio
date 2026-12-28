@@ -1,3 +1,4 @@
+<!-- familybank-synced: 1.0.0 -->
 [← 回作品集](../README.md)
 
 # FamilyBank 家庭虛擬銀行

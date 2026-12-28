@@ -1,4 +1,4 @@
-<!-- clearpath-synced: 1.4.2 -->
+<!-- clearpath-synced: 1.4.2 不用改：只修正訂閱狀態更新 -->
 [← 回作品集](../README.md)
 
 # ClearPath 輕帳

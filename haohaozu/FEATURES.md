@@ -1,3 +1,4 @@
+<!-- haohaozu-synced: 1.0.0 -->
 [← 回技術說明](README.md)
 
 # 好好租 Haohaozu 完整功能與畫面

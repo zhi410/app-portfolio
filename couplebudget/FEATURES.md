@@ -1,3 +1,4 @@
+<!-- couplebudget-synced: 1.1.0 -->
 [← 回技術說明](README.md)
 
 # CoupleBudget 雙人預算 完整功能與畫面

@@ -102,7 +102,7 @@ erDiagram
 - **金額一律整數**（新台幣元），除法用 `floor`，每月最後一天把餘數全部給當天，整個月加總剛好等於可支配預算
 - **用空間時區切日，不用裝置時區**：`transactions.local_date` 由觸發器依 `spaces.timezone` 寫入，兩人人在不同時區、手機時間錯誤，都不會讓「今天」錯位
 - **退款就是負數的公費**：淨支出＝支出－退款，額度自動加回
-- 11 張表、3 個 migration；新功能一律新 migration、新參數都有預設值
+- <!--v:tables-couplebudget-->11<!--/v--> 張表、<!--v:migrations-couplebudget-->8<!--/v--> 個 migration；新功能一律新 migration、新參數都有預設值
 
 ---
 

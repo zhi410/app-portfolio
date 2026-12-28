@@ -5,7 +5,8 @@
 - 商店資料（每小時由 GitHub Actions 執行；網站另外會在打開時即時查一次）：App Store 公開查詢（iTunes Lookup），更新上架狀態、版本、最後更新日與「幾款上架」。
     python3 tools/update_stats.py [--dry-run]
 - 測試數（各專案發版時執行，不連網）：
-    python3 tools/update_stats.py --tests couplebudget 61 [--server 34]
+    python3 tools/update_stats.py --tests couplebudget 61 [--server 34] [--stats '{"migrations": 8, "tables": 11, "edge": 6}']
+  --stats 的數字用標記 <!--v:migrations-couplebudget-->、tables-、edge- 放進網站或 README
 新增 App：在 apps.json 加一筆 bundle，並在頁面放上對應標記。
 查不到或連線失敗時保留原本資料，不會把已上架的 App 改回審核中。
 """
@@ -118,6 +119,8 @@ def values(apps):
             v[f"tests-{k}"] = tests_label(tests_total(a))
             v[f"tests-app-{k}"] = tests_label(t["flutter"])
             v[f"tests-server-{k}"] = str(t.get("server", 0))
+        for name, n in (a.get("stats") or {}).items():
+            v[f"{name}-{k}"] = str(n)
     return v
 
 
@@ -142,6 +145,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--tests", nargs=2, metavar=("APP", "N"))
     ap.add_argument("--server", type=int, help="伺服器（Deno）測試數；不帶就沿用")
+    ap.add_argument("--stats", type=json.loads, help="專案數字（JSON）：migrations、tables、edge")
     args = ap.parse_args()
     apps = json.load(open(DATA, encoding="utf-8"))
     failed = 0
@@ -153,6 +157,8 @@ def main():
         t["flutter"] = n
         if args.server is not None:
             t["server"] = args.server
+        if args.stats:
+            apps[k]["stats"] = {x: int(y) for x, y in args.stats.items()}
     else:
         failed = refresh(apps)
     if not args.dry_run:
