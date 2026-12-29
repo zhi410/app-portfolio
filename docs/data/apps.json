@@ -46,9 +46,9 @@
       "edge": 5
     },
     "id": 6840323141,
-    "version": "1.0",
+    "version": "1.0.1",
     "released": "2026-12-29",
-    "updated": "2026-12-29"
+    "updated": "2026-12-30"
   },
   "couplebudget": {
     "bundle": "com.couplebudget.duo.app",
