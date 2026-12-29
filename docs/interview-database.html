@@ -30,7 +30,7 @@
       </div>
       <div class="chap-b">
         <h3><l-t class="zh">實體關聯圖（核心帳務表）</l-t><l-t class="en">Entity relationships (core ledger tables)</l-t></h3>
-        <p><l-t class="zh">全部 <!--s:tables-->143<!--/s--> 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</l-t><l-t class="en">All <!--s:tables-->143<!--/s--> tables are scoped by <code>couple_id</code>. The diagram shows only the ledger core. Interactive features such as the court, bingo and pets all hang off <code>couples</code> with the same structure.</l-t></p>
+        <p><l-t class="zh">全部 <!--s:tables-->149<!--/s--> 張表都以 <code>couple_id</code> 為資料範圍。下圖只畫帳務核心，互動功能（小法庭、賓果、寵物等）都掛在 <code>couples</code> 底下，結構相同。</l-t><l-t class="en">All <!--s:tables-->149<!--/s--> tables are scoped by <code>couple_id</code>. The diagram shows only the ledger core. Interactive features such as the court, bingo and pets all hang off <code>couples</code> with the same structure.</l-t></p>
         <figure class="panel">
           <div class="scroll">
             <svg viewBox="0 0 1040 640" role="img" aria-label="核心帳務表的實體關聯圖：auth.users 與 couples 為兩個中心，profiles、accounts、transactions 同時參照兩者；accounts 是使用者與情侶間的關聯表；menu_items、limit_requests 屬於 couples；subscriptions、device_push_tokens 屬於使用者。" data-en="Entity relationships of the core ledger tables, centred on auth.users and couples.">
@@ -179,7 +179,7 @@
         </ul>
 
         <h3><l-t class="zh">索引設計</l-t><l-t class="en">Indexes</l-t></h3>
-        <p><l-t class="zh">全專案共 <!--s:indexes-->158<!--/s--> 個索引（不含主鍵與唯一約束），集中在 <code>performance_indexes</code> 這份 migration 整理，原則是依實際查詢建立。</l-t><l-t class="en">There are <!--s:indexes-->158<!--/s--> indexes, not counting primary keys and unique constraints. They are mostly organised in one <code>performance_indexes</code> migration, and each one follows a real query.</l-t></p>
+        <p><l-t class="zh">全專案共 <!--s:indexes-->172<!--/s--> 個索引（不含主鍵與唯一約束），集中在 <code>performance_indexes</code> 這份 migration 整理，原則是依實際查詢建立。</l-t><l-t class="en">There are <!--s:indexes-->172<!--/s--> indexes, not counting primary keys and unique constraints. They are mostly organised in one <code>performance_indexes</code> migration, and each one follows a real query.</l-t></p>
         <div class="tbl">
           <table>
             <thead><tr><th><l-t class="zh">索引</l-t><l-t class="en">Index</l-t></th><th><l-t class="zh">對應的查詢</l-t><l-t class="en">Query it serves</l-t></th></tr></thead>
@@ -225,6 +225,6 @@
     </section>
 <nav class="pn"><a href="interview-architecture.html"><small><l-t class="zh">上一頁</l-t><l-t class="en">Previous</l-t></small><l-t class="zh">架構與選型</l-t><l-t class="en">Architecture</l-t></a><a href="interview-api.html"><small><l-t class="zh">下一頁</l-t><l-t class="en">Next</l-t></small><l-t class="zh">API 與資安</l-t><l-t class="en">API and security</l-t></a></nav>
 </div></main>
-<footer class="gutter"><div class="wrap"><span>Hazel · <l-t class="zh">數字取自專案原始碼與 <!--s:covdate-->2026-12-26<!--/s--> 的測試結果</l-t><l-t class="en">Figures from the source code and test run of <!--s:covdate-->2026-12-26<!--/s--></l-t></span><a href="index.html"><l-t class="zh">回到作品集</l-t><l-t class="en">Back to the portfolio</l-t></a></div></footer>
+<footer class="gutter"><div class="wrap"><span>Hazel · <l-t class="zh">數字取自專案原始碼與 <!--s:covdate-->2026-12-29<!--/s--> 的測試結果</l-t><l-t class="en">Figures from the source code and test run of <!--s:covdate-->2026-12-29<!--/s--></l-t></span><a href="index.html"><l-t class="zh">回到作品集</l-t><l-t class="en">Back to the portfolio</l-t></a></div></footer>
 </body>
 </html>
