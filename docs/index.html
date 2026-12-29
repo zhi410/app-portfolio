@@ -638,7 +638,8 @@ footer{background:none}
 /* ===== 2027 動態版 ===== */
 html::before{inset:-12%;animation:drift 24s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate3d(4%,3%,0) scale(1.08) rotate(2deg)}}
-.home h1 .ch{display:inline-block;background:inherit;-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.14em;margin-bottom:-.14em;animation:up .9s cubic-bezier(.2,.9,.2,1.1) both;animation-delay:calc(var(--i)*55ms + .1s)}
+.home h1,.home h1 .zh,.home h1 .en{background:none;color:#1c1b19}
+.home h1 .ch{display:inline-block;background:linear-gradient(180deg,#1c1b19 35%,#6a645a 125%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.14em;margin-bottom:-.14em;animation:up .9s cubic-bezier(.2,.9,.2,1.1) both;animation-delay:calc(var(--i)*55ms + .1s)}
 @keyframes up{from{opacity:0;transform:translateY(.7em) rotate(8deg)}}
 .orb{position:absolute;inset:0;max-width:1180px;margin:0 auto;height:440px;pointer-events:none}
 .orb a{position:absolute;width:var(--s);pointer-events:auto;translate:calc(var(--px,0)*var(--z)*1px) calc(var(--py,0)*var(--z)*1px);transition:translate .5s ease-out}
