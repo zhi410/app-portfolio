@@ -1,6 +1,6 @@
 [← 回作品集](../README.md)
 
-<!-- lovebank-synced: 1.16.0 -->
+<!-- lovebank-synced: 1.17.0 -->
 <!-- 已同步到 LoveBank 的哪一版：由 love_bank/tool/release.py 檢查，更新完本作品集所有 LoveBank 內容後改成新版號 -->
 
 # LoveBank 情侶專屬虛擬網銀｜技術說明
@@ -12,8 +12,8 @@
 | 上架狀態 | [App Store](https://apps.apple.com/tw/app/id6835877857)（上架首日 2026/11/24 登上生活風格排行榜第一名）・[Google Play](https://play.google.com/store/apps/details?id=com.lovebank.couple.app)（2026/12/10 正式上架） |
 | 規模 | 9,700+ 位使用者（截至 2026/12/30）、3,400+ 對已配對情侶；<!--s:reldays-->39<!--/s--> 天上架 <!--s:releases-->31<!--/s--> 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
-| 程式量 | App 268 個 Dart 檔、約 10.0 萬行；166 個資料庫 migration；14 個 Edge Functions |
-| 測試 | 924 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
+| 程式量 | App 270 個 Dart 檔、約 10.1 萬行；168 個資料庫 migration；14 個 Edge Functions |
+| 測試 | 942 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
 | 其他 | [完整功能與 90+ 張畫面截圖](FEATURES.md)・[隱私權政策](https://zhi410.github.io/lovebank-legal/privacy.html)・本頁為作品展示，不含原始碼 |
 
 **目錄**：[一、專案背景與系統架構](#一專案背景與系統架構) ・ [二、資料庫設計](#二資料庫設計) ・ [三、API 設計與安全機制](#三api-設計與安全機制) ・ [四、測試、部署與維運](#四測試部署與維運) ・ [五、開發難點與效能優化](#五開發難點與效能優化)
@@ -115,7 +115,7 @@ sequenceDiagram
 
 - **以「金庫（couple）」為租戶**：幾乎每張表都有 `couple_id`，RLS 一律以 `couple_id = my_couple_id()` 隔離，兩人共用、其他人完全看不到。
 - **表只讀、寫入走函式**：資料表只對 `authenticated` 開放 `select`；所有寫入都是 `SECURITY DEFINER` 的 RPC，在函式內驗證身分與規則。
-- **用 migration 管理所有變更**：166 個依時間戳命名的 SQL，從不修改已推送的 migration；每次改版先上資料庫、再發 App。
+- **用 migration 管理所有變更**：168 個依時間戳命名的 SQL，從不修改已推送的 migration；每次改版先上資料庫、再發 App。
 - **為舊版相容而設計**：新欄位一律有預設值、不改舊欄位語意；需要新行為時新增欄位（例如節日倒數另加 `days_to_day`，原本的 `days_left` 語意不變）。
 
 ### 2.2 核心資料模型（節錄）
@@ -229,6 +229,9 @@ erDiagram
 | 不用登入的網頁怎麼保護 | 默契挑戰的網頁只能呼叫一個 Edge Function（`quiz`，5 種動作），再由它以 `service_role` 呼叫資料庫；未登入能直接呼叫的資料庫函式沒有增加。答案要先送出鎖定才回傳，打開題目時不會附上；次數上限依來源計算，只存加鹽雜湊、不存 IP |
 | 記點卡另開一張表 | 放進原本的集點卡，舊版 App 會把處罰畫成獎勵。獨立的 `penalty_cards` 舊版看不到，也就不會看錯；每一點存在同一列的 jsonb，改一次只推一列 Realtime |
 | 活動投票先測速度 | 「最好笑的判決」每件作品自己累加出場與勝場次數，算名次不用掃投票表；出題只從出場最少的 20 件裡挑。回滾測試先塞 20,100 票再量：活動頁 0.49 ms、出題 1.09 ms、投票 0.79 ms |
+| 投稿改成 App 內完成 | 原本要先發 Threads 文再貼連結，推播帶回約 13 人卻只有 1 件投稿。1.17.0 起挑一件宣判過的案子就能送出，連結改成選填；`event_submit()` 的新參數都有預設值，舊版 App 照常投稿 |
+| 簽名後還能改期，但條件不能偷換 | 約會申請書核准後，兩人都能改時間、地點、支付方式與附加服務；約會內容、違約金與注意事項伺服器不收。每次更改記下前後的值，對方可一鍵改回；行事曆同步更新，手動寫的備註保留。新的值寫在舊版 App 本來就讀的欄位，舊版也看得到改後的時間 |
+| 確認鍵不會被鍵盤蓋住 | 使用者回報定存送不出去：面板不能捲動，小螢幕或大字體時按鈕被擠到鍵盤後面。改用共用的 `SheetForm`（內容可捲動、確認鍵固定在鍵盤上方），五個面板一起換；測試用小螢幕與大字體實際畫，並掃描原始碼擋下舊寫法 |
 | 評分只在開心時刻請 | 用系統的評分視窗，時機集中在一個服務檔，測試會掃描原始碼，擋下其他地方呼叫；不放在按鈕上、不給獎勵、不先篩選，符合兩個商店的規定 |
 | 收入不影響舊版的帳 | 收入與起始金額放在獨立的 `expense_incomes`／`expense_openings`，不混進 `real_expenses`；舊版 App 的分攤、結清與預算計算完全不變 |
 | 免費看一部分由伺服器決定 | 情侶月報 `monthly_report()` 對免費情侶只回封面與最甜的一天，其餘欄位不送出；即時計算不存檔，生理期完全不列入 |
@@ -247,7 +250,7 @@ erDiagram
 
 | 類型 | 數量 | 用途 |
 |---|---|---|
-| PostgreSQL RPC（`SECURITY DEFINER`） | 316 個開放給已登入使用者 | 所有業務寫入：交易、審核、法庭、記帳、日記、寵物… |
+| PostgreSQL RPC（`SECURITY DEFINER`） | 317 個開放給已登入使用者 | 所有業務寫入：交易、審核、法庭、記帳、日記、寵物… |
 | Realtime 訂閱 | 48 張表 | 讀取；伴侶的變動即時推送 |
 | Edge Functions | <!--s:edge-->13<!--/s--> 個 | 推播（APNs／FCM）、RevenueCat Webhook、訂閱驗證、刪除帳號、塗鴉與待審核小工具、照片清理、訂閱日報、收款與營收監控、負載告警、意見回饋與取消原因轉 Discord |
 
@@ -296,7 +299,7 @@ grant execute on function public.share_diary_entry(uuid) to authenticated;
 | 層 | 做法 |
 |---|---|
 | **資料庫回滾測試** | 每個伺服器模組一份 SQL：在 `do $$ … $$` 內建立假的使用者與情侶、用 `set_config('request.jwt.claims', …)` 切換身分走完整流程，最後一定 `raise exception 'ALL_TESTS_PASSED'` 讓所有變更回滾——**直接在正式資料庫驗證、不留痕跡**。涵蓋權限（另一半讀不到未公開日記）、金流（轉帳、賠償、部分還款）、規則（每日上限、冷卻、上訴期）與舊版相容 |
-| **Flutter 測試（924 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
+| **Flutter 測試（942 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
 | **模擬器截圖檢查** | 預覽 harness 覆寫資料來源，在模擬器批次截圖中英文、免費／VIP 各版本，並掃描執行紀錄確認沒有例外或版面溢位 |
 | **假商店** | 內購走真的 SDK，只把 Apple／Google 換成假的；推播模擬手機系統的回應。取消、斷線、重複扣款、退款、拒絕通知、伺服器失敗重試都有測試 |
 | **雲端自動測試** | 每次推上 GitHub，GitHub Actions 自動跑 analyze、App 測試與 Edge Function 測試（假設定，不連正式資料庫） |
