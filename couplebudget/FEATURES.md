@@ -36,7 +36,8 @@
 | | | |
 |---|---|---|
 | ![今天還能花多少](screenshots/01_store_home.jpg) | ![月底一鍵拆帳](screenshots/02_store_settlement.jpg) | ![刷完卡自動記帳](screenshots/03_store_automation.jpg) |
-| ![房租先扣掉，剩下才是預算](screenshots/04_store_settings.jpg) | ![一人付費兩人開通](screenshots/05_store_paywall.jpg) | |
+| ![收入記下來，錢包還剩多少](screenshots/11_store_wallet.jpg) | ![兩人各花多少分開看](screenshots/12_store_insights.jpg) | ![房租先扣掉，剩下才是預算](screenshots/04_store_settings.jpg) |
+| ![一人付費兩人開通](screenshots/05_store_paywall.jpg) | | |
 
 **介面**
 
@@ -44,6 +45,10 @@
 |---|---|---|
 | ![今日剩餘](screenshots/06_home.jpg) | ![拆帳](screenshots/07_settlement.jpg) | ![自動記帳](screenshots/08_automation.jpg) |
 
-| 預算與固定支出設定 | VIP 付費頁 |
-|---|---|
-| ![設定](screenshots/09_settings.jpg) | ![付費頁](screenshots/10_paywall.jpg) |
+| 我的錢包與收入 | 兩人分開看分類 | 預算與固定支出設定 |
+|---|---|---|
+| ![我的錢包](screenshots/13_wallet.jpg) | ![兩人分開看](screenshots/14_insights.jpg) | ![設定](screenshots/09_settings.jpg) |
+
+| VIP 付費頁 |
+|---|
+| ![付費頁](screenshots/10_paywall.jpg) |
