@@ -38,12 +38,13 @@
   "familybank": {
     "bundle": "com.familybank.kids.app",
     "tests": {
-      "flutter": 91
+      "flutter": 130,
+      "server": 4
     },
     "stats": {
-      "migrations": 5,
-      "tables": 18,
-      "edge": 5
+      "migrations": 6,
+      "tables": 20,
+      "edge": 6
     },
     "id": 6840323141,
     "version": "1.0.1",
