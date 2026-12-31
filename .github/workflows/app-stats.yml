@@ -32,3 +32,6 @@ jobs:
           git commit -am "chore: 更新作品集數據（$(TZ=Asia/Taipei date +%Y/%m/%d)）"
           git pull -q --rebase
           git push
+      - name: Discord 通知頭貼用的 PNG 還在
+        if: always()
+        run: python3 tools/check_notify_icons.py
