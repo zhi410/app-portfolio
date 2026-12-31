@@ -9,7 +9,7 @@
 
 | 項目 | 狀態／連結 |
 |---|---|
-| App Store | [https://apps.apple.com/tw/app/id6839629868](https://apps.apple.com/tw/app/id6839629868)（iPhone、iPad）；目前版本 <!--v:version-clearpath-->1.5.0<!--/v-->；1.5.0 新增階梯式貸款、房貸分段利率、拍合約自動帶入、繳款提醒、主畫面小工具、備份還原 |
+| App Store | [https://apps.apple.com/tw/app/id6839629868](https://apps.apple.com/tw/app/id6839629868)（iPhone、iPad）；目前版本 <!--v:version-clearpath-->1.5.1<!--/v-->；1.5.0 新增階梯式貸款、房貸分段利率、拍合約自動帶入、繳款提醒、主畫面小工具、備份還原 |
 | 隱私權政策與使用條款 | https://zhi410.github.io/clearpath-legal/ |
 
 **完整功能與截圖**：[FEATURES.md](FEATURES.md)
@@ -112,6 +112,7 @@ flowchart LR
 - **繳款提醒**：iOS 本地通知最多 64 則，每筆債務排 3 期、總數上限 60，資料或設定一變就整批重排；點通知經原生通道把路由交給 go_router
 - **主畫面小工具**：WidgetKit 擴充功能不能直接讀 Flutter 的 SQLite，改由 Dart 算好今日額度與接下來的繳款，透過共用鑰匙圈群組交給小工具顯示，不需要 App Group
 - **意見回饋（1.5.1）**：App 沒有伺服器，回饋改用系統寄信畫面寄給開發者，自動帶入 App 版本、手機型號與系統版本，可附截圖或螢幕錄影；不附任何帳務資料，沒設定「郵件」帳號時退回 `mailto:` 並提醒手動加附件
+- **退款審核資料（1.5.1）**：成為 Pro 後詢問一次是否同意在申請退款時向 Apple 提供購買資訊，兩個選項並列且不預選；選擇存在手機，並以 RevenueCat 用戶屬性同步，只有同意的用戶才會在退款審核時提供資訊，不含任何財務資料
 - **備份與還原**：`VACUUM INTO` 產生完整 SQLite 檔；還原時先讀檔頭的 schema 版本，把備份複製出來用目前的資料庫類別開啟讓舊版先升級，再 ATTACH 後依欄位名稱逐表搬回，畫面靠 stream 自動更新，不用重開 App
 
 ---

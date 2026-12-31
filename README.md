@@ -12,7 +12,7 @@
 
 | 作品 | 一句話 | 狀態與規模 | 架構類型 | 最能看出什麼 |
 |---|---|---|---|---|
-| **[LoveBank](lovebank/README.md)** 情侶虛擬網銀 | 做家務賺點數、伴侶核卡兌換願望的雙人即時 App | App Store 上架（首日 2026/11/24 生活風格第 1 名）・Google Play 正式版（2026/12/10）・**9,700+ 使用者（截至 2026/12/31）、3,400+ 對情侶**・<!--s:reldays-->39<!--/s--> 天上架 <!--s:releases-->31<!--/s--> 個版本 | 雲端即時同步（Supabase） | 後端權限設計、多人即時、爆量後的效能調校、線上營運 |
+| **[LoveBank](lovebank/README.md)** 情侶虛擬網銀 | 做家務賺點數、伴侶核卡兌換願望的雙人即時 App | App Store 上架（首日 2026/11/24 生活風格第 1 名）・Google Play 正式版（2026/12/10）・**9,700+ 使用者（截至 2026/12/31）、3,400+ 對情侶**・<!--s:reldays-->45<!--/s--> 天上架 <!--s:releases-->33<!--/s--> 個版本 | 雲端即時同步（Supabase） | 後端權限設計、多人即時、爆量後的效能調校、線上營運 |
 | **[暖薪 Warmwage](warmwage/README.md)** | 依《勞動基準法》試算實領薪資、加班費與請假扣款 | App Store 上架・iOS／網頁 | 本機優先、端對端加密 | 複雜規則建模、資料絕不遺失、<!--v:tests-app-warmwage-->1,370+<!--/v--> 項測試 |
 | **[ClearPath 輕帳](clearpath/README.md)** | 債務還款試算＋記帳，算出無債日期與每日可花預算 | App Store 上架（iPhone／iPad） | 本機 SQLite（Drift） | 金額精度、純函式引擎與不變量測試、schema 遷移 |
 | **[FamilyBank](familybank/README.md)** 家庭虛擬銀行 | 小孩做家務賺點數、家長一鍵審核 | <!--v:status-familybank-->App Store 上架<!--/v--> | 雲端即時同步（多角色） | 角色權限、匿名登入綁定、資料庫突變測試 |
@@ -70,8 +70,8 @@ flowchart LR
 |---|---|---|
 | LoveBank | Supabase PostgreSQL：151 張表、171 個 migration | 每張表都以 `couple_id` 劃分並開 RLS；餘額只存在 `accounts`，所有異動留在 `transactions` 可追溯；新欄位一律有預設值、不改舊欄位語意，讓舊版 App 持續可用；只有 App 真的訂閱的表才放進 Realtime publication（[ER 圖](lovebank/README.md#二資料庫設計)） |
 | FamilyBank | Supabase PostgreSQL | `families` → `family_members`（parent／child）→ `member_logins`（一位小孩可綁多台裝置）；兌換先扣點保留，退回連同限量庫存一起退還；徽章與每週目標用 deferred constraint trigger 在提交前判斷 |
-| CoupleBudget | Supabase PostgreSQL：11 張表 | 金額存整數新台幣元、退款為負數；`local_date` 由觸發器依空間時區寫入，不看裝置時區；每日額度不存、每次重算，昨日省下或超支自然攤到剩餘天數 |
-| 好好租 | 手機端 Drift（SQLite）8 張表；共享帳本用 Supabase PostgreSQL | 入住與退租屋況分開存、互不覆蓋；照片原檔不改寫並記錄 SHA-256 指紋；帳本餘額不落地，App 與 SQL 同一套公式 |
+| CoupleBudget | Supabase PostgreSQL：<!--v:tables-couplebudget-->13<!--/v--> 張表 | 金額存整數新台幣元、退款為負數；`local_date` 由觸發器依空間時區寫入，不看裝置時區；每日額度不存、每次重算，昨日省下或超支自然攤到剩餘天數 |
+| 好好租 | 手機端 Drift（SQLite）17 張表；共享帳本用 Supabase PostgreSQL | 入住與退租屋況分開存、互不覆蓋；照片原檔不改寫並記錄 SHA-256 指紋；帳本餘額不落地，App 與 SQL 同一套公式 |
 | ClearPath | Drift（SQLite） | **金額一律存整數「分」、利率存基點**，運算全程不經過 `double`；schema 逐版遷移（目前第 4 版），每版都用前一版真實建表 SQL 測試升級 |
 | 暖薪 | 每月、每份工作分開加密存檔（Keychain／Keystore／WebCrypto） | 存檔有格式版本號、逐版升級；遇到比 App 新的格式就停止寫入；損毀資料不覆蓋、寫入中斷可復原 |
 

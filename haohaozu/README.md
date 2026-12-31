@@ -8,7 +8,7 @@
 
 | 平台 | 連結 |
 |---|---|
-| App Store | <!--v:link-haohaozu-->[https://apps.apple.com/tw/app/id6846433878](https://apps.apple.com/tw/app/id6846433878)<!--/v-->（iPhone／iPad），版本 1.1.0 |
+| App Store | <!--v:link-haohaozu-->[https://apps.apple.com/tw/app/id6846433878](https://apps.apple.com/tw/app/id6846433878)<!--/v-->（iPhone／iPad），目前版本 <!--v:version-haohaozu-->1.1.0<!--/v--> |
 | Google Play | 只做 iOS |
 | 隱私權政策 | https://zhi410.github.io/haohaozu-legal/privacy.html |
 | 支援網頁 | https://zhi410.github.io/haohaozu-legal/ |
@@ -57,7 +57,7 @@ flowchart LR
   subgraph SB["Supabase（只有共享帳本）"]
     RPC["SECURITY DEFINER RPC<br/>所有寫入"]
     PG[("PostgreSQL＋RLS")]
-    EF["Edge Functions<br/>刪除帳號・訂閱通知・日報"]
+    EF["Edge Functions<br/>刪除帳號・室友推播・訂閱通知・日報"]
     CRON["pg_cron"]
   end
   APP --> DB
@@ -80,7 +80,7 @@ flowchart LR
 
 ## 二、資料庫設計
 
-**手機端（Drift／SQLite，8 張表）**
+**手機端（Drift／SQLite，17 張表）**
 
 - 主鍵一律 UUID；金額存整數新台幣元；只有日期的欄位存 `YYYY-MM-DD` 純文字，不受時區影響
 - **入住與退租的屋況分開存**，記錄退租現況不會蓋掉入住紀錄
