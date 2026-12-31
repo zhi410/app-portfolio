@@ -52,3 +52,21 @@
 |---|---|---|
 | ![點亮你的房間](screenshots/01_store_home.jpg) | ![房東電費算對了嗎](screenshots/02_store_power.jpg) | ![入住退租左右對照](screenshots/03_store_compare.jpg) |
 | ![報修時間軸](screenshots/04_store_repair.jpg) | ![累計繳了多少](screenshots/05_store_payments.jpg) | ![跟室友分帳](screenshots/06_store_mates.jpg) |
+
+### 1.1.0 新增的畫面
+
+| 合約與條款 | 押金退還與扣款 | 繳費紀錄 |
+|---|---|---|
+| ![合約與條款](screenshots/07_contract.jpg) | ![押金退還與扣款](screenshots/08_deposit.jpg) | ![繳費紀錄](screenshots/09_payments.jpg) |
+
+| 退租待辦 | 溝通紀錄 | 房東資訊 |
+|---|---|---|
+| ![退租待辦](screenshots/10_moveout_list.jpg) | ![溝通紀錄](screenshots/11_notes.jpg) | ![房東資訊](screenshots/12_contact.jpg) |
+
+| 看房清單 | 租金補貼 | 報稅幫手 |
+|---|---|---|
+| ![看房清單](screenshots/13_viewing.jpg) | ![租金補貼](screenshots/14_subsidy.jpg) | ![報稅幫手](screenshots/15_tax.jpg) |
+
+| 室友家務輪值 | 水表與瓦斯表 |  |
+|---|---|---|
+| ![室友家務輪值](screenshots/16_chores.jpg) | ![水表與瓦斯表](screenshots/17_utility.jpg) |  |

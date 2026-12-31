@@ -45,3 +45,13 @@
 | 家庭設定 | VIP 付費頁 | 小孩的「我」 |
 |---|---|---|
 | ![家庭設定](screenshots/10_family_settings.jpg) | ![付費頁](screenshots/11_paywall.jpg) | ![小孩的我](screenshots/12_child_me.jpg) |
+
+### 1.0.2 新增的畫面
+
+| 開始使用清單 | 小孩模式 | 每週目標與零用錢 |
+|---|---|---|
+| ![開始使用清單](screenshots/13_parent_home.jpg) | ![小孩模式](screenshots/14_kid_mode.jpg) | ![每週目標與零用錢](screenshots/15_child_home.jpg) |
+
+| 每月報表 | 小孩詳細（報表與小孩模式） | 審核中心 |
+|---|---|---|
+| ![每月報表](screenshots/16_monthly_report.jpg) | ![小孩詳細（報表與小孩模式）](screenshots/17_kid_detail.jpg) | ![審核中心](screenshots/18_parent_review.jpg) |

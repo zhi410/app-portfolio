@@ -2,9 +2,9 @@
   "lovebank": {
     "bundle": "com.lovebank.couple.app",
     "id": 6835877857,
-    "version": "1.17.0",
+    "version": "1.18.0",
     "released": "2026-11-23",
-    "updated": "2026-12-30"
+    "updated": "2026-12-31"
   },
   "warmwage": {
     "bundle": "com.zhi410.warmwage",
@@ -12,9 +12,9 @@
       "flutter": 1376
     },
     "id": 6833072790,
-    "version": "1.0.9",
+    "version": "1.0.10",
     "released": "2026-11-20",
-    "updated": "2026-12-29",
+    "updated": "2026-12-31",
     "stats": {
       "edge": 2
     }
@@ -47,9 +47,9 @@
       "edge": 6
     },
     "id": 6840323141,
-    "version": "1.0.1",
+    "version": "1.0.2",
     "released": "2026-12-29",
-    "updated": "2026-12-30"
+    "updated": "2026-12-31"
   },
   "couplebudget": {
     "bundle": "com.couplebudget.duo.app",
