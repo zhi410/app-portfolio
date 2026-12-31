@@ -50,8 +50,8 @@
 |---|---|---|
 | ![帳本](screenshots/07_ledger.jpg) | ![貸款期數](screenshots/08_loan_periods.jpg) | |
 
-| 階梯式車貸：每段月付金與實際年利率 | 拍合約自動帶入：確認後才填入 | |
+| 階梯式車貸：每段月付金與實際年利率 | 拍合約自動帶入：確認後才填入 | 意見回饋：寄信給開發者，可附截圖與錄影 |
 |---|---|---|
-| ![階梯式貸款](screenshots/09_tiered_loan.jpg) | ![拍合約](screenshots/10_scan_contract.jpg) | |
+| ![階梯式貸款](screenshots/09_tiered_loan.jpg) | ![拍合約](screenshots/10_scan_contract.jpg) | ![意見回饋](screenshots/11_feedback.jpg) |
 
 （截圖為示範資料，人名與銀行名稱僅為範例。）
