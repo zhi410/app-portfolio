@@ -22,7 +22,7 @@
   "clearpath": {
     "bundle": "com.clearpath.clearpathApp",
     "tests": {
-      "flutter": 245,
+      "flutter": 251,
       "server": 10
     },
     "id": 6839629868,

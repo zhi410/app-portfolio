@@ -98,7 +98,7 @@ flowchart LR
 |---|---|---|
 | LoveBank | 965 項 Flutter 測試；每個伺服器模組都有 **SQL 回滾測試**（建立假使用者、切換身分、驗證直接改表會被擋，最後拋例外讓一切回滾）；原始碼掃描測試防止重複犯錯 | 「先上 migration、再發 App」；App Store Connect／Google Play API 腳本送審；Discord 即時訂閱通知、每日日報、每 5 分鐘負載告警、使用者回饋管理台 |
 | 暖薪 | **<!--v:tests-app-warmwage-->1,370+<!--/v--> 項**、覆蓋率約 93%；30 組設定 112 筆特性測試、31 張 golden test（Mac／Linux 兩套）；Swift 小工具邏輯與 Edge Function 各自有測試 | GitHub Actions 跑分析、測試、golden，通過才部署網頁版；送審前 TestFlight 實機清單 |
-| ClearPath | <!--v:tests-app-clearpath-->245<!--/v--> 項；還款引擎驗證「總還款＝本金＋利息」「餘額逐月不增加」等不變量 | App Store Connect API 腳本建立訂閱、定價、174 區上架與 `--release` 更新模式 |
+| ClearPath | <!--v:tests-app-clearpath-->251<!--/v--> 項；還款引擎驗證「總還款＝本金＋利息」「餘額逐月不增加」等不變量 | App Store Connect API 腳本建立訂閱、定價、174 區上架與 `--release` 更新模式 |
 | FamilyBank | <!--v:tests-app-familybank-->91<!--/v--> 項 Flutter 測試；4 組資料庫回滾測試在本機 PGlite 與雲端都跑（含「每個外鍵都要有索引」的掃描），並以**突變測試**證明測試有效；雲端端到端冒煙測試 | Playwright 自動操作沒有 API 的後台；`integration_test` 自動示範＋錄影產生 App 預覽影片 |
 | CoupleBudget | <!--v:tests-app-couplebudget-->81<!--/v--> 項 Flutter 測試（預算公式跨月、閏年、赤字、自訂起始日；拆帳比例與餘數）＋<!--v:tests-server-couplebudget-->34<!--/v--> 項 Deno 測試（發票合併、私房錢不推播、訂閱事件）；SQL 回滾測試驗證另一半讀不到私房錢 | 一條龍腳本以 App Store Connect、Google Play、RevenueCat API 建立訂閱與商品；Playwright 補完沒有 API 的後台；iOS 與 Google Play 同日送審 |
 | 好好租 | <!--v:tests-app-haohaozu-->136<!--/v--> 項 Flutter 測試（內政部官方例子、隨機 500 組分帳、舊版資料庫升級、備份還原失敗）＋<!--v:tests-server-haohaozu-->7<!--/v--> 項 Deno 測試；給房東的訊息不得指控違規，也有測試把關 | App Store Connect API 腳本建立商品、上傳文案與截圖；資料庫回滾測試可在本機 PGlite 執行；Discord 訂閱通知與每日日報 |
@@ -135,7 +135,7 @@ flowchart LR
 
 | | |
 |---|---|
-| ![LoveBank](lovebank/screenshots/69_home_dashboard.jpg) | **類型**：雙人即時同步的情侶互動 App（iOS＋Android，中英雙語）・**已上架 App Store 與 Google Play**<br><br>**規模**：9,700+ 位使用者（截至 2026/12/31）、3,400+ 對情侶；App 約 10.1 萬行 Dart、169 個 migration、14 個 Edge Functions<br><br>**代表功能**：情侶雙卡與審核、愛情小法庭（可上訴二審）、心情日記、每日一問（400 題不重複）、節日點燈祈福、招財寵物與溫馨小家、雙人行事曆與生理期小幫手（三段分享）、共同記帳（多專案多幣別）、待審核／塗鴉／在一起天數桌面小工具（含鎖定畫面）、商城與星願幣（120 款自繪主題與卡面、20 隻寵物夥伴、消耗型儲值）、情侶星空與捏人換裝（雙方同意才公開、檢舉與封鎖）、最佳情侶與「最好笑的判決」二選一盲投、默契挑戰（App 與免登入網頁都能玩）<br><br>**技術**：Flutter · Riverpod · Supabase（RLS、Realtime、pg_cron、pg_net、Edge Functions）· APNs／FCM · RevenueCat · WidgetKit<br><br>👉 [技術說明](lovebank/README.md)　🖼️ [完整功能與截圖](lovebank/FEATURES.md)　📱 [App Store](https://apps.apple.com/tw/app/id6835877857)　🤖 [Google Play](https://play.google.com/store/apps/details?id=com.lovebank.couple.app) |
+| ![LoveBank](lovebank/screenshots/69_home_dashboard.jpg) | **類型**：雙人即時同步的情侶互動 App（iOS＋Android，中英雙語）・**已上架 App Store 與 Google Play**<br><br>**規模**：9,700+ 位使用者（截至 2026/12/31）、3,400+ 對情侶；App 約 10.2 萬行 Dart、169 個 migration、14 個 Edge Functions<br><br>**代表功能**：情侶雙卡與審核、愛情小法庭（可上訴二審）、心情日記、每日一問（400 題不重複）、節日點燈祈福、招財寵物與溫馨小家、雙人行事曆與生理期小幫手（三段分享）、共同記帳（多專案多幣別）、待審核／塗鴉／在一起天數桌面小工具（含鎖定畫面）、商城與星願幣（120 款自繪主題與卡面、20 隻寵物夥伴、消耗型儲值）、情侶星空與捏人換裝（雙方同意才公開、檢舉與封鎖）、最佳情侶與「最好笑的判決」二選一盲投、默契挑戰（App 與免登入網頁都能玩）<br><br>**技術**：Flutter · Riverpod · Supabase（RLS、Realtime、pg_cron、pg_net、Edge Functions）· APNs／FCM · RevenueCat · WidgetKit<br><br>👉 [技術說明](lovebank/README.md)　🖼️ [完整功能與截圖](lovebank/FEATURES.md)　📱 [App Store](https://apps.apple.com/tw/app/id6835877857)　🤖 [Google Play](https://play.google.com/store/apps/details?id=com.lovebank.couple.app) |
 
 ### 暖薪 Warmwage
 
@@ -196,4 +196,4 @@ flowchart LR
 
 歡迎透過 Instagram [@warmwage.app](https://www.instagram.com/warmwage.app/) 與我聯絡。
 
-<!-- lovebank-synced: 1.17.2 不用改：總覽只列代表功能，這一版是「我的」頁的其他 App 清單 -->
+<!-- lovebank-synced: 1.17.3 不用改：總覽只列代表功能，這一版是其他 App 頁的排法 -->

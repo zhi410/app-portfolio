@@ -1,6 +1,6 @@
 [← 回作品集](../README.md)
 
-<!-- lovebank-synced: 1.17.2 -->
+<!-- lovebank-synced: 1.17.3 -->
 <!-- 已同步到 LoveBank 的哪一版：由 love_bank/tool/release.py 檢查，更新完本作品集所有 LoveBank 內容後改成新版號 -->
 
 # LoveBank 情侶專屬虛擬網銀｜技術說明
@@ -12,7 +12,7 @@
 | 上架狀態 | [App Store](https://apps.apple.com/tw/app/id6835877857)（上架首日 2026/11/24 登上生活風格排行榜第一名）・[Google Play](https://play.google.com/store/apps/details?id=com.lovebank.couple.app)（2026/12/10 正式上架） |
 | 規模 | 9,700+ 位使用者（截至 2026/12/31）、3,400+ 對已配對情侶；<!--s:reldays-->39<!--/s--> 天上架 <!--s:releases-->31<!--/s--> 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
-| 程式量 | App 272 個 Dart 檔、約 10.1 萬行；169 個資料庫 migration；14 個 Edge Functions |
+| 程式量 | App 272 個 Dart 檔、約 10.2 萬行；169 個資料庫 migration；14 個 Edge Functions |
 | 測試 | 965 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
 | 其他 | [完整功能與 90+ 張畫面截圖](FEATURES.md)・[隱私權政策](https://zhi410.github.io/lovebank-legal/privacy.html)・本頁為作品展示，不含原始碼 |
 
@@ -233,7 +233,7 @@ erDiagram
 | 簽名後還能改期，但條件不能偷換 | 約會申請書核准後，兩人都能改時間、地點、支付方式與附加服務；約會內容、違約金與注意事項伺服器不收。每次更改記下前後的值，對方可一鍵改回；行事曆同步更新，手動寫的備註保留。新的值寫在舊版 App 本來就讀的欄位，舊版也看得到改後的時間 |
 | 確認鍵不會被鍵盤蓋住 | 使用者回報定存送不出去：面板不能捲動，小螢幕或大字體時按鈕被擠到鍵盤後面。改用共用的 `SheetForm`（內容可捲動、確認鍵固定在鍵盤上方），五個面板一起換；測試用小螢幕與大字體實際畫，並掃描原始碼擋下舊寫法 |
 | 一起完成的事，兩人都有獎勵 | 賓果連線獎勵原本只給最後蓋章的人，1.17.1 起兩人各拿全額。`complete_bingo_cell()` 先依 `user_id` 順序鎖住兩個帳戶再入帳，避免和其他轉帳互相卡住；參數不變、只多回傳 `partner_bonus`，舊版 App 照常使用 |
-| 介紹其他 App 也不打擾人 | 1.17.2 在「我的」加一列其他 App，沒有紅點、彈窗和推播。`visibleMoreApps()` 依商店、語言和地區過濾，不會列出點了打不開的；找功能搜尋「記帳」時，LoveBank 自己的功能固定排前面。Google Play 把自家 App 的橫幅也算廣告，所以只做選單入口 |
+| 介紹其他 App 也不打擾人 | 1.17.2 在「我的」加一列其他 App，沒有紅點、彈窗和推播。`visibleMoreApps()` 依商店、語言和地區過濾，不會列出點了打不開的；找功能搜尋「記帳」時，LoveBank 自己的功能固定排前面。Google Play 把自家 App 的橫幅也算廣告，所以只做選單入口。1.17.3 改成照人生階段排的故事線：每列用 `CustomPainter` 畫自己那段正弦波，列高隨字體改變也接得平順 |
 | 評分只在開心時刻請 | 用系統的評分視窗，時機集中在一個服務檔，測試會掃描原始碼，擋下其他地方呼叫；不放在按鈕上、不給獎勵、不先篩選，符合兩個商店的規定 |
 | 收入不影響舊版的帳 | 收入與起始金額放在獨立的 `expense_incomes`／`expense_openings`，不混進 `real_expenses`；舊版 App 的分攤、結清與預算計算完全不變 |
 | 免費看一部分由伺服器決定 | 情侶月報 `monthly_report()` 對免費情侶只回封面與最甜的一天，其餘欄位不送出；即時計算不存檔，生理期完全不列入 |
