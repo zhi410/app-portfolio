@@ -53,7 +53,7 @@
   "couplebudget": {
     "bundle": "com.couplebudget.duo.app",
     "tests": {
-      "flutter": 61,
+      "flutter": 81,
       "server": 34
     },
     "id": 6843980100,
@@ -61,8 +61,8 @@
     "released": "2026-12-10",
     "updated": "2026-12-12",
     "stats": {
-      "migrations": 8,
-      "tables": 11,
+      "migrations": 9,
+      "tables": 13,
       "edge": 6
     }
   },
