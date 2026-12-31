@@ -101,7 +101,7 @@ flowchart LR
 | ClearPath | <!--v:tests-app-clearpath-->245<!--/v--> 項；還款引擎驗證「總還款＝本金＋利息」「餘額逐月不增加」等不變量 | App Store Connect API 腳本建立訂閱、定價、174 區上架與 `--release` 更新模式 |
 | FamilyBank | <!--v:tests-app-familybank-->91<!--/v--> 項 Flutter 測試；4 組資料庫回滾測試在本機 PGlite 與雲端都跑（含「每個外鍵都要有索引」的掃描），並以**突變測試**證明測試有效；雲端端到端冒煙測試 | Playwright 自動操作沒有 API 的後台；`integration_test` 自動示範＋錄影產生 App 預覽影片 |
 | CoupleBudget | <!--v:tests-app-couplebudget-->81<!--/v--> 項 Flutter 測試（預算公式跨月、閏年、赤字、自訂起始日；拆帳比例與餘數）＋<!--v:tests-server-couplebudget-->34<!--/v--> 項 Deno 測試（發票合併、私房錢不推播、訂閱事件）；SQL 回滾測試驗證另一半讀不到私房錢 | 一條龍腳本以 App Store Connect、Google Play、RevenueCat API 建立訂閱與商品；Playwright 補完沒有 API 的後台；iOS 與 Google Play 同日送審 |
-| 好好租 | <!--v:tests-app-haohaozu-->104<!--/v--> 項 Flutter 測試（內政部官方例子、隨機 500 組分帳、舊版資料庫升級、備份還原失敗）＋<!--v:tests-server-haohaozu-->7<!--/v--> 項 Deno 測試；給房東的訊息不得指控違規，也有測試把關 | App Store Connect API 腳本建立商品、上傳文案與截圖；資料庫回滾測試可在本機 PGlite 執行；Discord 訂閱通知與每日日報 |
+| 好好租 | <!--v:tests-app-haohaozu-->136<!--/v--> 項 Flutter 測試（內政部官方例子、隨機 500 組分帳、舊版資料庫升級、備份還原失敗）＋<!--v:tests-server-haohaozu-->7<!--/v--> 項 Deno 測試；給房東的訊息不得指控違規，也有測試把關 | App Store Connect API 腳本建立商品、上傳文案與截圖；資料庫回滾測試可在本機 PGlite 執行；Discord 訂閱通知與每日日報 |
 
 ---
 

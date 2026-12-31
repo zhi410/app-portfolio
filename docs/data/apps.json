@@ -69,7 +69,7 @@
   "haohaozu": {
     "bundle": "com.haohaozu.app",
     "tests": {
-      "flutter": 104,
+      "flutter": 136,
       "server": 7
     },
     "id": 6846433878,
