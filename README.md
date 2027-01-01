@@ -12,7 +12,7 @@
 
 | 作品 | 一句話 | 狀態與規模 | 架構類型 | 最能看出什麼 |
 |---|---|---|---|---|
-| **[LoveBank](lovebank/README.md)** 情侶虛擬網銀 | 做家務賺點數、伴侶核卡兌換願望的雙人即時 App | App Store 上架（首日 2026/11/24 生活風格第 1 名）・Google Play 正式版（2026/12/10）・**9,700+ 使用者（截至 2027/01/01）、3,400+ 對情侶**・<!--s:reldays-->46<!--/s--> 天上架 <!--s:releases-->34<!--/s--> 個版本 | 雲端即時同步（Supabase） | 後端權限設計、多人即時、爆量後的效能調校、線上營運 |
+| **[LoveBank](lovebank/README.md)** 情侶虛擬網銀 | 做家務賺點數、伴侶核卡兌換願望的雙人即時 App | App Store 上架（首日 2026/11/24 生活風格第 1 名）・Google Play 正式版（2026/12/10）・**9,700+ 使用者（截至 2027/01/01）、3,400+ 對情侶**・<!--s:reldays-->47<!--/s--> 天上架 <!--s:releases-->34<!--/s--> 個版本 | 雲端即時同步（Supabase） | 後端權限設計、多人即時、爆量後的效能調校、線上營運 |
 | **[暖薪 Warmwage](warmwage/README.md)** | 依《勞動基準法》試算實領薪資、加班費與請假扣款 | App Store 上架・iOS／網頁 | 本機優先、端對端加密 | 複雜規則建模、資料絕不遺失、<!--v:tests-app-warmwage-->1,370+<!--/v--> 項測試 |
 | **[ClearPath 輕帳](clearpath/README.md)** | 債務還款試算＋記帳，算出無債日期與每日可花預算 | App Store 上架（iPhone／iPad） | 本機 SQLite（Drift） | 金額精度、純函式引擎與不變量測試、schema 遷移 |
 | **[FamilyBank](familybank/README.md)** 家庭虛擬銀行 | 小孩做家務賺點數、家長一鍵審核 | <!--v:status-familybank-->App Store 上架<!--/v--> | 雲端即時同步（多角色） | 角色權限、匿名登入綁定、資料庫突變測試 |
@@ -96,7 +96,7 @@ flowchart LR
 
 | 作品 | 測試 | 部署與維運 |
 |---|---|---|
-| LoveBank | 980 項 Flutter 測試；每個伺服器模組都有 **SQL 回滾測試**（建立假使用者、切換身分、驗證直接改表會被擋，最後拋例外讓一切回滾）；原始碼掃描測試防止重複犯錯 | 「先上 migration、再發 App」；App Store Connect／Google Play API 腳本送審；Discord 即時訂閱通知、每日日報、每 5 分鐘負載告警、使用者回饋管理台 |
+| LoveBank | 983 項 Flutter 測試；每個伺服器模組都有 **SQL 回滾測試**（建立假使用者、切換身分、驗證直接改表會被擋，最後拋例外讓一切回滾）；原始碼掃描測試防止重複犯錯 | 「先上 migration、再發 App」；App Store Connect／Google Play API 腳本送審；Discord 即時訂閱通知、每日日報、每 5 分鐘負載告警、使用者回饋管理台 |
 | 暖薪 | **<!--v:tests-app-warmwage-->1,370+<!--/v--> 項**、覆蓋率約 93%；30 組設定 112 筆特性測試、31 張 golden test（Mac／Linux 兩套）；Swift 小工具邏輯與 Edge Function 各自有測試 | GitHub Actions 跑分析、測試、golden，通過才部署網頁版；送審前 TestFlight 實機清單 |
 | ClearPath | <!--v:tests-app-clearpath-->255<!--/v--> 項；還款引擎驗證「總還款＝本金＋利息」「餘額逐月不增加」等不變量 | App Store Connect API 腳本建立訂閱、定價、174 區上架與 `--release` 更新模式 |
 | FamilyBank | <!--v:tests-app-familybank-->130<!--/v--> 項 Flutter 測試；5 組資料庫回滾測試在本機 PGlite 與雲端都跑（含「每個外鍵都要有索引」的掃描），並以**突變測試**證明測試有效；雲端端到端冒煙測試 | Playwright 自動操作沒有 API 的後台；`integration_test` 自動示範＋錄影產生 App 預覽影片 |
@@ -196,4 +196,4 @@ flowchart LR
 
 歡迎透過 Instagram [@warmwage.app](https://www.instagram.com/warmwage.app/) 與我聯絡。
 
-<!-- lovebank-synced: 1.19.0 不用改：總覽只列代表功能，補回答與導覽上一步寫在功能表 -->
+<!-- lovebank-synced: 1.20.0 不用改：總覽只列代表功能，互動頁常用區寫在功能表 -->

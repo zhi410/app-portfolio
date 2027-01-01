@@ -1,6 +1,6 @@
 [← 回作品集](../README.md)
 
-<!-- lovebank-synced: 1.19.0 -->
+<!-- lovebank-synced: 1.20.0 -->
 <!-- 已同步到 LoveBank 的哪一版：由 love_bank/tool/release.py 檢查，更新完本作品集所有 LoveBank 內容後改成新版號 -->
 
 # LoveBank 情侶專屬虛擬網銀｜技術說明
@@ -10,10 +10,10 @@
 | | |
 |---|---|
 | 上架狀態 | [App Store](https://apps.apple.com/tw/app/id6835877857)（上架首日 2026/11/24 登上生活風格排行榜第一名）・[Google Play](https://play.google.com/store/apps/details?id=com.lovebank.couple.app)（2026/12/10 正式上架） |
-| 規模 | 9,700+ 位使用者（截至 2027/01/01）、3,400+ 對已配對情侶；<!--s:reldays-->46<!--/s--> 天上架 <!--s:releases-->34<!--/s--> 個 App Store 版本 |
+| 規模 | 9,700+ 位使用者（截至 2027/01/01）、3,400+ 對已配對情侶；<!--s:reldays-->47<!--/s--> 天上架 <!--s:releases-->34<!--/s--> 個 App Store 版本 |
 | 技術 | Flutter（Dart）・Riverpod 3・Supabase（PostgreSQL、RLS、Realtime、pg_cron、pg_net、Edge Functions / Deno）・RevenueCat・APNs / FCM・SwiftUI WidgetKit |
-| 程式量 | App 274 個 Dart 檔、約 10.3 萬行；173 個資料庫 migration；14 個 Edge Functions |
-| 測試 | 980 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
+| 程式量 | App 275 個 Dart 檔、約 10.3 萬行；173 個資料庫 migration；14 個 Edge Functions |
+| 測試 | 983 項 Flutter 單元／畫面測試＋每個伺服器模組的 SQL 回滾測試 |
 | 其他 | [完整功能與 90+ 張畫面截圖](FEATURES.md)・[隱私權政策](https://zhi410.github.io/lovebank-legal/privacy.html)・本頁為作品展示，不含原始碼 |
 
 **目錄**：[一、專案背景與系統架構](#一專案背景與系統架構) ・ [二、資料庫設計](#二資料庫設計) ・ [三、API 設計與安全機制](#三api-設計與安全機制) ・ [四、測試、部署與維運](#四測試部署與維運) ・ [五、開發難點與效能優化](#五開發難點與效能優化)
@@ -241,6 +241,7 @@ erDiagram
 | 回函不再互相覆蓋 | 回饋只有一組回函欄位，再寫一封就蓋掉上一封。改由 `user_feedback` 的觸發器把每一封寫進 `feedback_replies`（RLS 只讓管理員讀、不進 Realtime），使用者端與舊版 App 完全不變 |
 | 格式升級不弄壞舊版 | 捏人的新零件放在 `look.v2`，舊欄位同時存最接近的款式給舊版 App 畫；舊版只換衣服時，`save_avatar()` 會保留原本的 v2，不會把新臉洗掉 |
 | 導覽可以回上一步 | 找不到目標的步驟會自動略過，所以不能只把編號減一：播放時記下播過的步驟與捲動位置，目標被清單回收時先捲回原位再框；換步驟的動畫中不接受點擊，避免連跳兩步 |
+| 常用功能排序只存手機 | 順序只影響自己的畫面，存在本機並依帳號分開，不加資料表、不影響舊版；讀取完成前就改的設定不會被舊資料蓋掉 |
 | App Store 活動連結相容舊版 | 新的深層連結舊版 App 不認得，只會開到首頁，所以活動能比新版 App 先送審 |
 | 導覽漏播用測試擋住 | 1.4.0 忘了更新導覽標記，舊使用者看不到新功能；1.5.0 起導覽版本必須和更新公告一致，否則測試失敗、無法發版 |
 | 不能作弊的投票 | 最佳情侶由伺服器出題、優先排出場最少的作品，沒選完的題目會重複回傳同一組，無法重抽或拉票；名次用平滑後的勝率 `(wins+1)/(shows+2)`。管理員截止前看不到名次，也沒有改票的函式，只能附原因排除違規與按公布 |
@@ -304,7 +305,7 @@ grant execute on function public.share_diary_entry(uuid) to authenticated;
 | 層 | 做法 |
 |---|---|
 | **資料庫回滾測試** | 每個伺服器模組一份 SQL：在 `do $$ … $$` 內建立假的使用者與情侶、用 `set_config('request.jwt.claims', …)` 切換身分走完整流程，最後一定 `raise exception 'ALL_TESTS_PASSED'` 讓所有變更回滾——**直接在正式資料庫驗證、不留痕跡**。涵蓋權限（另一半讀不到未公開日記）、金流（轉帳、賠償、部分還款）、規則（每日上限、冷卻、上訴期）與舊版相容 |
-| **Flutter 測試（980 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
+| **Flutter 測試（983 項）** | 純函式（匯率換算、倒數、版本比較）、畫面測試（覆寫 provider 餵假資料）、回歸測試（修 bug 先寫會失敗的測試）。也有「掃描原始碼」的測試：所有底部面板都要 `useSafeArea`、每個付費牆入口都要標來源，漏寫就失敗並指出檔名行號 |
 | **模擬器截圖檢查** | 預覽 harness 覆寫資料來源，在模擬器批次截圖中英文、免費／VIP 各版本，並掃描執行紀錄確認沒有例外或版面溢位 |
 | **假商店** | 內購走真的 SDK，只把 Apple／Google 換成假的；推播模擬手機系統的回應。取消、斷線、重複扣款、退款、拒絕通知、伺服器失敗重試都有測試 |
 | **雲端自動測試** | 每次推上 GitHub，GitHub Actions 自動跑 analyze、App 測試與 Edge Function 測試（假設定，不連正式資料庫） |
